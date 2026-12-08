@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUp } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { CarteOutil, CarteTheme, Chargement, EnteteSection } from '../components/ui.jsx';
 import { useApi } from '../lib/api.js';
@@ -32,7 +32,6 @@ export default function Accueil() {
       <MytheRealite />
       <Voix />
       <QuestionsPro />
-      <Entraide />
     </>
   );
 }
@@ -179,25 +178,24 @@ function QuestionsPro() {
   const exemple = (questions ?? []).find((q) => q.statut === 'repondue' && q.reponse);
   return (
     <section className="conteneur" aria-labelledby="questions-titre">
-      <div className="grid gap-12 overflow-hidden rounded-[2.5rem] bg-indigo-tint p-7 sm:p-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:p-16">
+      <div className="grid gap-8 overflow-hidden rounded-[2rem] bg-indigo-tint p-6 sm:p-9 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14 lg:px-12 lg:py-10">
         <div>
-          <h2 id="questions-titre" className="titre-section">
+          <h2 id="questions-titre" className="text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-bold text-balance">
             Une question que tu n’oses poser à personne&nbsp;?
           </h2>
-          <ol className="mt-10 grid gap-7">
+          <ol className="mt-6 grid gap-3.5">
             {ETAPES.map(({ titre, texte }, i) => (
-              <li key={titre} className="grid grid-cols-[3rem_1fr] items-baseline">
-                <span className="font-quote text-[3.2rem] leading-none text-indigo" aria-hidden="true">
+              <li key={titre} className="grid grid-cols-[2.2rem_1fr] items-baseline">
+                <span className="font-quote text-[2rem] leading-none text-indigo" aria-hidden="true">
                   {i + 1}
                 </span>
                 <span>
-                  <strong className="block text-[1.12rem] font-semibold">{titre}</strong>
-                  <span className="text-ink-soft">{texte}</span>
+                  <strong className="font-semibold">{titre}</strong> <span className="text-[0.95rem] text-ink-soft">{texte}</span>
                 </span>
               </li>
             ))}
           </ol>
-          <Link to="/questions" className="btn btn-indigo mt-10">
+          <Link to="/questions" className="btn btn-indigo mt-7">
             Poser ma question
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
@@ -205,64 +203,30 @@ function QuestionsPro() {
 
         {/* Le parcours en vrai : la question, le code, la réponse */}
         <div className="relative grid content-center gap-0" aria-label={exemple ? 'Une question réelle et sa réponse' : 'Exemple de parcours'}>
-          <article className="relative z-10 -rotate-1 rounded-3xl bg-surface p-6 shadow-soft sm:mr-10">
+          <article className="relative z-10 -rotate-1 rounded-2xl bg-surface px-5 py-4 shadow-soft sm:mr-10">
             <p className="text-[0.82rem] font-semibold text-ink-faint">Question anonyme{exemple?.rubrique ? ` · ${exemple.rubrique.nom}` : ''}</p>
-            <p className="mt-2 font-quote text-[1.45rem] leading-snug text-ink">
+            <p className="mt-1 line-clamp-2 font-quote text-[1.2rem] leading-snug text-ink">
               {exemple ? exemple.contenu : 'Est-ce que c’est normal de pleurer sans raison avant les examens ?'}
             </p>
           </article>
           <div className="relative z-20 mx-6 -my-2 flex rotate-[0.6deg] items-stretch overflow-hidden rounded-2xl bg-indigo-deep text-white shadow-soft sm:mx-14">
-            <div className="flex-1 px-5 py-4">
+            <div className="flex-1 px-5 py-2.5">
               <p className="text-[0.78rem] text-white/60">Ton code secret</p>
-              <p className="font-mono text-[1.2rem] font-semibold tracking-[0.12em]">K7Q2-MANGUE</p>
+              <p className="font-mono text-[1.05rem] font-semibold tracking-[0.12em]">K7Q2-MANGUE</p>
             </div>
             <div className="flex items-center border-l-2 border-dashed border-white/25 px-5 text-[0.82rem] text-white/70">toi seul·e</div>
           </div>
-          <article className="relative z-10 rotate-[0.8deg] rounded-3xl bg-surface p-6 shadow-soft sm:ml-10">
+          <article className="relative z-10 rotate-[0.8deg] rounded-2xl bg-surface px-5 py-4 shadow-soft sm:ml-10">
             <p className="text-[0.82rem] font-semibold text-palm">Réponse d’un·e psychologue Dhiki</p>
-            <p className="mt-2 line-clamp-4 text-ink-soft">
+            <p className="mt-1 line-clamp-3 text-[0.95rem] text-ink-soft">
               {exemple
                 ? exemple.reponse
                 : 'Oui, c’est fréquent. Le stress s’accumule et les larmes sont une façon pour le corps de relâcher la pression. Ce que tu peux essayer…'}
             </p>
           </article>
-          {!exemple && <p className="mt-4 text-center text-[0.85rem] text-ink-faint">Exemple. Le code est différent pour chaque question.</p>}
+          {!exemple && <p className="mt-3 text-center text-[0.85rem] text-ink-faint">Exemple. Le code est différent pour chaque question.</p>}
         </div>
       </div>
-    </section>
-  );
-}
-
-// Porte d'entrée vers l'assistant, avec un aperçu réel de conversation.
-function Entraide() {
-  return (
-    <section className="conteneur pt-20 sm:pt-28" aria-label="Parler à l’assistant">
-      <article className="grid gap-8 rounded-(--radius-panel) bg-[#1f2660] p-7 text-white sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-16 lg:p-14">
-        <div>
-          <p className="text-[0.9rem] font-semibold text-white/60">Dhiki · assistant IA</p>
-          <h2 className="mt-2 text-[clamp(1.8rem,3.4vw,2.5rem)] font-bold text-white">Pas sûr·e de par où commencer&nbsp;?</h2>
-          <p className="mt-3 max-w-[44ch] text-white/70">Écris ce que tu ressens, avec tes mots. Dhiki t’aide à y voir plus clair et te montre ce qui peut t’aider sur le site.</p>
-        </div>
-        <div>
-          <div className="grid gap-3" aria-hidden="true">
-            <p className="ml-auto max-w-[85%] rounded-[1.2rem] rounded-br-md bg-[#3b4bb5] px-4 py-2.5 text-[0.95rem]">Je dors mal depuis les examens, ma tête tourne</p>
-            <p className="max-w-[90%] rounded-[1.2rem] rounded-tl-md bg-white/10 px-4 py-2.5 text-[0.95rem] text-white/90">
-              Ça doit être épuisant. On peut essayer une respiration de 4 minutes pour t’endormir, ou tu préfères m’en dire plus ?
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event('dhiki:assistant'))}
-            className="mt-8 flex w-full items-center justify-between gap-3 rounded-full border border-white/20 bg-white/8 py-2 pr-2 pl-5 text-left text-white/70 transition-colors hover:border-white/40 hover:bg-white/12"
-          >
-            Écris à Dhiki…
-            <span className="flex size-10 items-center justify-center rounded-full bg-gold text-[#161a2e]">
-              <ArrowUp size={19} aria-hidden="true" />
-            </span>
-          </button>
-          <p className="mt-3 text-[0.82rem] text-white/50">C’est une IA, pas un·e psy. Elle te le dira toujours.</p>
-        </div>
-      </article>
     </section>
   );
 }
