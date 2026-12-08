@@ -1,10 +1,10 @@
-# DHIKI — Système de design « Tissage »
+# Dhiki — Système de design « Tissage »
 
 Référence obligatoire pour toute page du site public et du back-office.
 
 ## Concept
 
-DHIKI aide les jeunes à « retisser le fil ». La signature visuelle vient du **kente éwé**, le tissu tissé du Togo et de la région Volta, et de la **lagune de Lomé**. Elle suit un principe : *un seul élément audacieux par écran, tout le reste est calme*.
+Dhiki aide les jeunes à « retisser le fil ». La signature visuelle vient du **kente éwé**, le tissu tissé du Togo et de la région Volta, et de la **lagune de Lomé**. Elle suit un principe : *un seul élément audacieux par écran, tout le reste est calme*.
 
 - **Le tissage** : la bande kente (`components/illustrations/Tissage.jsx`) et `MonTissu.jsx`, où chaque jour noté devient un carré.
 - **Le soleil qui respire** : `Soleil.jsx`, la pièce centrale de l'accueil.
@@ -61,7 +61,7 @@ Le mode nuit (`data-theme="nuit"`) redéfinit les variables : ne codez rien en d
 
 ## Ne pas ressembler à un site généré par IA (retour de la relecture, décembre 2026)
 
-La relecture a validé ce qui est **illustré, coloré et propre à DHIKI**, et rejeté ce qui ressemble à un site généré automatiquement.
+La relecture a validé ce qui est **illustré, coloré et propre à Dhiki**, et rejeté ce qui ressemble à un site généré automatiquement.
 
 **Ce qui fonctionne et sert de référence :**
 - la mosaïque des thèmes (aplats pastel `THEMES[slug].teinte` + emblème SVG sur mesure) ;

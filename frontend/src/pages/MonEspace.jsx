@@ -439,7 +439,7 @@ const THEMES = [
   { valeur: null, libelle: 'Comme le téléphone', icone: Smartphone },
 ];
 
-// Télécharge toutes les données DHIKI de l'appareil dans un fichier JSON.
+// Télécharge toutes les données Dhiki de l'appareil dans un fichier JSON.
 function exporterDonnees() {
   const donnees = {};
   Object.keys(localStorage)
@@ -451,7 +451,7 @@ function exporterDonnees() {
         donnees[k.replace('dhiki_', '')] = localStorage.getItem(k);
       }
     });
-  const fichier = new Blob([JSON.stringify({ exporteLe: new Date().toISOString(), source: 'DHIKI', donnees }, null, 2)], { type: 'application/json' });
+  const fichier = new Blob([JSON.stringify({ exporteLe: new Date().toISOString(), source: 'Dhiki', donnees }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(fichier);
   const lien = document.createElement('a');
   lien.href = url;
@@ -516,7 +516,7 @@ function Donnees({ nb }) {
             ))}
           </dl>
           <p className="text-[0.95rem] opacity-85">
-            DHIKI ne connaît ni ton nom, ni ton numéro, et ne reçoit rien de tout ça.{' '}
+            Dhiki ne connaît ni ton nom, ni ton numéro, et ne reçoit rien de tout ça.{' '}
             <Link to="/confidentialite" className="font-semibold underline underline-offset-4">
               Comment on protège ta vie privée
             </Link>
@@ -576,7 +576,7 @@ function Donnees({ nb }) {
       </div>
 
       <Modale ouvert={confirmer} onFermer={fermer} titre="Tout effacer de cet appareil ?">
-        <p className="text-ink-soft">Ces données n’existent nulle part ailleurs : une fois effacées, personne ne pourra les récupérer, pas même l’équipe DHIKI.</p>
+        <p className="text-ink-soft">Ces données n’existent nulle part ailleurs : une fois effacées, personne ne pourra les récupérer, pas même l’équipe Dhiki.</p>
         <ul className="mt-4 grid gap-1.5">
           {stocke
             .filter((s) => s.n > 0)

@@ -44,7 +44,7 @@ const envSchema = z.object({
   SMTP_SECURE: booleanString,
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  MAIL_FROM: z.string().optional().transform((v) => v || 'DHIKI <no-reply@dhiki.space>'),
+  MAIL_FROM: z.string().optional().transform((v) => v || 'Dhiki <no-reply@dhiki.space>'),
   ALERTE_EMAIL: texteOptionnel,
   ALERTE_WEBHOOK_URL: urlOptionnelle,
 

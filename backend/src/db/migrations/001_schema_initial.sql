@@ -1,4 +1,4 @@
--- Schéma initial DHIKI : contenus publics, questions, backoffice, urgence et audit.
+-- Schéma initial Dhiki : contenus publics, questions, backoffice, urgence et audit.
 
 CREATE DOMAIN statut_publication AS TEXT
   CHECK (VALUE IN ('brouillon', 'relecture', 'publie', 'archive'));

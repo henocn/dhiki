@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-// Appelle l'API DHIKI et renvoie le champ data, ou lève une ApiError.
+// Appelle l'API Dhiki et renvoie le champ data, ou lève une ApiError.
 export async function api(path, { method = 'GET', body, signal } = {}) {
   let response;
   try {

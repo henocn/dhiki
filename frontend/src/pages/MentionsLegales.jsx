@@ -34,7 +34,7 @@ function Fiche({ lignes }) {
 export default function MentionsLegales() {
   return (
     <>
-      <EnTetePage titre="Mentions légales" intro="Qui publie DHIKI, où le site est hébergé, et qui relit ce que tu y lis.">
+      <EnTetePage titre="Mentions légales" intro="Qui publie Dhiki, où le site est hébergé, et qui relit ce que tu y lis.">
         {RESTANTS > 0 && (
           <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-ink-faint px-4 py-2.5 text-[0.95rem] text-ink-soft">
             <span className="rounded-full bg-gold-tint px-2 py-0.5 text-[0.8rem] font-semibold text-ink">à compléter</span>
@@ -101,14 +101,14 @@ export default function MentionsLegales() {
 
         <SectionTexte id="service" titre="Nature du service">
           <p>
-            DHIKI est un service d’information et d’accompagnement en bien-être mental. Il <strong>ne remplace pas</strong> un diagnostic, une consultation ou un traitement par un·e professionnel·le de santé, ni les
+            Dhiki est un service d’information et d’accompagnement en bien-être mental. Il <strong>ne remplace pas</strong> un diagnostic, une consultation ou un traitement par un·e professionnel·le de santé, ni les
             services d’urgence. En cas de danger immédiat, appelle le 117 (police) ou le 118 (pompiers), ou une personne de confiance.
           </p>
         </SectionTexte>
 
         <SectionTexte id="propriete" titre="Propriété intellectuelle">
           <p>
-            Les textes, exercices, illustrations et le logo DHIKI appartiennent à l’{EDITEUR.nom}, sauf mention contraire. Toute reproduction à des fins commerciales est interdite sans autorisation. Le partage à des
+            Les textes, exercices, illustrations et le logo Dhiki appartiennent à l’{EDITEUR.nom}, sauf mention contraire. Toute reproduction à des fins commerciales est interdite sans autorisation. Le partage à des
             fins non commerciales est encouragé, avec mention de la source.
           </p>
         </SectionTexte>

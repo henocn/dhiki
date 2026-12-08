@@ -12,7 +12,7 @@ import { BASE } from './outils.js';
 import { SessionProvider, useSession } from './session.jsx';
 
 /*
- * Back-office DHIKI (/admin). Bundle séparé du site public.
+ * Back-office Dhiki (/admin). Bundle séparé du site public.
  * Les écrans sont chargés à la demande ; le menu et les boutons suivent les permissions du rôle.
  */
 const Accueil = lazy(() => import('./pages/Accueil.jsx'));
@@ -32,7 +32,12 @@ function useNoIndex() {
     meta.name = 'robots';
     meta.content = 'noindex, nofollow';
     document.head.appendChild(meta);
-    return () => meta.remove();
+    // Style « outil de travail » propre au back-office (angles plus serrés, boutons plus compacts).
+    document.documentElement.classList.add('espace-admin');
+    return () => {
+      meta.remove();
+      document.documentElement.classList.remove('espace-admin');
+    };
   }, []);
 }
 

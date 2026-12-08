@@ -1,4 +1,4 @@
-# API du back-office DHIKI (et nouveaux endpoints publics)
+# API du back-office Dhiki (et nouveaux endpoints publics)
 
 Ce document est le **contrat** entre l'API (`backend/`) et l'interface d'administration (section `/admin` du frontend React). Tous les noms de champs ci-dessous sont exacts (camelCase côté JSON).
 
@@ -108,7 +108,7 @@ Public (pas de session requise). Limite 10 / 15 min / IP.
 Corps :
 
 ```json
-{ "email": "admin@dhiki.local", "motDePasse": "dhiki-admin-2026" }
+{ "email": "admin@dhiki.local", "motDePasse": "Admin123" }
 ```
 
 `200` — pose le cookie `dhiki_admin` :
@@ -742,7 +742,7 @@ L'email envoyé à l'équipe et le webhook ne contiennent **plus aucune donnée 
 Créés par `npm run db:seed` **uniquement si `NODE_ENV=development`** (jamais en production, ni avec `--production`) :
 
 - Email : `admin@dhiki.local`
-- Mot de passe : `dhiki-admin-2026`
+- Mot de passe : `Admin123`
 - Rôle : `admin` — nom « Afi Mensah », titre « Directrice »
 
 ### Créer un compte (toute plateforme)

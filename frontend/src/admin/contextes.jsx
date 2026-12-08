@@ -151,7 +151,7 @@ export function useTitre(titre) {
   const { setTitre } = useContext(TitreContext);
   useEffect(() => {
     setTitre(titre);
-    document.title = `${titre} · DHIKI Admin`;
+    document.title = `${titre} · Dhiki Admin`;
   }, [titre, setTitre]);
 }
 

@@ -15,33 +15,33 @@ const NAVIGATEURS = [
   {
     id: 'chrome',
     nom: 'Chrome',
-    prive: ['Touche les trois points ⋮ en haut à droite.', 'Choisis « Nouvel onglet de navigation privée ».', 'Ouvre DHIKI dans cet onglet.'],
-    historique: ['Touche ⋮ puis « Historique ».', 'Touche la croix à côté de chaque page DHIKI.', 'Ou choisis « Effacer les données de navigation » pour tout effacer.'],
+    prive: ['Touche les trois points ⋮ en haut à droite.', 'Choisis « Nouvel onglet de navigation privée ».', 'Ouvre Dhiki dans cet onglet.'],
+    historique: ['Touche ⋮ puis « Historique ».', 'Touche la croix à côté de chaque page Dhiki.', 'Ou choisis « Effacer les données de navigation » pour tout effacer.'],
   },
   {
     id: 'safari',
     nom: 'Safari (iPhone)',
-    prive: ['Touche l’icône des onglets (deux carrés) en bas.', 'Glisse jusqu’à « Privée ».', 'Ouvre un nouvel onglet et va sur DHIKI.'],
-    historique: ['Touche l’icône en forme de livre, puis l’horloge.', 'Glisse vers la gauche sur une page DHIKI pour la supprimer.', 'Ou touche « Effacer » pour tout effacer.'],
+    prive: ['Touche l’icône des onglets (deux carrés) en bas.', 'Glisse jusqu’à « Privée ».', 'Ouvre un nouvel onglet et va sur Dhiki.'],
+    historique: ['Touche l’icône en forme de livre, puis l’horloge.', 'Glisse vers la gauche sur une page Dhiki pour la supprimer.', 'Ou touche « Effacer » pour tout effacer.'],
   },
   {
     id: 'samsung',
     nom: 'Samsung Internet',
-    prive: ['Touche l’icône des onglets en bas.', 'Choisis « Activer le mode Secret ».', 'Ouvre DHIKI dans ce mode.'],
-    historique: ['Touche le menu ≡ puis « Historique ».', 'Appuie longtemps sur une page DHIKI.', 'Choisis « Supprimer ».'],
+    prive: ['Touche l’icône des onglets en bas.', 'Choisis « Activer le mode Secret ».', 'Ouvre Dhiki dans ce mode.'],
+    historique: ['Touche le menu ≡ puis « Historique ».', 'Appuie longtemps sur une page Dhiki.', 'Choisis « Supprimer ».'],
   },
   {
     id: 'opera',
     nom: 'Opera',
-    prive: ['Touche l’icône des onglets.', 'Passe sur « Privé ».', 'Ouvre DHIKI dans un onglet privé.'],
-    historique: ['Ouvre le menu (ton profil ou le « O »).', 'Choisis « Historique ».', 'Supprime les pages DHIKI une à une, ou tout l’historique.'],
+    prive: ['Touche l’icône des onglets.', 'Passe sur « Privé ».', 'Ouvre Dhiki dans un onglet privé.'],
+    historique: ['Ouvre le menu (ton profil ou le « O »).', 'Choisis « Historique ».', 'Supprime les pages Dhiki une à une, ou tout l’historique.'],
   },
 ];
 
 const PARTAGE = [
   { icone: Lock, texte: 'Mets un code de verrouillage sur ton téléphone si tu peux.' },
-  { icone: EyeOff, texte: 'N’ajoute pas DHIKI à ton écran d’accueil ni à tes favoris si quelqu’un d’autre utilise le téléphone.' },
-  { icone: BellOff, texte: 'DHIKI n’envoie jamais de notification, de SMS ni d’e-mail. Rien ne s’affichera sans que tu l’ouvres.' },
+  { icone: EyeOff, texte: 'N’ajoute pas Dhiki à ton écran d’accueil ni à tes favoris si quelqu’un d’autre utilise le téléphone.' },
+  { icone: BellOff, texte: 'Dhiki n’envoie jamais de notification, de SMS ni d’e-mail. Rien ne s’affichera sans que tu l’ouvres.' },
   { icone: MessageCircle, texte: 'Un lien partagé sur WhatsApp reste visible dans la conversation : supprime le message si besoin.' },
 ];
 
@@ -51,7 +51,7 @@ export default function NavigationSure() {
     <>
       <EnTetePage
         titre="Chercher de l’aide, sans que personne ne le sache."
-        intro="C’est ton droit. Voici comment garder ta visite sur DHIKI pour toi, surtout si tu partages ton téléphone avec ta famille."
+        intro="C’est ton droit. Voici comment garder ta visite sur Dhiki pour toi, surtout si tu partages ton téléphone avec ta famille."
         aside={<Quitter />}
       />
       <Navigateurs />
@@ -67,7 +67,7 @@ function Quitter() {
     <div className="rounded-(--radius-panel) bg-indigo-deep p-7 text-white sm:p-9">
       <p className="font-display text-[1.5rem] leading-tight font-semibold text-white">Quelqu’un arrive&nbsp;? Quitte en une seconde.</p>
       <p className="mt-3 text-white/75">
-        Le bouton « Quitter ce site », ici et sur la page Aide, remplace aussitôt DHIKI par une page de météo. Le raccourci clavier marche sur toutes les pages. DHIKI ne reste pas derrière le bouton « retour ».
+        Le bouton « Quitter ce site », ici et sur la page Aide, remplace aussitôt Dhiki par une page de météo. Le raccourci clavier marche sur toutes les pages. Dhiki ne reste pas derrière le bouton « retour ».
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4">
         <button type="button" onClick={quitterLeSite} className="btn btn-sombre">
@@ -114,8 +114,8 @@ function Navigateurs() {
         ))}
       </div>
       <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-0" aria-live="polite">
-        <Etapes titre="Ouvrir DHIKI en navigation privée" note="Rien n’est gardé dans l’historique. Mais ton journal et ta météo seront effacés quand tu fermeras l’onglet." etapes={nav.prive} />
-        <Etapes titre="Effacer DHIKI de l’historique" note="À faire après ta visite, si tu n’étais pas en navigation privée." etapes={nav.historique} className="lg:border-l lg:border-line lg:pl-12" />
+        <Etapes titre="Ouvrir Dhiki en navigation privée" note="Rien n’est gardé dans l’historique. Mais ton journal et ta météo seront effacés quand tu fermeras l’onglet." etapes={nav.prive} />
+        <Etapes titre="Effacer Dhiki de l’historique" note="À faire après ta visite, si tu n’étais pas en navigation privée." etapes={nav.historique} className="lg:border-l lg:border-line lg:pl-12" />
       </div>
     </section>
   );
@@ -151,7 +151,7 @@ function TelephonePartage() {
             Sur un téléphone partagé
           </h2>
           <p className="mt-4 text-ink-soft">
-            Ton journal, ta météo et tes favoris sont enregistrés sur le téléphone, pas chez nous. Quelqu’un qui ouvre DHIKI sur ce même téléphone pourrait donc les voir.
+            Ton journal, ta météo et tes favoris sont enregistrés sur le téléphone, pas chez nous. Quelqu’un qui ouvre Dhiki sur ce même téléphone pourrait donc les voir.
           </p>
         </div>
         <ul className="self-center border-b border-line">
@@ -167,7 +167,7 @@ function TelephonePartage() {
   );
 }
 
-// Effacement de toutes les données DHIKI de l'appareil, avec une confirmation en deux temps.
+// Effacement de toutes les données Dhiki de l'appareil, avec une confirmation en deux temps.
 function EffacerDonnees() {
   const [etape, setEtape] = useState('repos');
 
@@ -185,7 +185,7 @@ function EffacerDonnees() {
             Tout effacer de ce téléphone
           </h2>
           <p className="mt-2 text-ink-soft">
-            Journal, écrits, météo, favoris et réglages : tout ce que DHIKI a gardé sur cet appareil disparaît. On ne peut pas le récupérer, puisque nous n’en avons jamais eu de copie.
+            Journal, écrits, météo, favoris et réglages : tout ce que Dhiki a gardé sur cet appareil disparaît. On ne peut pas le récupérer, puisque nous n’en avons jamais eu de copie.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3" aria-live="polite">

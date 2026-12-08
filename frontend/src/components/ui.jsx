@@ -304,7 +304,7 @@ export function Auteur({ auteur }) {
         {initiales ?? <ShieldCheck size={20} />}
       </span>
       <span className="grid leading-tight">
-        <strong className="font-semibold">{auteur?.nom ?? 'Équipe DHIKI'}</strong>
+        <strong className="font-semibold">{auteur?.nom ?? 'Équipe Dhiki'}</strong>
         <span className="text-[0.9rem] text-ink-soft">{auteur?.titre ?? 'Relu par des professionnel·les'}</span>
       </span>
     </div>

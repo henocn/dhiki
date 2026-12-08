@@ -1,4 +1,4 @@
-// Logo DHIKI : un soleil posé sur deux fils tissés (la lagune, le kente), et le nom en minuscules.
+// Logo Dhiki : un soleil posé sur deux fils tissés (la lagune, le kente), et le nom en minuscules.
 export function Marque({ taille = 34, className = '' }) {
   return (
     <svg viewBox="0 0 40 40" width={taille} height={taille} className={className} aria-hidden="true">
@@ -16,7 +16,7 @@ export default function Logo({ taille = 34, clair = false }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <Marque taille={taille} />
-      <span className={`font-display text-[1.45rem] leading-none font-extrabold tracking-[-0.03em] ${clair ? 'text-white' : 'text-ink'}`}>dhiki</span>
+      <span className={`font-display text-[1.45rem] leading-none font-bold tracking-[-0.01em] ${clair ? 'text-white' : 'text-ink'}`}>Dhiki</span>
     </span>
   );
 }

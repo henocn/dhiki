@@ -12,13 +12,13 @@ export function exporterEnPdf(label, contenu, date = new Date()) {
   if (!win) return false;
   const doc = win.document;
   doc.open();
-  doc.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>DHIKI</title></head><body></body></html>');
+  doc.write('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Dhiki</title></head><body></body></html>');
   doc.close();
 
   const style = doc.createElement('style');
   style.textContent = STYLE;
   doc.head.appendChild(style);
-  doc.title = `DHIKI — ${label}`;
+  doc.title = `Dhiki — ${label}`;
 
   const ajouter = (tag, className, texte) => {
     const el = doc.createElement(tag);
@@ -27,9 +27,9 @@ export function exporterEnPdf(label, contenu, date = new Date()) {
     doc.body.appendChild(el);
   };
   ajouter('h1', null, label);
-  ajouter('div', 'meta', `DHIKI · ${new Date(date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}`);
+  ajouter('div', 'meta', `Dhiki · ${new Date(date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}`);
   ajouter('div', 'content', contenu);
-  ajouter('div', 'footer', 'Exporté depuis DHIKI · Bien-être mental');
+  ajouter('div', 'footer', 'Exporté depuis Dhiki · Bien-être mental');
 
   setTimeout(() => win.print(), 300);
   return true;

@@ -13,7 +13,7 @@ export const NAV_SECONDAIRE = [
   { to: '/faire-le-point', libelle: 'Faire le point' },
   { to: '/aider-un-proche', libelle: 'Aider un·e proche' },
   { to: '/aide', libelle: 'Trouver de l’aide' },
-  { to: '/a-propos', libelle: 'À propos de DHIKI' },
+  { to: '/a-propos', libelle: 'À propos de Dhiki' },
 ];
 
 export const NAV_LEGALE = [

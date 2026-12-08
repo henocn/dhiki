@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mise à jour de DHIKI sur le serveur, à lancer après chaque push :
+# Mise à jour de Dhiki sur le serveur, à lancer après chaque push :
 #   bash deploy/deployer.sh           # code, migrations, build, rechargement PM2
 #   bash deploy/deployer.sh --seed    # idem + chargement des contenus (premier déploiement)
 set -euo pipefail

@@ -67,11 +67,11 @@ function Compteur({ n, ton, replie }) {
 function BarreLaterale({ entrees, aFaire, replie, basculer }) {
   return (
     <aside className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-line bg-surface transition-[width] duration-200 ease-(--ease-out) lg:flex ${replie ? 'w-[76px]' : 'w-[248px]'}`}>
-      <Link to={BASE} className={`flex h-16 shrink-0 items-center gap-2.5 ${replie ? 'justify-center' : 'px-5'}`} aria-label="DHIKI Admin, accueil">
+      <Link to={BASE} className={`flex h-16 shrink-0 items-center gap-2.5 ${replie ? 'justify-center' : 'px-5'}`} aria-label="Dhiki Admin, accueil">
         <Marque taille={32} />
         {!replie && (
           <span className="flex items-baseline gap-2">
-            <span className="font-display text-[1.35rem] leading-none font-extrabold tracking-[-0.03em]">dhiki</span>
+            <span className="font-display text-[1.35rem] leading-none font-bold tracking-[-0.01em]">Dhiki</span>
             <span className="text-[0.85rem] font-semibold text-ink-soft">Admin</span>
           </span>
         )}
@@ -88,7 +88,7 @@ function BarreLaterale({ entrees, aFaire, replie, basculer }) {
                   title={replie ? e.libelle : undefined}
                   aria-label={replie ? `${e.libelle}${n ? ` (${n} à traiter)` : ''}` : undefined}
                   className={({ isActive }) =>
-                    `relative flex min-h-11 items-center gap-3 rounded-xl text-[0.98rem] transition-colors ${replie ? 'justify-center' : 'px-3'} ${
+                    `relative flex min-h-11 items-center gap-3 rounded-md text-[0.98rem] transition-colors ${replie ? 'justify-center' : 'px-3'} ${
                       isActive ? 'bg-indigo-tint font-semibold text-indigo' : 'text-ink-soft hover:bg-surface-2 hover:text-ink'
                     }`
                   }
@@ -103,12 +103,12 @@ function BarreLaterale({ entrees, aFaire, replie, basculer }) {
         </ul>
       </nav>
       <div className="grid gap-1 border-t border-line px-3 py-3">
-        <a href={urlSite()} target="_blank" rel="noreferrer" className={`flex min-h-11 items-center gap-3 rounded-xl text-[0.95rem] text-ink-soft hover:bg-surface-2 hover:text-ink ${replie ? 'justify-center' : 'px-3'}`} title={replie ? 'Voir le site' : undefined}>
+        <a href={urlSite()} target="_blank" rel="noreferrer" className={`flex min-h-11 items-center gap-3 rounded-md text-[0.95rem] text-ink-soft hover:bg-surface-2 hover:text-ink ${replie ? 'justify-center' : 'px-3'}`} title={replie ? 'Voir le site' : undefined}>
           <ExternalLink size={19} aria-hidden="true" />
           {!replie && 'Voir le site'}
           {replie && <span className="sr-only">Voir le site</span>}
         </a>
-        <button type="button" onClick={basculer} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl text-[0.95rem] text-ink-soft hover:bg-surface-2 hover:text-ink ${replie ? 'justify-center' : 'px-3'}`} aria-label={replie ? 'Déplier le menu' : 'Replier le menu'}>
+        <button type="button" onClick={basculer} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-md text-[0.95rem] text-ink-soft hover:bg-surface-2 hover:text-ink ${replie ? 'justify-center' : 'px-3'}`} aria-label={replie ? 'Déplier le menu' : 'Replier le menu'}>
           {replie ? <PanelLeftOpen size={19} aria-hidden="true" /> : <PanelLeftClose size={19} aria-hidden="true" />}
           {!replie && 'Replier le menu'}
         </button>
@@ -180,7 +180,7 @@ function MenuUtilisateur({ ouvrirAide }) {
     };
   }, [ouvert]);
 
-  const item = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-[0.96rem] text-ink hover:bg-surface-2';
+  const item = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-left text-[0.96rem] text-ink hover:bg-surface-2';
   return (
     <div className="relative" ref={zone}>
       <button type="button" onClick={() => setOuvert((o) => !o)} aria-expanded={ouvert} aria-haspopup="true" className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full py-1 pr-2 pl-1 hover:bg-surface-2">
@@ -348,7 +348,7 @@ export default function Coquille() {
       <div className={`transition-[padding] duration-200 ease-(--ease-out) ${replie ? 'lg:pl-[76px]' : 'lg:pl-[248px]'}`}>
         <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <Link to={BASE} className="lg:hidden" aria-label="DHIKI Admin, accueil">
+            <Link to={BASE} className="lg:hidden" aria-label="Dhiki Admin, accueil">
               <Marque taille={30} />
             </Link>
             <h1 className="min-w-0 flex-1 truncate font-display text-[1.2rem] font-bold sm:text-[1.35rem]">{titre}</h1>

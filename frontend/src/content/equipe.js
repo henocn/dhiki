@@ -7,7 +7,7 @@ export const EQUIPE = [
   {
     role: 'Direction et coordination',
     nom: '[Nom de la présidente / du président de l’association]',
-    details: '[Fonction au sein de l’Association DHIKI Togo]',
+    details: '[Fonction au sein de l’Association Dhiki Togo]',
     aCompleter: true,
   },
   {
@@ -25,7 +25,7 @@ export const EQUIPE = [
 ];
 
 export const EDITEUR = {
-  nom: 'Association DHIKI Togo',
+  nom: 'Association Dhiki Togo',
   siege: '[Adresse du siège, Lomé, Togo]',
   enregistrement: '[N° de récépissé de déclaration d’association]',
   responsablePublication: '[Nom du / de la responsable de la publication]',

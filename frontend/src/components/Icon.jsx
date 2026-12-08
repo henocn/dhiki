@@ -287,7 +287,7 @@ const ICONS = {
   ),
 };
 
-// Affiche une icône SVG du jeu DHIKI (style trait, hérite de la couleur du texte).
+// Affiche une icône SVG du jeu Dhiki (style trait, hérite de la couleur du texte).
 export default function Icon({ name, size = 20, strokeWidth = 1.8, title, className, style }) {
   const content = ICONS[name];
   if (!content) return null;

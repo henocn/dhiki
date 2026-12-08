@@ -38,7 +38,7 @@ sudo tee "$NGINX_SECURITE" >/dev/null <<'SECU'
 # Inclus dans chaque location : nginx n'hérite pas des add_header du bloc server quand une location en définit.
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "DENY" always;
-# no-referrer : le site d'arrivée ne sait jamais que la personne venait de DHIKI (bouton « Quitter ce site »).
+# no-referrer : le site d'arrivée ne sait jamais que la personne venait de Dhiki (bouton « Quitter ce site »).
 add_header Referrer-Policy "no-referrer" always;
 add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()" always;
 SECU

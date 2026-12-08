@@ -31,7 +31,7 @@ function ChoixRole({ valeur, onChange }) {
 // Affiche un mot de passe temporaire (une seule fois) avec un message prêt à envoyer.
 function MotDePasseTemporaire({ utilisateur, motDePasse, onFermer }) {
   const adresse = `${window.location.origin}${BASE}`;
-  const message = `Bonjour ${prenom(utilisateur.nom)}, voici ton accès à l’espace équipe DHIKI.\nAdresse : ${adresse}\nEmail : ${utilisateur.email}\nMot de passe temporaire : ${motDePasse}\nTu choisiras ton propre mot de passe à la première connexion.`;
+  const message = `Bonjour ${prenom(utilisateur.nom)}, voici ton accès à l’espace équipe Dhiki.\nAdresse : ${adresse}\nEmail : ${utilisateur.email}\nMot de passe temporaire : ${motDePasse}\nTu choisiras ton propre mot de passe à la première connexion.`;
   return (
     <div className="grid gap-5">
       <p className="text-ink-soft">

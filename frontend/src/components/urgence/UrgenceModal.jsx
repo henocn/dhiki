@@ -116,7 +116,7 @@ export default function UrgenceModal() {
             </div>
           ) : (
             <div className="mt-5 rounded-2xl bg-white/6 p-5 ring-1 ring-white/10">
-              <p className="text-white/85">La ligne d’écoute DHIKI ouvre bientôt. Voici ce que tu peux faire dès maintenant :</p>
+              <p className="text-white/85">La ligne d’écoute Dhiki ouvre bientôt. Voici ce que tu peux faire dès maintenant :</p>
             </div>
           )}
           <div className="mt-4 grid gap-3">
@@ -213,7 +213,7 @@ function ProcheForm({ onSent }) {
       <label className="flex items-start gap-3 text-white/85">
         <input type="checkbox" className="mt-1 size-5 accent-[#f2b33d]" checked={valeurs.consentement} onChange={maj('consentement')} />
         <span>
-          J’accepte que l’équipe DHIKI appelle cette personne.{' '}
+          J’accepte que l’équipe Dhiki appelle cette personne.{' '}
           <Link to="/confidentialite#urgence" className="underline underline-offset-4">
             Ce que deviennent ces informations
           </Link>

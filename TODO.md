@@ -1,4 +1,4 @@
-# TODO — DHIKI
+# TODO — Dhiki
 
 Ce document organise le travail par étapes. Les cases de la phase 0 doivent être validées avant de commencer l'implémentation.
 

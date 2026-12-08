@@ -250,7 +250,7 @@ function Alerter() {
               <Phone size={20} aria-hidden="true" />
             </a>
           ))}
-          <p className="mt-5 text-white/75">Tu ne sais pas qui appeler&nbsp;? DHIKI peut prévenir une personne de confiance pour vous.</p>
+          <p className="mt-5 text-white/75">Tu ne sais pas qui appeler&nbsp;? Dhiki peut prévenir une personne de confiance pour vous.</p>
           <button type="button" onClick={ouvrirUrgence} className="lien-clair w-fit">
             Trouver de l’aide maintenant
             <ArrowRight size={17} aria-hidden="true" />

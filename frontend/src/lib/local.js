@@ -105,7 +105,7 @@ export function useEstFavori(type, slug) {
 /* Préférences d'affichage. */
 export const preferencesLocales = creerMagasin('dhiki_preferences', { theme: null, tailleTexte: 1 });
 
-// Efface toutes les données DHIKI de cet appareil.
+// Efface toutes les données Dhiki de cet appareil.
 export function toutEffacer() {
   try {
     Object.keys(localStorage)

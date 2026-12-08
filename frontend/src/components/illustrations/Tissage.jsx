@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 /*
  * Bande tissée inspirée du kente éwé : une grille de blocs, chacun portant un motif simple
- * (bandes, damier, losange, chevrons). C'est la signature visuelle de DHIKI :
+ * (bandes, damier, losange, chevrons). C'est la signature visuelle de Dhiki :
  * on retisse le fil, un carré à la fois.
  */
 

@@ -5,7 +5,7 @@ import Tissage from '../components/illustrations/Tissage.jsx';
 import { EDITEUR } from '../content/equipe.js';
 import { THEMES } from '../lib/themes.js';
 
-// Ce que l'on trouve sur DHIKI, chaque offre résumée par un vrai chiffre, sur le papier d'un thème.
+// Ce que l'on trouve sur Dhiki, chaque offre résumée par un vrai chiffre, sur le papier d'un thème.
 const OFFRES = [
   { chiffre: '8', unite: 'thèmes', titre: 'Des lectures pour comprendre', texte: 'Des articles courts écrits pour nos réalités et relus par des professionnel·les.', to: '/explorer', papier: THEMES.relations, largeur: 'lg:col-span-7' },
   { chiffre: '2 à 10', unite: 'min', titre: 'Des outils pour agir', texte: 'Respiration, ancrage, journal, écriture : des exercices guidés, sans rien installer.', to: '/outils', papier: THEMES.anxiete, largeur: 'lg:col-span-5' },
@@ -26,10 +26,10 @@ export default function APropos() {
     <>
       <EnTetePage
         titre="Retisser le fil, à ton rythme."
-        intro="DHIKI est né d’un constat simple : les jeunes qui se sentent écoutés et compris dans un espace sûr s’expriment plus librement et construisent un rapport à eux-mêmes plus sain."
+        intro="Dhiki est né d’un constat simple : les jeunes qui se sentent écoutés et compris dans un espace sûr s’expriment plus librement et construisent un rapport à eux-mêmes plus sain."
         aside={
           <p className="border-l-2 border-gold pl-5 text-[1rem] text-ink-soft">
-            Le kente éwé se tisse à la main, bande après bande, fil après fil. C’est l’idée de DHIKI : on ne répare pas tout d’un coup, on retisse un peu chaque jour.
+            Le kente éwé se tisse à la main, bande après bande, fil après fil. C’est l’idée de Dhiki : on ne répare pas tout d’un coup, on retisse un peu chaque jour.
           </p>
         }
         visuel={<Tissage colonnes={40} rangees={3} taille={34} ecart={3} seed={19} anime className="block h-[108px] w-full sm:h-[110px]" titre="Motifs tissés inspirés du kente éwé" />}
@@ -44,7 +44,7 @@ export default function APropos() {
             Offrir à toute personne qui en a besoin un lieu sûr, sans jugement, accessible gratuitement, où prendre soin de sa santé mentale à son rythme.
           </p>
           <p className="texte-long mt-5 text-ink-soft">
-            Un endroit où l’on peut souffler, se retrouver et aller un peu mieux. DHIKI s’adresse d’abord aux jeunes de 12 à 25 ans, mais aussi à tous ceux qui cherchent un moment pour souffler. Au Togo, en Afrique, et au-delà.
+            Un endroit où l’on peut souffler, se retrouver et aller un peu mieux. Dhiki s’adresse d’abord aux jeunes de 12 à 25 ans, mais aussi à tous ceux qui cherchent un moment pour souffler. Au Togo, en Afrique, et au-delà.
           </p>
         </div>
       </section>
@@ -99,7 +99,7 @@ export default function APropos() {
           </h2>
           <div className="texte-long mt-6">
             <p>
-              DHIKI est porté par l’<strong>{EDITEUR.nom}</strong>, créée pour donner vie à ce projet et accompagner les jeunes dans leur bien-être mental. Les contenus sont relus, et les réponses aux questions
+              Dhiki est porté par l’<strong>{EDITEUR.nom}</strong>, créée pour donner vie à ce projet et accompagner les jeunes dans leur bien-être mental. Les contenus sont relus, et les réponses aux questions
               rédigées, par des professionnel·les habilité·es, présenté·es dans les <Link to="/mentions-legales#equipe">mentions légales</Link>.
             </p>
             <p>Nous croyons que des outils accessibles, gratuits et adaptés à nos réalités peuvent changer des vies, et que des jeunes qui se sentent bien construisent un avenir meilleur, pour eux et pour leurs communautés.</p>

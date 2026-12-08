@@ -67,7 +67,7 @@ export async function createDemandeUrgence(body) {
   );
 
   const demande = { id: rows[0].id, type: rows[0].type, creeLe: rows[0].cree_le };
-  const sujet = proche ? `[DHIKI] Mise en relation demandée (n° ${demande.id})` : `[DHIKI] Alerte urgence anonyme (n° ${demande.id})`;
+  const sujet = proche ? `[Dhiki] Mise en relation demandée (n° ${demande.id})` : `[Dhiki] Alerte urgence anonyme (n° ${demande.id})`;
   envoyerAlerteEquipe(sujet, texteAlerte(demande)).catch((error) => console.error('Échec de l’email d’alerte :', error.message));
   notifierWebhook(demande);
 

@@ -157,7 +157,7 @@ export default function TemoignageForm({ rubriqueSlug, rubriqueNom }) {
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-surface-2 p-4">
           <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--indigo)]" checked={valeurs.consentement} onChange={maj('consentement')} />
           <span>
-            J’accepte que mon témoignage soit publié de façon anonyme sur DHIKI, après relecture.{' '}
+            J’accepte que mon témoignage soit publié de façon anonyme sur Dhiki, après relecture.{' '}
             <Link to="/confidentialite#temoignages" className="lien">
               Ce que deviennent ces informations
             </Link>

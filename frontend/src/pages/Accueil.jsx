@@ -69,7 +69,7 @@ function Themes() {
 function Bandeau() {
   const liste = [...PHRASES, ...PHRASES];
   return (
-    <section className="overflow-hidden border-y border-line bg-surface py-6" aria-label="Ce que les jeunes confient à DHIKI">
+    <section className="overflow-hidden border-y border-line bg-surface py-6" aria-label="Ce que les jeunes confient à Dhiki">
       <ul className="flex w-max animate-defile gap-10 hover:[animation-play-state:paused] motion-reduce:animate-none">
         {liste.map((p, i) => (
           <li key={i} className="flex items-center gap-10 font-quote text-[clamp(1.5rem,3vw,2.1rem)] whitespace-nowrap text-ink" aria-hidden={i >= PHRASES.length}>
@@ -219,7 +219,7 @@ function QuestionsPro() {
             <div className="flex items-center border-l-2 border-dashed border-white/25 px-5 text-[0.82rem] text-white/70">toi seul·e</div>
           </div>
           <article className="relative z-10 rotate-[0.8deg] rounded-3xl bg-surface p-6 shadow-soft sm:ml-10">
-            <p className="text-[0.82rem] font-semibold text-palm">Réponse d’un·e psychologue DHIKI</p>
+            <p className="text-[0.82rem] font-semibold text-palm">Réponse d’un·e psychologue Dhiki</p>
             <p className="mt-2 line-clamp-4 text-ink-soft">
               {exemple
                 ? exemple.reponse

@@ -40,8 +40,8 @@ export default function Footer() {
         ))}
       </div>
       <div className="conteneur mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-[0.9rem] text-white/55">
-        <p>DHIKI ne remplace ni une consultation ni les secours. En danger immédiat : 117 (police) ou 118 (pompiers).</p>
-        <p>© {new Date().getFullYear()} Association DHIKI Togo</p>
+        <p>Dhiki ne remplace ni une consultation ni les secours. En danger immédiat : 117 (police) ou 118 (pompiers).</p>
+        <p>© {new Date().getFullYear()} Association Dhiki Togo</p>
       </div>
     </footer>
   );

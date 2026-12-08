@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 /*
  * « Quitter ce site » (modèle GOV.UK Exit this page) : remplace immédiatement la page par un site neutre,
- * sans laisser DHIKI dans le bouton « précédent ». Raccourci : appuyer 3 fois sur Maj en moins de 5 secondes.
+ * sans laisser Dhiki dans le bouton « précédent ». Raccourci : appuyer 3 fois sur Maj en moins de 5 secondes.
  */
 export const SITE_NEUTRE = 'https://www.google.com/search?q=m%C3%A9t%C3%A9o+lom%C3%A9';
 

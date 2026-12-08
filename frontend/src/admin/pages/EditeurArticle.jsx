@@ -379,7 +379,7 @@ function Formulaire({ id, article: initial }) {
 
           <div className="carte grid gap-4 p-5">
             <dl className="grid gap-4">
-              <Info libelle="Écrit par">{article ? (article.auteur?.nom ?? 'Équipe DHIKI') : `Toi (${utilisateur.nom})`}</Info>
+              <Info libelle="Écrit par">{article ? (article.auteur?.nom ?? 'Équipe Dhiki') : `Toi (${utilisateur.nom})`}</Info>
               {article && (
                 <>
                   <Info libelle="Statut actuel">

@@ -1,5 +1,5 @@
 /*
- * DHIKI — système de design « Tissage ».
+ * Dhiki — système de design « Tissage ».
  * Couleurs tirées du kente éwé (indigo de teinture, or, vert palme) et de la lagune de Lomé.
  * Toutes les couleurs passent par des variables : le mode « nuit » ne fait que les redéfinir.
  * Règle : jamais de hex brut dans les composants, toujours les utilitaires (bg-paper, text-ink…).
@@ -406,4 +406,37 @@
   .lien-clair {
     @apply inline-flex items-center gap-1.5 text-[1.02rem] font-semibold text-white/85 underline decoration-white/35 decoration-[1.5px] underline-offset-[6px] transition-colors hover:text-white hover:decoration-white;
   }
+}
+
+/* Back-office : un outil de travail sobre. Angles serrés, boutons compacts, pas de pilules. */
+.espace-admin {
+  --radius-card: 0.5rem;
+  --radius-panel: 0.75rem;
+}
+.espace-admin .btn {
+  min-height: 2.5rem;
+  border-radius: 0.375rem;
+  padding-inline: 1rem;
+  font-size: 0.95rem;
+}
+.espace-admin .btn-sm {
+  min-height: 2.125rem;
+  padding-inline: 0.75rem;
+  font-size: 0.88rem;
+}
+.espace-admin .btn-icone {
+  border-radius: 0.375rem;
+}
+.espace-admin .puce {
+  border-radius: 0.375rem;
+}
+.espace-admin .saisie,
+.espace-admin .champ input,
+.espace-admin .champ textarea,
+.espace-admin .champ select {
+  border-radius: 0.375rem;
+}
+.espace-admin .rounded-2xl,
+.espace-admin .rounded-3xl {
+  border-radius: 0.5rem;
 }

@@ -13,12 +13,11 @@ export function CadreAcces({ titre, sousTitre, children }) {
       <aside className="relative flex flex-col overflow-hidden bg-indigo-deep text-white">
         <div className="flex items-center justify-between px-6 pt-6 sm:px-10 sm:pt-9">
           <Logo clair taille={36} />
-          <span className="rounded-full border border-white/20 px-3 py-1 text-[0.82rem] font-semibold text-white/80">Espace équipe</span>
         </div>
         <div className="hidden flex-1 flex-col justify-center gap-5 px-10 lg:flex xl:px-14">
           <p className="max-w-[16ch] font-display text-[clamp(2.2rem,3.4vw,3.1rem)] leading-[1.05] font-bold text-white">Chaque message compte.</p>
           <p className="max-w-[38ch] text-[1.08rem] text-white/75">
-            Ici, l’équipe DHIKI répond aux jeunes, publie les articles et veille sur les demandes d’aide. Un pas à la fois.
+            Espace d'administration, uniquement réservé aux spécialistes autorisés.
           </p>
         </div>
         <Tissage colonnes={30} rangees={2} taille={22} seed={11} className="mt-6 block h-10 w-full lg:mt-0 lg:h-[50px]" />
@@ -112,7 +111,7 @@ export default function Connexion() {
   const [enCours, setEnCours] = useState(false);
 
   useEffect(() => {
-    document.title = 'Connexion · DHIKI Admin';
+    document.title = 'Connexion · Dhiki Admin';
   }, []);
 
   // Envoie les identifiants puis revient à la page demandée.
@@ -131,7 +130,7 @@ export default function Connexion() {
   }
 
   return (
-    <CadreAcces titre="Bon retour parmi nous" sousTitre="Connecte-toi pour retrouver ce qui t’attend aujourd’hui.">
+    <CadreAcces titre="Connectez-vous" sousTitre="Pour accéder à l’espace d’administration.">
       {expiree && !erreur && <AlerteFormulaire>Ta session a expiré. Reconnecte-toi pour continuer.</AlerteFormulaire>}
       <AlerteFormulaire>{erreur ? messageConnexion(erreur) : null}</AlerteFormulaire>
       <form onSubmit={envoyer} className="grid gap-5">
@@ -145,10 +144,7 @@ export default function Connexion() {
           {!enCours && <ArrowRight size={18} aria-hidden="true" />}
         </button>
       </form>
-      <p className="mt-8 flex items-start gap-2.5 text-[0.9rem] text-ink-soft">
-        <ShieldCheck size={18} className="mt-0.5 shrink-0 text-palm" aria-hidden="true" />
-        Mot de passe oublié ? Demande à une personne admin de l’équipe de le réinitialiser pour toi.
-      </p>
+
     </CadreAcces>
   );
 }
@@ -163,7 +159,7 @@ export function ChoisirMotDePasse() {
   const [enCours, setEnCours] = useState(false);
 
   useEffect(() => {
-    document.title = 'Choisis ton mot de passe · DHIKI Admin';
+    document.title = 'Choisis ton mot de passe · Dhiki Admin';
   }, []);
 
   // Vérifie et enregistre le nouveau mot de passe.

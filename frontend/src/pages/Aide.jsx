@@ -42,7 +42,7 @@ function SortieRapide() {
   return (
     <div className="flex flex-col gap-4 border-b border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
       <p className="max-w-[60ch] text-[0.95rem] text-white/70">
-        Si quelqu’un risque de voir ton écran, ce bouton remplace aussitôt DHIKI par une page météo. Tu peux aussi appuyer trois fois sur{' '}
+        Si quelqu’un risque de voir ton écran, ce bouton remplace aussitôt Dhiki par une page météo. Tu peux aussi appuyer trois fois sur{' '}
         <kbd className="rounded-md border border-white/25 border-b-[3px] bg-white/8 px-1.5 py-0.5 font-sans text-[0.85rem] font-semibold text-white">Maj</kbd>.
       </p>
       <button type="button" onClick={quitterLeSite} className="btn btn-sombre btn-sm shrink-0 self-start sm:self-auto">
@@ -264,7 +264,7 @@ function EnAttendant() {
           </h2>
           <p className="mt-4 text-ink-soft">Tu n’as pas besoin de tout faire. Choisis un seul geste, celui qui te semble possible.</p>
           <p className="mt-6 text-[0.95rem] text-ink-soft">
-            DHIKI n’est pas un service d’urgence. Tu t’inquiètes pour quelqu’un d’autre&nbsp;?{' '}
+            Dhiki n’est pas un service d’urgence. Tu t’inquiètes pour quelqu’un d’autre&nbsp;?{' '}
             <Link to="/aider-un-proche" className="lien">
               Voici comment l’aider
             </Link>

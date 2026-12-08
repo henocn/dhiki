@@ -9,7 +9,7 @@ import { pool, withTransaction } from './pool.js';
 const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'seed-data');
 
 const ARTICLES_EN_VEDETTE = ['anxiete-ecole', 'confiance-reseaux', 'emotions-tristesse'];
-const ADMIN_DEV = { email: 'admin@dhiki.local', motDePasse: 'dhiki-admin-2026', nom: 'Afi Mensah', titre: 'Directrice' };
+const ADMIN_DEV = { email: 'admin@dhiki.local', motDePasse: 'Admin123', nom: 'Afi Mensah', titre: 'Directrice' };
 
 // Clause ON CONFLICT : mise à jour (développement ou --forcer) ou aucune modification des lignes existantes.
 function surConflit(ecraser, miseAJour) {

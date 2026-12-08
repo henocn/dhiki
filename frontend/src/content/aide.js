@@ -8,9 +8,9 @@ export const SECOURS = [
   { nom: 'Sapeurs-pompiers', numero: '118' },
 ];
 
-// Écoute DHIKI : professionnel·le joignable quand le jeune choisit « quelqu'un que je ne connais pas ».
+// Écoute Dhiki : professionnel·le joignable quand le jeune choisit « quelqu'un que je ne connais pas ».
 export const ECOUTE = {
-  nom: 'Écoute DHIKI',
+  nom: 'Écoute Dhiki',
   description: 'Un·e professionnel·le formé·e à l’écoute, sans jugement.',
   telephone: '',
   whatsapp: '', // numéro international sans « + » ni espace, ex. 22890000000
@@ -18,7 +18,7 @@ export const ECOUTE = {
 };
 
 // Construit un lien WhatsApp avec un message prérempli discret.
-export function lienWhatsApp(numero, message = 'Bonjour, je vous écris depuis DHIKI.') {
+export function lienWhatsApp(numero, message = 'Bonjour, je vous écris depuis Dhiki.') {
   return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(message)}` : null;
 }
 

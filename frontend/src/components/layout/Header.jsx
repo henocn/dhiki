@@ -38,7 +38,7 @@ export default function Header({ onRecherche, surSombre = false }) {
       style={surSombre ? { marginBottom: 'calc(-1 * var(--hauteur-entete))' } : undefined}
     >
       <div className="conteneur flex h-(--hauteur-entete) items-center gap-2">
-        <Link to="/" aria-label="DHIKI, accueil" className="mr-auto shrink-0 rounded-xl lg:mr-0">
+        <Link to="/" aria-label="Dhiki, accueil" className="mr-auto shrink-0 rounded-xl lg:mr-0">
           <Logo clair={transparent} />
         </Link>
 

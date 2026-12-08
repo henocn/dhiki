@@ -8,7 +8,7 @@ import { EDITEUR } from '../content/equipe.js';
  */
 
 const RESUME = [
-  { chiffre: '0', titre: 'compte à créer', texte: 'Ni nom, ni e-mail, ni numéro de téléphone pour utiliser DHIKI.' },
+  { chiffre: '0', titre: 'compte à créer', texte: 'Ni nom, ni e-mail, ni numéro de téléphone pour utiliser Dhiki.' },
   { chiffre: '100', unite: '%', titre: 'de tes écrits restent sur ton téléphone', texte: 'Ta météo, ton journal, tes écrits et tes favoris. Nous ne les voyons jamais.' },
   { chiffre: '90', unite: 'jours', titre: 'puis tes questions confidentielles s’effacent', texte: 'Les demandes d’aide urgente, elles, disparaissent après 30 jours.' },
   { chiffre: '0', titre: 'publicité', texte: 'Pas de revente de données, pas de traceurs publicitaires.' },
@@ -20,7 +20,7 @@ const SECTIONS = [
   { id: 'questions', titre: 'Les questions' },
   { id: 'temoignages', titre: 'Les témoignages' },
   { id: 'urgence', titre: 'L’aide urgente' },
-  { id: 'assistant', titre: 'L’assistant DHIKI' },
+  { id: 'assistant', titre: 'L’assistant Dhiki' },
   { id: 'statistiques', titre: 'Statistiques de lecture' },
   { id: 'technique', titre: 'Données techniques' },
   { id: 'jamais', titre: 'Ce que nous ne faisons jamais' },
@@ -35,7 +35,7 @@ export default function Confidentialite() {
   return (
     <>
       <EnTetePage
-        titre="Ce que DHIKI sait de toi : presque rien."
+        titre="Ce que Dhiki sait de toi : presque rien."
         intro="Tu peux tout lire, tout essayer et poser tes questions sans jamais dire qui tu es. Voici, en clair, ce qui est enregistré, où, et pour combien de temps."
         maj="Dernière mise à jour : décembre 2026 · Version de travail, à faire valider juridiquement avant la mise en ligne."
       />
@@ -95,10 +95,10 @@ export default function Confidentialite() {
           </p>
         </SectionTexte>
 
-        <SectionTexte id="assistant" titre="L’assistant DHIKI">
+        <SectionTexte id="assistant" titre="L’assistant Dhiki">
           <p>
             L’assistant est une intelligence artificielle, pas un·e professionnel·le. Pour qu’il puisse te répondre, tes messages sont envoyés à un fournisseur d’intelligence artificielle, Anthropic, qui génère la
-            réponse. DHIKI ne les enregistre pas dans sa base de données.
+            réponse. Dhiki ne les enregistre pas dans sa base de données.
           </p>
           <p>Tu n’as pas besoin de donner ton nom pour lui parler. Évite d’écrire ce qui permettrait de te reconnaître : nom de famille, école, numéro, adresse.</p>
         </SectionTexte>
@@ -127,7 +127,7 @@ export default function Confidentialite() {
 
         <SectionTexte id="mineurs" titre="Si tu es mineur·e">
           <p>
-            DHIKI est pensé pour les jeunes dès 12 ans et ne demande aucune donnée d’identité. Si un message laisse penser qu’une personne est en danger immédiat, l’équipe suit la procédure de protection définie avec
+            Dhiki est pensé pour les jeunes dès 12 ans et ne demande aucune donnée d’identité. Si un message laisse penser qu’une personne est en danger immédiat, l’équipe suit la procédure de protection définie avec
             ses professionnel·les. Cette procédure sera détaillée ici avant la mise en ligne.
           </p>
         </SectionTexte>

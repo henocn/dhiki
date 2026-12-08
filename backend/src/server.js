@@ -24,7 +24,7 @@ function verifierCanauxAlerte() {
 verifierCanauxAlerte();
 
 const server = createApp().listen(env.PORT, () => {
-  console.log(`API DHIKI démarrée sur http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  console.log(`API Dhiki démarrée sur http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
 const arreterPurge = demarrerPurgePeriodique();
