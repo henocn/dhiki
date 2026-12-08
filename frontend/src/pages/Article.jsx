@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { useLectureVocale } from '../components/contenus/useLectureVocale.js';
 import Embleme from '../components/illustrations/Emblemes.jsx';
 import Tissage from '../components/illustrations/Tissage.jsx';
-import { Auteur, BoutonFavori, CarteOutil, Chargement, EtatErreur, LigneArticle } from '../components/ui.jsx';
+import { BoutonFavori, CarteOutil, Chargement, EtatErreur, LigneArticle } from '../components/ui.jsx';
 import { api, useApi } from '../lib/api.js';
 import { creerMagasin } from '../lib/local.js';
 import { themeDe } from '../lib/themes.js';
@@ -247,8 +247,7 @@ function Lecture({ article, theme, corps, descriptionVisible }) {
       <FondLecture theme={theme} />
       <div className="conteneur grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16 xl:gap-24">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-6">
-            <Auteur auteur={article.auteur} />
+          <div className="flex flex-wrap items-center justify-end gap-4 border-b border-line py-6">
             <div className="flex flex-wrap items-center gap-2">
               {voix.disponible && voix.etat === 'arret' && (
                 <button type="button" className="btn btn-contour btn-sm" onClick={voix.lire}>

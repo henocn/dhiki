@@ -233,68 +233,35 @@ function QuestionsPro() {
   );
 }
 
-const PHRASES_AIDE = ['Je suis là. Tu peux tout me dire.', 'Tu n’es pas obligé·e d’en parler maintenant.', 'Tu veux qu’on cherche de l’aide ensemble ?'];
-const PHRASES_EVITER = ['Arrête, d’autres vivent pire.', 'C’est dans ta tête.', 'Tu exagères.'];
-
-// Deux portes d'entrée : aider un·e proche (avec les mots qui aident), et parler à l'assistant (aperçu réel).
+// Porte d'entrée vers l'assistant, avec un aperçu réel de conversation.
 function Entraide() {
   return (
-    <section className="conteneur grid gap-5 pt-20 sm:pt-28 lg:grid-cols-[7fr_5fr]" aria-label="Autres façons d’être accompagné·e">
-      <article className="flex flex-col rounded-(--radius-panel) p-7 sm:p-10" style={{ background: '#f8d2c4', color: '#45150a' }}>
-        <p className="text-[0.9rem] font-semibold opacity-70">Pour celles et ceux qui aident</p>
-        <h2 className="mt-2 text-[clamp(1.8rem,3.4vw,2.5rem)] font-bold" style={{ color: '#45150a' }}>
-          Un·e ami·e ne va pas bien&nbsp;?
-        </h2>
-        <p className="mt-2 max-w-[44ch] opacity-80">Tu n’as pas besoin d’avoir les mots parfaits. Juste d’éviter ceux qui ferment la porte.</p>
-        <div className="mt-8 grid gap-8 sm:grid-cols-2">
-          <div>
-            <p className="mb-3 text-[0.88rem] font-semibold">Ce qui aide</p>
-            <ul className="grid gap-2.5">
-              {PHRASES_AIDE.map((p) => (
-                <li key={p} className="w-fit rounded-2xl rounded-bl-md bg-white/70 px-4 py-2.5 font-quote text-[1.2rem] leading-snug">
-                  « {p} »
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="mb-3 text-[0.88rem] font-semibold">Ce qui blesse sans le vouloir</p>
-            <ul className="grid gap-2.5">
-              {PHRASES_EVITER.map((p) => (
-                <li key={p} className="w-fit px-1 py-1 font-quote text-[1.2rem] leading-snug line-through decoration-[#c2412a]/70 decoration-[1.5px] opacity-85">
-                  « {p} »
-                </li>
-              ))}
-            </ul>
-          </div>
+    <section className="conteneur pt-20 sm:pt-28" aria-label="Parler à l’assistant">
+      <article className="grid gap-8 rounded-(--radius-panel) bg-[#1f2660] p-7 text-white sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-16 lg:p-14">
+        <div>
+          <p className="text-[0.9rem] font-semibold text-white/60">Dhiki · assistant IA</p>
+          <h2 className="mt-2 text-[clamp(1.8rem,3.4vw,2.5rem)] font-bold text-white">Pas sûr·e de par où commencer&nbsp;?</h2>
+          <p className="mt-3 max-w-[44ch] text-white/70">Écris ce que tu ressens, avec tes mots. Dhiki t’aide à y voir plus clair et te montre ce qui peut t’aider sur le site.</p>
         </div>
-        <Link to="/aider-un-proche" className="group mt-9 inline-flex w-fit items-center gap-2 font-semibold underline decoration-current/30 underline-offset-[6px] hover:decoration-current">
-          Le guide pour aider un·e proche
-          <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-        </Link>
-      </article>
-
-      <article className="flex flex-col rounded-(--radius-panel) bg-[#1f2660] p-7 text-white sm:p-10">
-        <p className="text-[0.9rem] font-semibold text-white/60">Dhiki · assistant IA</p>
-        <h2 className="mt-2 text-[clamp(1.8rem,3.4vw,2.5rem)] font-bold text-white">Pas sûr·e de par où commencer&nbsp;?</h2>
-        <div className="mt-7 grid gap-3" aria-hidden="true">
-          <p className="ml-auto max-w-[85%] rounded-[1.2rem] rounded-br-md bg-[#3b4bb5] px-4 py-2.5 text-[0.95rem]">Je dors mal depuis les examens, ma tête tourne</p>
-          <p className="max-w-[90%] rounded-[1.2rem] rounded-tl-md bg-white/10 px-4 py-2.5 text-[0.95rem] text-white/90">
-            Ça doit être épuisant. On peut essayer une respiration de 4 minutes pour t’endormir, ou tu préfères m’en dire plus ?
-          </p>
+        <div>
+          <div className="grid gap-3" aria-hidden="true">
+            <p className="ml-auto max-w-[85%] rounded-[1.2rem] rounded-br-md bg-[#3b4bb5] px-4 py-2.5 text-[0.95rem]">Je dors mal depuis les examens, ma tête tourne</p>
+            <p className="max-w-[90%] rounded-[1.2rem] rounded-tl-md bg-white/10 px-4 py-2.5 text-[0.95rem] text-white/90">
+              Ça doit être épuisant. On peut essayer une respiration de 4 minutes pour t’endormir, ou tu préfères m’en dire plus ?
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('dhiki:assistant'))}
+            className="mt-8 flex w-full items-center justify-between gap-3 rounded-full border border-white/20 bg-white/8 py-2 pr-2 pl-5 text-left text-white/70 transition-colors hover:border-white/40 hover:bg-white/12"
+          >
+            Écris à Dhiki…
+            <span className="flex size-10 items-center justify-center rounded-full bg-gold text-[#161a2e]">
+              <ArrowUp size={19} aria-hidden="true" />
+            </span>
+          </button>
+          <p className="mt-3 text-[0.82rem] text-white/50">C’est une IA, pas un·e psy. Elle te le dira toujours.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new Event('dhiki:assistant'))}
-          className="mt-auto flex w-full items-center justify-between gap-3 rounded-full border border-white/20 bg-white/8 py-2 pr-2 pl-5 text-left text-white/70 transition-colors hover:border-white/40 hover:bg-white/12"
-          style={{ marginTop: '2rem' }}
-        >
-          Écris à Dhiki…
-          <span className="flex size-10 items-center justify-center rounded-full bg-gold text-[#161a2e]">
-            <ArrowUp size={19} aria-hidden="true" />
-          </span>
-        </button>
-        <p className="mt-3 text-[0.82rem] text-white/50">C’est une IA, pas un·e psy. Elle te le dira toujours.</p>
       </article>
     </section>
   );

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, RefreshCw, WifiOff } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router';
@@ -285,29 +285,6 @@ export function NoteEpinglee({ fond, encre, rang = 0, as: Balise = 'figure', cla
       <Ruban />
       {children}
     </Balise>
-  );
-}
-
-// Signature d'un article : professionnel·le auteur·rice, ou l'équipe par défaut.
-export function Auteur({ auteur }) {
-  const initiales = auteur?.nom
-    ? auteur.nom
-        .split(/\s+/)
-        .map((m) => m[0])
-        .slice(0, 2)
-        .join('')
-        .toUpperCase()
-    : null;
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex size-11 items-center justify-center rounded-full bg-gold-tint font-display font-bold text-ink" aria-hidden="true">
-        {initiales ?? <ShieldCheck size={20} />}
-      </span>
-      <span className="grid leading-tight">
-        <strong className="font-semibold">{auteur?.nom ?? 'Équipe Dhiki'}</strong>
-        <span className="text-[0.9rem] text-ink-soft">{auteur?.titre ?? 'Relu par des professionnel·les'}</span>
-      </span>
-    </div>
   );
 }
 
