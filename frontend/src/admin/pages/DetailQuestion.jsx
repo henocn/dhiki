@@ -129,7 +129,7 @@ function EditeurReponse({ q, type, iaDisponible, setIaDisponible, brouillons, li
         {ia ? (
           <span className="flex items-center gap-1.5 font-medium text-ink-soft">
             <Sparkles size={14} aria-hidden="true" className="text-gold" />
-            Brouillon généré par IA — relis et adapte avant d’envoyer.
+            Brouillon généré par IA. Relis et adapte avant d’envoyer.
           </span>
         ) : (
           <span className="text-ink-faint">Astuce : Ctrl + Entrée pour envoyer.</span>
@@ -248,7 +248,7 @@ export default function DetailQuestion({ q, type, maintenant, iaDisponible, setI
           Question
         </h2>
         <p className="text-[1.15rem] leading-relaxed whitespace-pre-line">{q.contenu}</p>
-        {!conf && <p className="mt-2 text-[0.92rem] text-ink-soft">— {q.pseudo || 'Anonyme'}</p>}
+        {!conf && <p className="mt-2 text-[0.92rem] text-ink-soft">Signé : {q.pseudo || 'Anonyme'}</p>}
       </section>
 
       {conf && (

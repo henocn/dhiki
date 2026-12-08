@@ -191,9 +191,6 @@ function PasserALaPratique() {
             Envie d’essayer plutôt que de lire&nbsp;?
           </h2>
           <p className="mt-4 max-w-[42ch] text-[1.1rem] opacity-80">Des exercices de deux à dix minutes, rangés selon ce dont tu as besoin, pas selon la technique.</p>
-          <Link to="/faire-le-point" className="mt-8 inline-flex items-center gap-2 font-semibold underline decoration-current/30 decoration-2 underline-offset-[6px] hover:decoration-current">
-            Pas sûr·e de ton besoin&nbsp;? Faire le point en 2 min
-          </Link>
         </div>
         <ul className="border-b lg:col-span-7" style={{ borderColor: `${encre}26` }}>
           {BESOINS.map((b) => (

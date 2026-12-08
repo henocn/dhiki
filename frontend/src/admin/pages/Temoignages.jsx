@@ -97,7 +97,7 @@ function CarteTemoignage({ t, maintenant, onAction, onCorriger, onSupprimer }) {
         <>
           <blockquote>
             <p className="font-quote text-[1.45rem] leading-snug sm:text-[1.6rem]">« {t.citation} »</p>
-            <footer className="mt-2 font-semibold text-ink-soft">— {t.auteurLibelle}</footer>
+            <footer className="mt-2 font-semibold text-ink-soft">{t.auteurLibelle}</footer>
           </blockquote>
           <p className="text-[0.86rem] text-ink-soft">
             {t.origine === 'visiteur'

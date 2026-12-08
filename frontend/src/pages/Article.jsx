@@ -6,11 +6,8 @@ import Embleme from '../components/illustrations/Emblemes.jsx';
 import Tissage from '../components/illustrations/Tissage.jsx';
 import { Auteur, BoutonFavori, CarteOutil, Chargement, EtatErreur, LigneArticle } from '../components/ui.jsx';
 import { api, useApi } from '../lib/api.js';
-import { creerMagasin, preferencesLocales } from '../lib/local.js';
+import { creerMagasin } from '../lib/local.js';
 import { themeDe } from '../lib/themes.js';
-
-// Tailles de texte proposées (multiplicateur de la taille de lecture).
-const TAILLES = [0.9, 1, 1.15, 1.3];
 
 // Articles marqués « Ça m'a aidé » sur cet appareil (un vote par article et par appareil).
 const utilesLocaux = creerMagasin('dhiki_utiles', []);
@@ -96,10 +93,9 @@ function PageArticle({ slug }) {
           <Tissage colonnes={56} rangees={1} taille={12} seed={article.slug.length * 5} palette={[t.accent, t.encre, 'var(--gold)', t.clair]} className="block h-3 w-full" />
         </header>
 
-        <Lecture article={article} corps={corps} descriptionVisible={descriptionVisible} />
+        <Lecture article={article} theme={t} corps={corps} descriptionVisible={descriptionVisible} />
       </article>
 
-      <Utile article={article} />
       <LaSuite article={article} />
     </>
   );
@@ -139,50 +135,164 @@ function BarreProgression({ cible }) {
   );
 }
 
-// Corps de l'article avec la barre d'outils : signature, écoute, taille du texte, favori.
-function Lecture({ article, corps, descriptionVisible }) {
-  const { tailleTexte = 1 } = preferencesLocales.utiliser();
+// Prépare le corps de l'article : ancres sur les intertitres (pour le sommaire) et phrases isolées
+// mises en exergue (les citations du contenu arrivent parfois sans balise).
+function preparerCorps(html) {
+  const doc = new DOMParser().parseFromString(html ?? '', 'text/html');
+  const sommaire = [];
+  [...doc.body.childNodes].forEach((n) => {
+    if (n.nodeType === 3 && n.textContent.trim()) {
+      const exergue = doc.createElement('p');
+      exergue.className = 'exergue';
+      exergue.textContent = n.textContent.trim();
+      n.replaceWith(exergue);
+    } else if (n.nodeType === 1 && n.classList.contains('article-pullquote')) {
+      n.className = 'exergue';
+    }
+  });
+  doc.body.querySelectorAll('h2').forEach((h, i) => {
+    h.id = `partie-${i + 1}`;
+    sommaire.push({ id: h.id, titre: h.textContent.trim() });
+  });
+  return { html: doc.body.innerHTML, sommaire };
+}
+
+// Fait apparaître doucement chaque bloc du texte quand il arrive à l'écran. Tout bloc déjà
+// dépassé est révélé aussi (saut via le sommaire, recherche dans la page…).
+function useApparition(cible) {
+  useEffect(() => {
+    const el = cible.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let enAttente = [...el.children].filter((b) => b.getBoundingClientRect().top > window.innerHeight);
+    enAttente.forEach((b) => b.classList.add('a-apparaitre'));
+    let image = 0;
+    const verifier = () => {
+      image = 0;
+      const limite = window.innerHeight * 0.92;
+      enAttente = enAttente.filter((b) => {
+        if (b.getBoundingClientRect().top > limite) return true;
+        b.classList.add('apparu');
+        return false;
+      });
+      if (!enAttente.length) window.removeEventListener('scroll', surDefilement);
+    };
+    const surDefilement = () => {
+      if (!image) image = requestAnimationFrame(verifier);
+    };
+    window.addEventListener('scroll', surDefilement, { passive: true });
+    return () => {
+      cancelAnimationFrame(image);
+      window.removeEventListener('scroll', surDefilement);
+      el.querySelectorAll('.a-apparaitre').forEach((b) => b.classList.add('apparu'));
+    };
+  }, [cible]);
+}
+
+// Partie du texte en cours de lecture (pour le sommaire).
+function usePartieActive(sommaire) {
+  const [active, setActive] = useState(sommaire[0]?.id ?? null);
+  useEffect(() => {
+    if (!sommaire.length) return undefined;
+    let image = 0;
+    const maj = () => {
+      image = 0;
+      let courante = sommaire[0].id;
+      for (const { id } of sommaire) {
+        const h = document.getElementById(id);
+        if (h && h.getBoundingClientRect().top < window.innerHeight * 0.35) courante = id;
+      }
+      setActive(courante);
+    };
+    const surDefilement = () => {
+      if (!image) image = requestAnimationFrame(maj);
+    };
+    maj();
+    window.addEventListener('scroll', surDefilement, { passive: true });
+    return () => {
+      cancelAnimationFrame(image);
+      window.removeEventListener('scroll', surDefilement);
+    };
+  }, [sommaire]);
+  return active;
+}
+
+// Fond de lecture : quelques formes douces aux couleurs du thème qui dérivent très lentement dans les marges.
+function FondLecture({ theme }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <span className="fond-forme left-[-8rem] top-[6%] size-[26rem]" style={{ background: theme.teinte }} />
+      <span className="fond-forme fond-forme-2 right-[-10rem] top-[38%] size-[30rem]" style={{ background: theme.teinte }} />
+      <span className="fond-forme fond-forme-3 left-[-6rem] top-[72%] size-[22rem]" style={{ background: theme.teinte }} />
+      {[12, 30, 52, 68, 86].map((top, i) => (
+        <span
+          key={top}
+          className="fond-grain"
+          style={{ top: `${top}%`, [i % 2 ? 'right' : 'left']: `${3 + (i % 3) * 2.5}%`, background: i % 2 ? theme.accent : 'var(--gold)', animationDelay: `${-i * 3}s` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// Corps de l'article : colonne de lecture large, sommaire collant sur le côté (ordinateur), fond vivant discret.
+function Lecture({ article, theme, corps, descriptionVisible }) {
   const intro = useMemo(() => [article.titre, descriptionVisible ? article.description : null], [article, descriptionVisible]);
   const voix = useLectureVocale(corps, intro);
-  const rang = Math.max(0, TAILLES.indexOf(tailleTexte));
-
-  // Change la taille du texte (mémorisée sur l'appareil).
-  function changerTaille(pas) {
-    const suivant = TAILLES[Math.min(TAILLES.length - 1, Math.max(0, rang + pas))];
-    preferencesLocales.modifier((p) => ({ ...p, tailleTexte: suivant }));
-  }
+  const { html, sommaire } = useMemo(() => preparerCorps(article.corpsHtml), [article.corpsHtml]);
+  const active = usePartieActive(sommaire);
+  useApparition(corps);
 
   return (
-    <div className="conteneur">
-      <div className="mx-auto max-w-[720px]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-6">
-          <Auteur auteur={article.auteur} />
-          <div className="flex flex-wrap items-center gap-2">
-            {voix.disponible && voix.etat === 'arret' && (
-              <button type="button" className="btn btn-contour btn-sm" onClick={voix.lire}>
-                <Headphones size={17} aria-hidden="true" />
-                Écouter l’article
-              </button>
-            )}
-            <div className="flex items-center rounded-full border border-line bg-surface" role="group" aria-label="Taille du texte">
-              <button type="button" className="inline-flex size-10 items-center justify-center rounded-full font-display text-[0.9rem] font-bold disabled:opacity-35" onClick={() => changerTaille(-1)} disabled={rang === 0} aria-label="Réduire la taille du texte">
-                A−
-              </button>
-              <span className="h-5 w-px bg-line" aria-hidden="true" />
-              <button type="button" className="inline-flex size-10 items-center justify-center rounded-full font-display text-[1.15rem] font-bold disabled:opacity-35" onClick={() => changerTaille(1)} disabled={rang === TAILLES.length - 1} aria-label="Agrandir le texte">
-                A+
-              </button>
+    <div className="relative isolate overflow-x-clip">
+      <FondLecture theme={theme} />
+      <div className="conteneur grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16 xl:gap-24">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-6">
+            <Auteur auteur={article.auteur} />
+            <div className="flex flex-wrap items-center gap-2">
+              {voix.disponible && voix.etat === 'arret' && (
+                <button type="button" className="btn btn-contour btn-sm" onClick={voix.lire}>
+                  <Headphones size={17} aria-hidden="true" />
+                  Écouter l’article
+                </button>
+              )}
+              <BoutonFavori type="article" slug={article.slug} titre={article.titre} />
             </div>
-            <BoutonFavori type="article" slug={article.slug} titre={article.titre} />
           </div>
+
+          <div
+            ref={corps}
+            className="texte-long lecture-belle py-10 sm:py-14 [&_[data-lecture]]:rounded-md [&_[data-lecture]]:bg-gold-tint [&_[data-lecture]]:shadow-[0_0_0_8px_var(--gold-tint)]"
+            style={{ '--accent': theme.accent, '--teinte': theme.teinte, '--encre-theme': theme.encre }}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+
+          <Utile article={article} />
         </div>
 
-        <div
-          ref={corps}
-          className="texte-long mx-auto py-10 sm:py-12 [&_[data-lecture]]:rounded-md [&_[data-lecture]]:bg-gold-tint [&_[data-lecture]]:shadow-[0_0_0_8px_var(--gold-tint)] [&>*]:transition-[background-color,box-shadow] [&>*]:duration-300"
-          style={{ fontSize: `${1.125 * TAILLES[rang]}rem` }}
-          dangerouslySetInnerHTML={{ __html: article.corpsHtml }}
-        />
+        {/* Sommaire : suit la lecture */}
+        {sommaire.length > 1 && (
+          <aside className="hidden lg:block" aria-label="Sommaire">
+            <nav className="sticky top-[calc(var(--hauteur-entete)+2.5rem)] pt-8">
+              <p className="mb-4 text-[0.8rem] font-semibold tracking-[0.12em] text-ink-faint uppercase">Dans cette lecture</p>
+              <ol className="grid gap-1 border-l border-line">
+                {sommaire.map((p, i) => (
+                  <li key={p.id}>
+                    <a
+                      href={`#${p.id}`}
+                      className={`-ml-px flex gap-3 border-l-2 py-2 pl-4 text-[0.95rem] leading-snug transition-colors ${active === p.id ? 'font-semibold text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}
+                      style={active === p.id ? { borderColor: theme.accent } : undefined}
+                      aria-current={active === p.id ? 'location' : undefined}
+                    >
+                      <span className="font-display tabular-nums opacity-60">{String(i + 1).padStart(2, '0')}</span>
+                      {p.titre}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+        )}
       </div>
       {voix.etat !== 'arret' && <LecteurFlottant voix={voix} />}
     </div>
@@ -237,8 +347,8 @@ function Utile({ article }) {
   }
 
   return (
-    <section className="conteneur" aria-label="Ton avis sur cette lecture">
-      <div className="mx-auto flex max-w-[720px] flex-col items-start gap-4 rounded-(--radius-panel) bg-surface-2 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+    <section aria-label="Ton avis sur cette lecture">
+      <div className="flex flex-col items-start gap-4 rounded-(--radius-panel) bg-surface-2 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div aria-live="polite">
           {dejaVote ? (
             <>

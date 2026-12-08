@@ -1,5 +1,5 @@
 /*
- * « Mythe ou réalité ? » — idées reçues fréquentes sur la santé mentale.
+ * « Mythe ou réalité ? » : idées reçues fréquentes sur la santé mentale.
  * À FAIRE RELIRE par un·e professionnel·le avant publication.
  */
 export const MYTHES = [

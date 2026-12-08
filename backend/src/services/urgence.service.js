@@ -22,7 +22,7 @@ function texteAlerte(d) {
           'Les informations de contact sont consultables uniquement dans le back-office (connexion requise).',
         ];
   return [
-    `Demande n° ${d.id} — ${d.creeLe.toISOString()}`,
+    `Demande n° ${d.id} · ${d.creeLe.toISOString()}`,
     '',
     ...description,
     '',

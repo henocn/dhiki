@@ -1,8 +1,8 @@
-import { ArrowRight, ChevronDown, Clock, Play, TriangleAlert, X } from 'lucide-react';
+import { ArrowRight, Clock, TriangleAlert, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import FinExercice from '../components/parcours/FinExercice.jsx';
-import { EtatErreur } from '../components/ui.jsx';
+import { EtatErreur, Modale } from '../components/ui.jsx';
 import Ancrage from '../exercices/Ancrage.jsx';
 import { AVERTISSEMENTS, INTROS } from '../exercices/data.js';
 import Ecriture from '../exercices/Ecriture.jsx';
@@ -48,68 +48,64 @@ function Quitter({ sombre, fallback }) {
   );
 }
 
-// Note d'avertissement repliable avant un contenu difficile.
-function Avertissement({ texte, sombre }) {
-  return (
-    <details className={`group max-w-[620px] rounded-2xl p-4 ${sombre ? 'bg-white/6 ring-1 ring-white/12' : 'bg-gold-tint'}`}>
-      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2.5 font-semibold [&::-webkit-details-marker]:hidden">
-        <TriangleAlert size={18} aria-hidden="true" />
-        Avant de commencer, une petite note
-        <ChevronDown size={18} className="ml-auto transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
-      </summary>
-      <p className={`mt-3 ${sombre ? 'text-white/80' : 'text-ink'}`}>{texte}</p>
-    </details>
-  );
-}
-
-// Écran d'avant-propos : durée, déroulé, et un seul bouton pour commencer.
-function Intro({ exercice, sombre, onCommencer }) {
+// Bouton « ? » : explique l'outil dans une fenêtre, seulement si on la demande.
+function Explications({ exercice, sombre }) {
+  const [ouvert, setOuvert] = useState(false);
   const intro = INTROS[exercice.type];
   const besoin = besoinDe(exercice.type);
   const phases = exercice.type === 'respiration' ? exercice.config?.phases : null;
   const avertissement = AVERTISSEMENTS[exercice.type];
-  const doux = sombre ? 'text-white/70' : 'text-ink-soft';
-
   return (
-    <div className="grid max-w-[760px] animate-lever gap-7 py-6 sm:py-12">
-      <p className={`flex flex-wrap items-center gap-x-4 gap-y-2 font-semibold ${doux}`}>
-        <span>{besoin.libelle}</span>
-        <span className="flex items-center gap-1.5">
-          <Clock size={16} aria-hidden="true" />
-          {exercice.meta || DUREES_TYPE[exercice.type]}
-        </span>
-      </p>
-      <h1 className={`text-[clamp(2.6rem,7vw,4.8rem)] leading-[1.04] font-bold ${sombre ? 'text-white' : ''}`}>{exercice.titre}</h1>
-      {exercice.description && <p className={`max-w-[52ch] text-[1.2rem] leading-relaxed ${sombre ? 'text-white/85' : 'text-ink'}`}>{exercice.description}</p>}
-      {intro?.deroule && <p className={`max-w-[56ch] ${doux}`}>{intro.deroule}</p>}
-      {phases?.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Rythme de la respiration">
-          {phases.map((p, i) => (
-            <li key={i} className={`rounded-full px-4 py-2 font-semibold ${sombre ? 'bg-white/8 text-white/85' : 'bg-surface-2'}`}>
-              {p.label} · {p.dur} s
-            </li>
-          ))}
-          <li className={`rounded-full px-4 py-2 font-semibold ${doux}`}>× {exercice.config.cycles} cycles</li>
-        </ul>
-      )}
-      {avertissement && <Avertissement texte={avertissement} sombre={sombre} />}
-      <div className="flex flex-wrap items-center gap-4 pt-2">
-        <button type="button" onClick={onCommencer} className={`btn min-w-[190px] text-[1.05rem] ${sombre ? 'btn-gold' : 'btn-indigo'}`} autoFocus>
-          <Play size={18} aria-hidden="true" />
-          Commencer
-        </button>
-        <p className={`text-[0.95rem] ${doux}`}>Tu peux t’arrêter à tout moment.</p>
-      </div>
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setOuvert(true)}
+        className={`flex size-11 items-center justify-center rounded-full font-display text-[1.25rem] font-bold transition-colors ${sombre ? 'bg-white/10 text-white hover:bg-white/18' : 'bg-surface-2 text-ink hover:bg-line'}`}
+        aria-label="Comment ça marche ?"
+        title="Comment ça marche ?"
+      >
+        ?
+      </button>
+      <Modale ouvert={ouvert} onFermer={() => setOuvert(false)} titre={exercice.titre} ton={sombre ? 'sombre' : 'clair'}>
+        <div className={`grid gap-5 ${sombre ? 'text-white/85' : 'text-ink'}`}>
+          <p className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.95rem] font-semibold ${sombre ? 'text-white/65' : 'text-ink-soft'}`}>
+            <span>{besoin.libelle}</span>
+            <span className="flex items-center gap-1.5">
+              <Clock size={15} aria-hidden="true" />
+              {exercice.meta || DUREES_TYPE[exercice.type]}
+            </span>
+          </p>
+          {exercice.description && <p className="text-[1.05rem] leading-relaxed">{exercice.description}</p>}
+          {intro?.deroule && <p className="leading-relaxed">{intro.deroule}</p>}
+          {phases?.length > 0 && (
+            <ul className="flex flex-wrap gap-2" aria-label="Rythme de la respiration">
+              {phases.map((p, i) => (
+                <li key={i} className={`rounded-full px-3.5 py-1.5 text-[0.92rem] font-semibold ${sombre ? 'bg-white/10' : 'bg-surface-2'}`}>
+                  {p.label} · {p.dur} s
+                </li>
+              ))}
+              <li className="px-1 py-1.5 text-[0.92rem] font-semibold opacity-75">× {exercice.config.cycles} cycles</li>
+            </ul>
+          )}
+          {avertissement && (
+            <p className={`flex gap-2.5 rounded-xl p-4 text-[0.95rem] ${sombre ? 'bg-white/8' : 'bg-gold-tint'}`}>
+              <TriangleAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {avertissement}
+            </p>
+          )}
+          <p className={`text-[0.92rem] ${sombre ? 'text-white/60' : 'text-ink-soft'}`}>Tu peux t’arrêter à tout moment.</p>
+        </div>
+      </Modale>
+    </>
   );
 }
 
 /*
- * Lecteur d'un outil : avant-propos → exercice en plein écran calme → fin (fond papier, lumière revenue).
+ * Lecteur d'un outil : on arrive directement sur l'exercice (le bouton « ? » l'explique au besoin) → fin.
  * Les outils minutés (respiration, scan, minuteur) se font dans un écran tamisé.
  */
 function Lecteur({ exercice }) {
-  const [phase, setPhase] = useState('intro');
+  const [phase, setPhase] = useState('en-cours');
   const [resume, setResume] = useState(null);
   const [session, setSession] = useState(0);
   const Composant = COMPOSANTS[exercice.type];
@@ -143,11 +139,11 @@ function Lecteur({ exercice }) {
 
   return (
     <div className={`min-h-[calc(100dvh-var(--hauteur-entete))] pb-28 transition-colors duration-500 lg:pb-16 ${sombre ? 'bg-indigo-deep text-white' : 'bg-paper'}`}>
-      <div className="conteneur max-w-[1000px] pt-4 sm:pt-6">
+      <div className="conteneur max-w-[1280px] pt-4 sm:pt-6">
         <div className="mb-4 flex items-center justify-between gap-4 sm:mb-8">
           <Quitter sombre={sombre} fallback={fallback} />
+          {phase !== 'fin' && <Explications exercice={exercice} sombre={sombre} />}
         </div>
-        {phase === 'intro' && <Intro exercice={exercice} sombre={sombre} onCommencer={() => setPhase('en-cours')} />}
         {phase === 'en-cours' && (
           <div className="animate-fondu pb-6">
             <h1 className="sr-only">{exercice.titre}</h1>

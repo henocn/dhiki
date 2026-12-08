@@ -1,5 +1,6 @@
 import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import SceneRespiration, { sceneDe } from '../components/illustrations/ScenesRespiration.jsx';
 import BandeTissee from '../components/parcours/BandeTissee.jsx';
 import { useChrono } from '../components/parcours/minuteur.js';
 import { MEDIAS } from '../content/medias.js';
@@ -7,7 +8,6 @@ import { MEDIAS } from '../content/medias.js';
 const PETIT = 0.58;
 const GRAND = 1;
 const PREPARATION = 3;
-const GRAINS = 36;
 
 // Taille visée par une phase : on grandit en inspirant, on rétrécit en expirant, on se pose sinon.
 function ciblesDes(phases) {
@@ -86,13 +86,16 @@ function SonAmbiance({ enCours }) {
 }
 
 /*
- * Respiration guidée : le soleil grandit et rétrécit exactement sur la durée de chaque phase (config.phases),
- * une couronne de grains kente se remplit pendant la phase, et chaque cycle terminé tisse un carré.
+ * Respiration guidée dans une scène vivante (lagune, plage, collines, baobab…, voir ScenesRespiration) :
+ * son geste suit exactement la durée de chaque phase (config.phases), une fine barre montre le temps
+ * de la phase en cours, et chaque cycle terminé tisse un carré.
  * Le compte à rebours reste lisible en texte quand les animations sont réduites.
  */
 export default function Respiration({ exercice, onTerminer }) {
   const { phases = [], cycles = 4, sousTitre } = exercice.config ?? {};
-  const [actif, setActif] = useState(true);
+  // La scène s'affiche tout de suite ; la séance ne part qu'après « Commencer ».
+  const [demarre, setDemarre] = useState(false);
+  const [actif, setActif] = useState(false);
   const { ecoule, reinitialiser } = useChrono(actif, 100);
   const cibles = useMemo(() => ciblesDes(phases), [phases]);
   const etat = phases.length ? situer(ecoule / 1000, phases, cycles) : { fini: true };
@@ -124,7 +127,9 @@ export default function Respiration({ exercice, onTerminer }) {
   const adoucie = 0.5 - Math.cos(Math.PI * (etat.progression ?? 0)) / 2;
   const echelle = actif ? cible : precedente + (cible - precedente) * adoucie;
   const transition = actif && !etat.preparation ? `transform ${etat.restant}s cubic-bezier(0.45,0,0.55,1)` : 'transform 0.5s ease-out';
-  const grainsRemplis = etat.preparation ? 0 : Math.floor((etat.progression ?? 0) * GRAINS + 0.0001);
+  const scene = sceneDe(exercice);
+  const niveau = (echelle - PETIT) / (GRAND - PETIT);
+  const duree = actif && !etat.preparation ? etat.restant : 0.6;
   const annonce = etat.preparation ? 'Installe-toi. On commence dans un instant.' : `${phase.label}, ${phase.dur} secondes.`;
 
   return (
@@ -134,57 +139,41 @@ export default function Respiration({ exercice, onTerminer }) {
         {sousTitre && <p className="text-white/65">{sousTitre}</p>}
       </div>
 
-      <div className="relative aspect-square w-[min(84vw,440px)]">
-        {/* Couronne de grains : le temps de la phase en cours */}
-        <svg viewBox="0 0 400 400" className="absolute inset-0 size-full" aria-hidden="true">
-          {Array.from({ length: GRAINS }, (_, i) => (
-            <rect
-              key={i}
-              x="196"
-              y="6"
-              width="8"
-              height="14"
-              rx="2"
-              transform={`rotate(${(i * 360) / GRAINS} 200 200)`}
-              fill={i < grainsRemplis ? 'var(--gold)' : 'rgba(255,255,255,0.14)'}
-            />
-          ))}
-        </svg>
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)] sm:aspect-[16/9] lg:aspect-[2.3/1]">
+        <SceneRespiration scene={scene} niveau={niveau} duree={duree} className="absolute inset-0" />
 
-        <div className="absolute inset-[9%] will-change-transform" style={{ transform: `scale(${echelle})`, transition }}>
-          <svg viewBox="0 0 400 400" className="size-full overflow-visible" aria-hidden="true">
-            <defs>
-              <radialGradient id="resp-halo" r="50%">
-                <stop offset="55%" stopColor="var(--gold)" stopOpacity="0.32" />
-                <stop offset="100%" stopColor="var(--gold)" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="resp-reflet" cx="38%" cy="32%" r="62%">
-                <stop offset="0%" stopColor="white" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="white" stopOpacity="0" />
-              </radialGradient>
-              <clipPath id="resp-coeur">
-                <circle cx="200" cy="200" r="132" />
-              </clipPath>
-            </defs>
-            <circle cx="200" cy="200" r="200" fill="url(#resp-halo)" />
-            <circle cx="200" cy="200" r="160" fill="none" stroke="var(--gold)" strokeOpacity="0.3" strokeWidth="1.5" />
-            <circle cx="200" cy="200" r="132" fill="var(--gold)" />
-            <g clipPath="url(#resp-coeur)" opacity="0.14">
-              {Array.from({ length: 12 }, (_, i) => (
-                <rect key={i} x="60" y={76 + i * 22} width="280" height="8" fill="var(--indigo-deep)" />
-              ))}
-            </g>
-            <circle cx="200" cy="200" r="132" fill="url(#resp-reflet)" />
-          </svg>
+        {!demarre && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/15">
+            <button
+              type="button"
+              className="btn btn-gold min-w-[200px] text-[1.1rem] shadow-[0_14px_40px_-12px_rgb(0_0_0/0.6)]"
+              onClick={() => {
+                setDemarre(true);
+                setActif(true);
+              }}
+              autoFocus
+            >
+              <Play size={20} aria-hidden="true" />
+              Commencer
+            </button>
+          </div>
+        )}
+
+        {/* Consigne et compte à rebours, posés dans le ciel */}
+        {demarre && (
+        <div className="absolute top-[7%] left-[6%] flex flex-col items-start text-left text-white [text-shadow:0_2px_18px_rgb(0_0_0/0.45)]" aria-hidden="true">
+          <span className="font-display text-[clamp(1.3rem,3.6vw,1.9rem)] font-bold">{phase ? phase.label : 'Installe-toi'}</span>
+          <span className="font-display text-[clamp(3rem,9vw,4.6rem)] leading-none font-bold tabular-nums">{Math.max(1, Math.ceil(etat.restant))}</span>
+          {!actif && <span className="mt-1 rounded-full bg-black/25 px-3 py-0.5 text-[0.9rem] font-semibold">En pause</span>}
         </div>
+        )}
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
-          <span className="font-display text-[clamp(1.4rem,4.5vw,1.9rem)] font-bold text-indigo-deep">{phase ? phase.label : 'Installe-toi'}</span>
-          <span className="font-display text-[clamp(3.4rem,11vw,5rem)] leading-none font-bold text-indigo-deep tabular-nums">{Math.max(1, Math.ceil(etat.restant))}</span>
-          {!actif && <span className="mt-1 font-semibold text-indigo-deep/75">En pause</span>}
+        {/* Temps de la phase en cours */}
+        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-black/20" aria-hidden="true">
+          <div className="h-full bg-gold" style={{ width: `${etat.preparation ? 0 : (etat.progression ?? 0) * 100}%`, transition: actif ? 'width 0.1s linear' : 'none' }} />
         </div>
         <p className="sr-only" aria-live="polite">
-          {actif ? annonce : 'En pause.'}
+          {!demarre ? '' : actif ? annonce : 'En pause.'}
         </p>
       </div>
 
@@ -204,6 +193,7 @@ export default function Respiration({ exercice, onTerminer }) {
         <p className="text-[0.95rem] text-white/65">{etat.preparation ? `${cycles} cycles` : `Cycle ${etat.cycle + 1} sur ${cycles}`}</p>
       </div>
 
+      {demarre && (
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" className="btn btn-gold min-w-[150px]" onClick={() => setActif((a) => !a)}>
           {actif ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
@@ -215,6 +205,7 @@ export default function Respiration({ exercice, onTerminer }) {
         </button>
         <SonAmbiance enCours={actif} />
       </div>
+      )}
     </div>
   );
 }

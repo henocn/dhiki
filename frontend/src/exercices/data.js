@@ -5,7 +5,7 @@
  * sombre = écran tamisé (indigo profond) pour les outils minutés ; sinon fond papier pour écrire.
  */
 export const INTROS = {
-  respiration: { sombre: true, deroule: 'Suis le soleil : il grandit quand tu inspires, il se pose quand tu retiens, il rétrécit quand tu expires. Le compte à rebours s’affiche aussi en texte.' },
+  respiration: { sombre: true, deroule: 'Laisse-toi guider par la scène : le soleil, la vague ou le cerf-volant monte quand tu inspires, reste en suspens quand tu retiens, redescend quand tu expires. Le compte à rebours s’affiche aussi en texte.' },
   ancrage: { sombre: false, deroule: 'Cinq sens, cinq petits écrans. Tu nommes ce que tu remarques autour de toi, sans chercher la bonne réponse.' },
   scan: { sombre: true, deroule: 'On parcourt ton corps zone par zone, une trentaine de secondes chacune. Installe-toi assis·e ou allongé·e.' },
   journal: { sombre: false, deroule: 'Quelques questions, une à la fois. Écris autant ou aussi peu que tu veux : chaque réponse est facultative.' },
@@ -57,7 +57,7 @@ export const ANCRAGE_ETAPES = [
 ];
 
 export const SCAN_ZONES = [
-  { label: 'La tête et le visage', instruction: "Remarque les tensions dans ta mâchoire, ton front, tes yeux. Tu n'as pas à les changer — juste les observer. En expirant, laisse-les se relâcher doucement." },
+  { label: 'La tête et le visage', instruction: "Remarque les tensions dans ta mâchoire, ton front, tes yeux. Tu n'as pas à les changer, juste les observer. En expirant, laisse-les se relâcher doucement." },
   { label: 'Le cou et les épaules', instruction: 'Beaucoup de stress se loge ici. Remarque si tes épaules sont remontées. En expirant, laisse-les tomber naturellement, loin des oreilles.' },
   { label: 'La poitrine et le dos', instruction: 'Sens ton souffle soulever ta cage thoracique. Y a-t-il une pression dans ta poitrine ? Inspire profondément, retiens 2 secondes, expire longuement.' },
   { label: 'Le ventre', instruction: "C'est ici que le stress se niche souvent. Remarque si ton ventre est contracté. En expirant, laisse-le se détendre complètement." },

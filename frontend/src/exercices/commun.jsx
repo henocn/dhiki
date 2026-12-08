@@ -60,5 +60,5 @@ export function ListeReponses({ elements }) {
 
 // Assemble un texte brut (pour Mes écrits et l'export PDF) à partir de questions / réponses.
 export function texteDepuis(elements) {
-  return elements.map((e) => `${e.question}\n${e.reponse?.trim() || '—'}`).join('\n\n');
+  return elements.map((e) => `${e.question}\n${e.reponse?.trim() || '(pas de réponse)'}`).join('\n\n');
 }

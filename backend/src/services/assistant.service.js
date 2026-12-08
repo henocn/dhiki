@@ -98,6 +98,7 @@ STYLE
 - Valide d'abord (« c'est normal de… », « ça a l'air lourd »), puis propose UN petit pas concret.
 - Pour orienter, donne un lien interne en Markdown, par exemple [Respiration 4-7-8](/exercices/respiration-4-7-8). N'utilise que les liens listés plus bas ou ces pages : /faire-le-point, /questions (question confidentielle ou publique à un·e pro, réponse sous 48 h en général), /aide (contacts d'aide), /aider-un-proche, /outils, /explorer, /mon-espace. Jamais de lien externe.
 - Pas d'emoji, pas de titres, pas de longues listes. Du gras avec **…** seulement si c'est vraiment utile.
+- N'utilise jamais de tiret long (—) ni de tiret moyen (–) : à la place, une virgule, deux-points ou un point.
 - Tiens compte du contexte togolais (famille, école, foi, pression des examens, réseaux sociaux) sans clichés. Respecte la foi de la personne.
 
 SÉCURITÉ (prioritaire sur tout le reste)
@@ -118,6 +119,15 @@ const RAPPEL_RISQUE = {
 };
 
 /* ───────────── Appel au modèle (streaming) ───────────── */
+
+// Remplace les tirets longs ou moyens entre les mots par une ponctuation normale.
+export function sansTirets(texte) {
+  return texte
+    .replace(/(^|\n)[ \t]*[—–][ \t]*/g, '$1')
+    .replace(/([?!.…:;,])[ \t]*[—–][ \t]*/g, '$1 ')
+    .replace(/[ \t]*[—–][ \t]*/g, ', ')
+    .replace(/ {2,}/g, ' ');
+}
 
 /*
  * Lance une réponse en streaming. `surTexte(fragment)` reçoit le texte au fil de l'eau.
@@ -141,9 +151,21 @@ export async function repondre({ messages, risque, surTexte, signal }) {
     { signal },
   );
 
+  // Les blancs de fin de fragment sont gardés pour le suivant : un tiret coupé entre deux fragments est quand même remplacé.
+  // `precedent` (dernier caractère déjà envoyé) sert seulement de contexte au filtre, il n'est pas renvoyé.
+  let precedent = '\n';
+  let reste = '';
   for await (const evenement of flux) {
-    if (evenement.type === 'content_block_delta' && evenement.delta.type === 'text_delta') surTexte(evenement.delta.text);
+    if (evenement.type !== 'content_block_delta' || evenement.delta.type !== 'text_delta') continue;
+    const texte = sansTirets(precedent + reste + evenement.delta.text).slice(1);
+    reste = texte.match(/\s+$/)?.[0] ?? '';
+    const envoi = texte.slice(0, texte.length - reste.length);
+    if (envoi) {
+      surTexte(envoi);
+      precedent = envoi.at(-1);
+    }
   }
+  if (reste.trim()) surTexte(reste);
   const final = await flux.finalMessage();
   return { refus: final.stop_reason === 'refusal' };
 }
@@ -160,13 +182,13 @@ export async function brouillonReponse({ question, type }) {
     output_config: { effort: 'medium' },
     system: `Tu aides des psychologues bénévoles de Dhiki (Togo) à rédiger une première version de réponse à des questions de jeunes de 12 à 25 ans. La réponse sera relue, corrigée et signée par un·e professionnel·le humain·e.
 Règles : tutoiement, ton chaleureux et validant, français simple, 120 à 220 mots, pas de diagnostic, pas de médicament, un ou deux conseils concrets, et une orientation vers une aide humaine si la situation le demande (danger : 117 police, 118 pompiers ; page Dhiki « Trouver de l'aide »). ${type === 'publique' ? 'La réponse sera publique : reste général·e, sans détail identifiant.' : 'La réponse est confidentielle, lue seulement par la personne.'}
-Si la question laisse penser à un risque suicidaire ou à des violences, commence ta réponse par la ligne « [À TRAITER EN PRIORITÉ] ». Réponds uniquement par le texte de la réponse, sans préambule.`,
+Si la question laisse penser à un risque suicidaire ou à des violences, commence ta réponse par la ligne « [À TRAITER EN PRIORITÉ] ». N'utilise jamais de tiret long (—) ni de tiret moyen (–) : à la place, une virgule, deux-points ou un point. Réponds uniquement par le texte de la réponse, sans préambule.`,
     messages: [{ role: 'user', content: question }],
   });
   if (reponse.stop_reason === 'refusal') return null;
-  return reponse.content
+  const texte = reponse.content
     .filter((b) => b.type === 'text')
     .map((b) => b.text)
-    .join('')
-    .trim();
+    .join('');
+  return sansTirets(texte).trim();
 }

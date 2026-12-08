@@ -29,7 +29,8 @@ const MESSAGE_REFUS =
 
 // Rend le Markdown très limité produit par l'assistant : paragraphes, listes, **gras** et liens internes au site.
 function TexteRiche({ texte }) {
-  const blocs = texte.split(/\n{2,}/);
+  // Filet de sécurité : jamais de tiret long ou moyen à l'écran.
+  const blocs = texte.replace(/[ \t]*[—–][ \t]*/g, ', ').split(/\n{2,}/);
   return blocs.map((bloc, i) => {
     const lignes = bloc.split('\n').filter((l) => l.trim());
     if (lignes.length && lignes.every((l) => /^\s*([-*•]|\d+[.)])\s+/.test(l))) {

@@ -44,7 +44,7 @@
     "meta": "Exercice guidé · 4 min",
     "description": "Une méthode douce qui prépare ton corps au sommeil en ralentissant ton rythme cardiaque.",
     "config": {
-      "sousTitre": "Douce et lente — pour préparer ton corps au repos",
+      "sousTitre": "Douce et lente, pour préparer ton corps au repos",
       "phases": [
         {
           "label": "Inspire",
@@ -84,11 +84,11 @@
       "sousTitre": "Chaque réponse réoriente ton regard vers ce qui compte",
       "questions": [
         {
-          "question": "Qu'est-ce qui s'est passé de bien aujourd'hui — même quelque chose de tout petit ?",
+          "question": "Qu'est-ce qui s'est passé de bien aujourd'hui, même quelque chose de tout petit ?",
           "indication": "Même une tasse de thé chaud, un sourire reçu, un moment calme…"
         },
         {
-          "question": "Quelle qualité as-tu utilisée aujourd'hui — ta patience, ta générosité, ta persévérance ?",
+          "question": "Quelle qualité as-tu utilisée aujourd'hui, ta patience, ta générosité, ta persévérance ?",
           "indication": "Aujourd'hui j'ai été…"
         },
         {
@@ -130,7 +130,7 @@
       "sousTitre": "Une relation qui compte mérite qu'on y pense vraiment",
       "questions": [
         {
-          "question": "Pense à une personne avec qui tu vis quelque chose en ce moment — une tension, une joie, une question. Qui est-ce et qu'est-ce qui se passe entre vous ?",
+          "question": "Pense à une personne avec qui tu vis quelque chose en ce moment, une tension, une joie, une question. Qui est-ce et qu'est-ce qui se passe entre vous ?",
           "indication": "C'est quelqu'un avec qui je… depuis…"
         },
         {
@@ -151,7 +151,7 @@
     "type": "ecriture",
     "titre": "Écrire une lettre",
     "meta": "Exercice · 10 min",
-    "description": "Mettre des mots sur ce que tu ressens peut libérer des émotions bloquées. Cet espace est privé — écris librement, sans chercher à bien formuler.",
+    "description": "Mettre des mots sur ce que tu ressens peut libérer des émotions bloquées. Cet espace est privé, écris librement, sans chercher à bien formuler.",
     "config": {},
     "ordre": 1
   },
@@ -161,7 +161,7 @@
     "type": "valeurs",
     "titre": "Clarifier tes valeurs",
     "meta": "Exercice · 6 min",
-    "description": "Parmi une liste de valeurs, tu choisis celles qui comptent vraiment pour toi — pas celles que les autres attendent. Un exercice de tri guidé pour mieux te connaître.",
+    "description": "Parmi une liste de valeurs, tu choisis celles qui comptent vraiment pour toi, pas celles que les autres attendent. Un exercice de tri guidé pour mieux te connaître.",
     "config": {},
     "ordre": 1
   },
@@ -173,7 +173,7 @@
     "meta": "Exercice · 3 min",
     "description": "2 minutes de respiration structurée avant une session d'étude pour préparer ton cerveau à la concentration. Simple et efficace.",
     "config": {
-      "sousTitre": "Rapide et efficace — avant une session d'étude",
+      "sousTitre": "Rapide et efficace, avant une session d'étude",
       "phases": [
         {
           "label": "Inspire",
@@ -217,7 +217,7 @@
           "indication": "Je ressens de la… (joie, tristesse, colère, inquiétude, vide, confusion…)"
         },
         {
-          "question": "Qu'est-ce qui a le plus influencé ton état aujourd'hui — un événement, une pensée, une personne ?",
+          "question": "Qu'est-ce qui a le plus influencé ton état aujourd'hui, un événement, une pensée, une personne ?",
           "indication": "Ce qui a marqué ma journée…"
         },
         {
@@ -234,7 +234,7 @@
     "type": "respiration",
     "titre": "Respirer quand la colère monte",
     "meta": "Exercice · 3 min",
-    "description": "Une technique rapide et discrète pour éviter d'exploser — tu peux la pratiquer dans n'importe quelle situation difficile.",
+    "description": "Une technique rapide et discrète pour éviter d'exploser, tu peux la pratiquer dans n'importe quelle situation difficile.",
     "config": {
       "sousTitre": "Calme ton système nerveux en 3 minutes",
       "phases": [
@@ -259,7 +259,7 @@
     "slug": "respiration-urgence",
     "rubrique": null,
     "type": "respiration",
-    "titre": "Respiration calme — urgence",
+    "titre": "Respiration calme d’urgence",
     "meta": "Exercice guidé · 3 min",
     "description": "3 minutes pour calmer ton corps et tes pensées.",
     "config": {

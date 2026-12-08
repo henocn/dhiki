@@ -18,7 +18,7 @@ export function exporterEnPdf(label, contenu, date = new Date()) {
   const style = doc.createElement('style');
   style.textContent = STYLE;
   doc.head.appendChild(style);
-  doc.title = `Dhiki — ${label}`;
+  doc.title = `Dhiki · ${label}`;
 
   const ajouter = (tag, className, texte) => {
     const el = doc.createElement(tag);

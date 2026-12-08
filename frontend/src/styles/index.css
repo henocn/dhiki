@@ -1,5 +1,5 @@
 /*
- * Dhiki — système de design « Tissage ».
+ * Dhiki, système de design « Tissage ».
  * Couleurs tirées du kente éwé (indigo de teinture, or, vert palme) et de la lagune de Lomé.
  * Toutes les couleurs passent par des variables : le mode « nuit » ne fait que les redéfinir.
  * Règle : jamais de hex brut dans les composants, toujours les utilitaires (bg-paper, text-ink…).
@@ -464,3 +464,230 @@
   border-radius: 0.5rem;
 }
 
+
+/* ── Scènes de respiration (components/illustrations/ScenesRespiration.jsx) ── */
+.scene-miroite {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-miroite 3.2s ease-in-out infinite;
+}
+.scene-derive {
+  animation: scene-derive 70s linear infinite;
+  animation-delay: -20s;
+}
+.scene-nuages {
+  animation: scene-nuages 90s linear infinite;
+  animation-delay: -30s;
+}
+.scene-brume {
+  animation: scene-brume 40s ease-in-out infinite alternate;
+}
+.scene-balance {
+  transform-box: fill-box;
+  transform-origin: 50% 30%;
+  animation: scene-balance 3.4s ease-in-out infinite;
+}
+@keyframes scene-miroite {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.78);
+    opacity: 0.6;
+  }
+}
+@keyframes scene-derive {
+  from {
+    transform: translateX(-120px);
+  }
+  to {
+    transform: translateX(900px);
+  }
+}
+@keyframes scene-nuages {
+  from {
+    transform: translateX(-200px);
+  }
+  to {
+    transform: translateX(800px);
+  }
+}
+@keyframes scene-brume {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-800px);
+  }
+}
+@keyframes scene-balance {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+/* ── Lecture d'un article (pages/Article.jsx) : agréable, vivante, jamais criarde ── */
+.lecture-belle {
+  max-width: none;
+  font-size: 1.2rem;
+  line-height: 1.8;
+  counter-reset: partie;
+}
+/* Chapeau : le premier paragraphe, plus grand, avec une lettrine aux couleurs du thème */
+.lecture-belle > p:first-child {
+  font-size: 1.38em;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.lecture-belle > p:first-child::first-letter {
+  float: left;
+  margin: 0.08em 0.12em -0.1em 0;
+  font-family: var(--font-display);
+  font-size: 3.6em;
+  font-weight: 700;
+  line-height: 0.85;
+  color: var(--accent);
+}
+/* Intertitres numérotés, avec un petit fil tissé */
+.lecture-belle h2 {
+  position: relative;
+  margin-top: 3.2em;
+  padding-top: 1.6rem;
+  font-size: clamp(1.6rem, 2.4vw, 2.05rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  scroll-margin-top: calc(var(--hauteur-entete) + 1.5rem);
+}
+.lecture-belle h2::before {
+  counter-increment: partie;
+  content: counter(partie, decimal-leading-zero);
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+.lecture-belle h2::after {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  left: 2.4rem;
+  width: 3.5rem;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold) 0 25%, var(--palm) 25% 50%, var(--clay) 50% 75%, var(--accent) 75%);
+}
+/* Listes : des puces tissées plutôt que des points */
+.lecture-belle ul {
+  list-style: none;
+  padding-left: 0;
+  gap: 0.7rem;
+}
+.lecture-belle ul > li {
+  position: relative;
+  padding-left: 2rem;
+}
+.lecture-belle ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0.35rem;
+  top: 0.72em;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(45deg);
+  opacity: 0.85;
+}
+.lecture-belle strong {
+  color: var(--ink);
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--gold) 38%, transparent) 62%);
+}
+/* Phrase mise en exergue : grande, centrée, entre deux fils */
+.lecture-belle .exergue,
+.lecture-belle blockquote {
+  position: relative;
+  margin-block: 2.6em;
+  padding: 2.2rem clamp(1.2rem, 4vw, 3rem);
+  border: 0;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--teinte) 55%, transparent);
+  font-family: var(--font-quote);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-style: italic;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink);
+}
+.lecture-belle .exergue::before,
+.lecture-belle blockquote::before {
+  content: '“';
+  display: block;
+  margin-bottom: -0.35em;
+  font-size: 2.6em;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.7;
+}
+/* Apparition douce des blocs au fil de la lecture */
+.lecture-belle > .a-apparaitre {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+.lecture-belle > .a-apparaitre.apparu {
+  opacity: 1;
+  transform: none;
+}
+
+/* Fond vivant des lectures : formes floues et petits grains qui dérivent dans les marges */
+.fond-forme {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.35;
+  filter: blur(60px);
+  animation: fond-derive 38s ease-in-out infinite alternate;
+}
+.fond-forme-2 {
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+.fond-forme-3 {
+  animation-duration: 52s;
+}
+.fond-grain {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  opacity: 0.35;
+  animation: fond-grain 14s ease-in-out infinite;
+}
+@keyframes fond-derive {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(4rem, 3rem) scale(1.12);
+  }
+}
+@keyframes fond-grain {
+  0%,
+  100% {
+    transform: translateY(0) rotate(45deg);
+  }
+  50% {
+    transform: translateY(-26px) rotate(135deg);
+  }
+}

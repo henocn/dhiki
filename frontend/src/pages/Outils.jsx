@@ -1,20 +1,11 @@
-import { ArrowRight, Lock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
-import MeteoIcone from '../components/illustrations/Meteo.jsx';
-import MotifOutil from '../components/illustrations/MotifOutil.jsx';
-import { CarteOutil, EtatErreur, EtatVide, FilKente, NoteEpinglee } from '../components/ui.jsx';
+import { CarteOutil, EtatErreur, EtatVide, FilKente } from '../components/ui.jsx';
 import { useApi } from '../lib/api.js';
-import { HUMEURS } from '../lib/meteo.js';
 import { BESOINS, besoinDe } from '../lib/themes.js';
 
 // Exercice réservé aux moments de crise : proposé à part, jamais mélangé à la liste.
 const SLUG_URGENCE = 'respiration-urgence';
-
-// Quatre humeurs montrées dans l'aperçu de « Faire le point » (le vrai parcours en propose neuf).
-const APERCU_HUMEURS = ['serein', 'mitige', 'anxieux', 'triste'].map((id) => HUMEURS.find((h) => h.id === id)).filter(Boolean);
-
-// Papier de la note « Faire le point » : identique en mode jour et en mode nuit.
-const PAPIER_NOTE = { fond: '#fbe3a6', encre: '#3a2406' };
 
 // Page « Outils » : tous les exercices rangés par besoin, avec un filtre.
 export default function Outils() {
@@ -99,25 +90,15 @@ export default function Outils() {
   );
 }
 
-// En-tête : la question posée en grand, la respiration d'urgence à portée, et la note « Faire le point ».
+// En-tête : la question posée en grand.
 function EnTete() {
   return (
-    <section className="conteneur grid gap-12 pt-12 pb-14 sm:pt-20 sm:pb-20 lg:grid-cols-12 lg:gap-10" aria-labelledby="outils-titre">
-      <div className="lg:col-span-7">
+    <section className="conteneur pt-12 pb-14 sm:pt-20 sm:pb-20" aria-labelledby="outils-titre">
+      <div>
         <h1 id="outils-titre" className="max-w-[15ch] text-[clamp(2.5rem,5.6vw,4.3rem)] leading-[1.04] font-semibold tracking-[-0.025em]">
           De quoi <span className="whitespace-nowrap">as-tu</span> besoin, là, maintenant&nbsp;?
         </h1>
         <p className="intro-section mt-6">Des exercices courts, guidés pas à pas. Pas de compte, rien à installer. Choisis selon ce que tu ressens, pas selon la technique.</p>
-        <Link to={`/exercices/${SLUG_URGENCE}`} className="group mt-8 flex w-fit items-center gap-4 rounded-2xl py-1 pr-2">
-          <MotifOutil type="respiration" couleur="var(--ink)" accent="var(--lagoon)" className="h-14 w-20 shrink-0" />
-          <span>
-            <span className="block text-[0.95rem] text-ink-soft">Besoin de te calmer tout de suite&nbsp;?</span>
-            <span className="font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 group-hover:decoration-ink">Respirer 2 minutes avec nous</span>
-          </span>
-        </Link>
-      </div>
-      <div className="lg:col-span-5 lg:pt-6">
-        <FaireLePoint />
       </div>
     </section>
   );
@@ -139,34 +120,3 @@ function Onglet({ actif, onClick, nombre, children }) {
   );
 }
 
-// Note épinglée « Faire le point » : un aperçu de la première question, telle qu'on la verra.
-function FaireLePoint() {
-  const { fond, encre } = PAPIER_NOTE;
-  return (
-    <NoteEpinglee as="div" fond={fond} encre={encre} rang={1} className="mx-auto max-w-[460px] lg:mr-0">
-      <p className="font-display text-[1.55rem] leading-tight font-semibold" style={{ color: encre }}>
-        Pas sûr·e de ce qu’il te faut&nbsp;?
-      </p>
-      <p className="mt-2 opacity-80">Quelques questions simples, et on te propose les outils et lectures qui collent à ton moment.</p>
-      <div className="mt-6 rounded-2xl bg-white/60 p-4" aria-hidden="true">
-        <p className="font-quote text-[1.3rem] leading-snug">Là, maintenant, ta météo intérieure ressemble à…</p>
-        <ul className="mt-3 grid grid-cols-4 gap-2 text-center text-[0.78rem] font-medium">
-          {APERCU_HUMEURS.map((h) => (
-            <li key={h.id} className="grid justify-items-center gap-1">
-              <MeteoIcone icone={h.icone} couleur={encre} taille={36} />
-              {h.libelle}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <Link to="/faire-le-point" className="btn mt-6 w-full bg-[#3a2406] text-[#fbe3a6] hover:shadow-soft sm:w-auto">
-        Faire le point en 2 minutes
-        <ArrowRight size={18} aria-hidden="true" />
-      </Link>
-      <p className="mt-4 flex items-center gap-2 text-[0.88rem] opacity-75">
-        <Lock size={14} aria-hidden="true" />
-        Tes réponses ne quittent pas ton téléphone.
-      </p>
-    </NoteEpinglee>
-  );
-}

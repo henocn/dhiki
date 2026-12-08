@@ -604,13 +604,6 @@ function Donnees({ nb }) {
         </div>
       </Modale>
 
-      <p className="mt-10 flex items-center gap-2 text-ink-soft">
-        Envie de noter ta météo plus en détail&nbsp;?
-        <Link to="/faire-le-point" className="lien inline-flex items-center gap-1">
-          Faire le point
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </p>
     </section>
   );
 }

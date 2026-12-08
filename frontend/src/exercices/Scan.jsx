@@ -45,7 +45,9 @@ function Silhouette({ zone }) {
  */
 export default function Scan({ exercice, onTerminer }) {
   const [zone, setZone] = useState(0);
-  const [enPause, setEnPause] = useState(false);
+  // L'exercice attend qu'on appuie sur « Commencer » avant de lancer le minuteur.
+  const [demarre, setDemarre] = useState(false);
+  const [enPause, setEnPause] = useState(true);
   const { ecoule, reinitialiser } = useChrono(!enPause, 250);
   const fini = useRef(false);
 
@@ -99,7 +101,7 @@ export default function Scan({ exercice, onTerminer }) {
               {restant}
               <span className="ml-1 text-[1rem] font-semibold text-white/55">s</span>
             </span>
-            <span className="text-[0.95rem] text-white/60">{enPause ? 'En pause' : 'Respire tranquillement'}</span>
+            <span className="text-[0.95rem] text-white/60">{!demarre ? 'Prêt·e quand tu veux' : enPause ? 'En pause' : 'Respire tranquillement'}</span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-white/12" aria-hidden="true">
             <div className="h-full origin-left rounded-full bg-gold" style={{ transform: `scaleX(${progression})` }} />
@@ -110,9 +112,16 @@ export default function Scan({ exercice, onTerminer }) {
         </div>
 
         <div className="mt-2 flex flex-wrap gap-3">
-          <button type="button" className="btn btn-gold min-w-[150px]" onClick={() => setEnPause((p) => !p)}>
+          <button
+            type="button"
+            className="btn btn-gold min-w-[150px]"
+            onClick={() => {
+              setDemarre(true);
+              setEnPause((p) => (demarre ? !p : false));
+            }}
+          >
             {enPause ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
-            {enPause ? 'Reprendre' : 'Pause'}
+            {!demarre ? 'Commencer' : enPause ? 'Reprendre' : 'Pause'}
           </button>
           {zone > 0 && (
             <button type="button" className="btn btn-sombre" onClick={() => allerA(zone - 1)}>

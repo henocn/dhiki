@@ -350,7 +350,7 @@ export default function Ouverture() {
           <Reflet lune={lune} intensite={lune ? 0.55 : 0.6 + monte * 0.4 - ciel.hauteur * 0.6} />
           {/* La pirogue avance lentement sur la lagune ; au chargement elle est déjà au tiers du trajet */}
           <div className="absolute top-[22%] left-[24%] w-[clamp(70px,8vw,120px)] animate-traversee motion-reduce:animate-none" style={{ animationDelay: '-30s' }}>
-            <div className="animate-flotte text-[#2a3f73] motion-reduce:animate-none">
+            <div className="animate-flotte text-[#16204a] motion-reduce:animate-none">
               <Pirogue className="w-full fill-current" />
             </div>
           </div>
