@@ -1,38 +1,64 @@
-import Icon from '../components/Icon.jsx';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
-// En-tête d'un exercice : titre, sous-titre et indicateur d'étape facultatif.
-export function ExoHeader({ titre, sousTitre, etape }) {
-  return (
-    <header className="exo-head">
-      {etape && <span className="exo-step">{etape}</span>}
-      <h1>{titre}</h1>
-      {sousTitre && <p className="muted">{sousTitre}</p>}
-    </header>
-  );
-}
+/*
+ * Pièces communes aux outils (exercices).
+ * Contrat d'un outil : <Outil exercice={…} sombre={bool} onTerminer={(resume) => …} />
+ * resume = { titre, texte, details?: ReactNode, ecrit?: { label, contenu } }.
+ */
 
-// Barre de progression segmentée (une case par étape).
-export function Progression({ total, courant }) {
+// Titre d'une étape : reçoit le focus à chaque changement pour les lecteurs d'écran.
+export function TitreEtape({ children, sousTitre, sombre = false, cle, className = '' }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (cle !== undefined) ref.current?.focus({ preventScroll: true });
+  }, [cle]);
   return (
-    <div className="progress-seg" aria-hidden="true">
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={i < courant ? 'is-done' : i === courant ? 'is-current' : ''} />
-      ))}
+    <div className={`grid gap-3 ${className}`}>
+      <h2 ref={ref} tabIndex={-1} className={`text-[clamp(1.7rem,4.2vw,2.6rem)] leading-[1.1] font-bold outline-none ${sombre ? 'text-white' : ''}`}>
+        {children}
+      </h2>
+      {sousTitre && <p className={`max-w-[56ch] text-[1.08rem] ${sombre ? 'text-white/70' : 'text-ink-soft'}`}>{sousTitre}</p>}
     </div>
   );
 }
 
-// Écran de fin d'exercice avec icône, message et actions.
-export function Fin({ icone = 'leaf', titre, texte, children, actions }) {
+// Boutons « Précédent » / « Continuer » en bas d'une étape.
+export function NavEtapes({ onPrecedent, onSuivant, libelleSuivant = 'Continuer', suivantDesactive = false, sombre = false, children }) {
   return (
-    <div className="exo-end">
-      <span className="exo-end-icon">
-        <Icon name={icone} size={30} />
-      </span>
-      <h1>{titre}</h1>
-      {texte && <p className="muted">{texte}</p>}
+    <div className="mt-10 flex flex-wrap items-center gap-3">
+      {onPrecedent && (
+        <button type="button" onClick={onPrecedent} className={`btn ${sombre ? 'btn-sombre' : 'btn-discret'}`}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          Précédent
+        </button>
+      )}
       {children}
-      <div className="btn-row btn-row--center">{actions}</div>
+      {onSuivant && (
+        <button type="button" onClick={onSuivant} disabled={suivantDesactive} className={`btn ml-auto ${sombre ? 'btn-gold' : 'btn-indigo'}`}>
+          {libelleSuivant}
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
+}
+
+// Liste « question → réponse » pour récapituler ce qui a été écrit.
+export function ListeReponses({ elements }) {
+  return (
+    <dl className="grid gap-3">
+      {elements.map((e, i) => (
+        <div key={i} className="rounded-2xl bg-surface-2 p-4 sm:p-5">
+          <dt className="text-[0.92rem] font-semibold text-ink-soft">{e.question}</dt>
+          <dd className="mt-1 whitespace-pre-line">{e.reponse?.trim() ? e.reponse : <span className="text-ink-faint">Pas de réponse, et c’est très bien aussi.</span>}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// Assemble un texte brut (pour Mes écrits et l'export PDF) à partir de questions / réponses.
+export function texteDepuis(elements) {
+  return elements.map((e) => `${e.question}\n${e.reponse?.trim() || '—'}`).join('\n\n');
 }

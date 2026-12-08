@@ -1,11 +1,59 @@
-/* Contenus d'exercices encore codés côté front (à migrer en base pour l'édition depuis le backoffice). */
+/* Contenus d'exercices encore codés côté front (à migrer en base pour l'édition depuis le back-office). */
+
+/*
+ * Avant-propos de chaque type d'outil : ce qui va se passer, en une ou deux phrases.
+ * sombre = écran tamisé (indigo profond) pour les outils minutés ; sinon fond papier pour écrire.
+ */
+export const INTROS = {
+  respiration: { sombre: true, deroule: 'Suis le soleil : il grandit quand tu inspires, il se pose quand tu retiens, il rétrécit quand tu expires. Le compte à rebours s’affiche aussi en texte.' },
+  ancrage: { sombre: false, deroule: 'Cinq sens, cinq petits écrans. Tu nommes ce que tu remarques autour de toi, sans chercher la bonne réponse.' },
+  scan: { sombre: true, deroule: 'On parcourt ton corps zone par zone, une trentaine de secondes chacune. Installe-toi assis·e ou allongé·e.' },
+  journal: { sombre: false, deroule: 'Quelques questions, une à la fois. Écris autant ou aussi peu que tu veux : chaque réponse est facultative.' },
+  ecriture: { sombre: false, deroule: 'Une lettre à quelqu’un qui te manque. Pas besoin de bien écrire. À la fin, tu choisis de la garder ou de la laisser partir.' },
+  valeurs: { sombre: false, deroule: 'Choisis cinq valeurs, range-les par importance, puis pense à un petit pas qui leur ressemble.' },
+  ecoute: { sombre: false, deroule: 'Trois situations du quotidien. Tu choisis ta réponse, on t’explique pourquoi elle aide (ou moins). Ce n’est pas un examen.' },
+  limites: { sombre: false, deroule: 'Trois situations où il faut savoir dire non. Tu choisis ta réponse, on t’explique ce qui marche. Ce n’est pas un examen.' },
+  pomodoro: { sombre: true, deroule: 'Des temps de concentration suivis de vraies pauses. Le minuteur reste juste même si tu changes d’onglet.' },
+};
+
+// Note repliable affichée avant un contenu difficile (par type d'outil).
+export const AVERTISSEMENTS = {
+  ecriture:
+    'Cet exercice parle de perte et de deuil. Il peut faire remonter des émotions fortes. Tu peux t’arrêter à tout moment et revenir plus tard. Si c’est trop lourd, le bouton « J’ai besoin d’aide » est en haut de la page.',
+};
+
+// Pistes pour commencer une lettre (un appui en ajoute une au texte).
+export const ECRITURE_PISTES = [
+  'Il y a quelque chose que j’aurais voulu te dire…',
+  'Ce qui me manque le plus, c’est…',
+  'Je me souviens de ce jour où…',
+  'Depuis que tu es parti·e, j’ai appris…',
+  'Ce que tu m’as transmis et que je garde…',
+  'Aujourd’hui, j’aimerais que tu saches…',
+];
+
+// Questions de réflexion après le classement des valeurs.
+export const VALEURS_REFLEXION = [
+  { question: 'Quand as-tu vécu ta valeur n°1 pour la dernière fois ?', indication: 'Un moment où tu t’es senti·e fidèle à toi-même…' },
+  { question: 'Quel petit pas, cette semaine, ressemblerait à ces valeurs ?', indication: 'Même minuscule : un message, un « non », une heure pour toi…' },
+];
+
+// Formules du minuteur de concentration, en minutes.
+export const POMODORO_FORMULES = [
+  { id: 'classique', libelle: '25 / 5', travail: 25, pause: 5 },
+  { id: 'court', libelle: '15 / 3', travail: 15, pause: 3 },
+  { id: 'long', libelle: '50 / 10', travail: 50, pause: 10 },
+];
+
+// Gestes proposés pendant une pause du minuteur (tirés au hasard).
+export const POMODORO_PAUSES = ['Lève-toi et étire-toi.', 'Bois un verre d’eau.', 'Regarde au loin par la fenêtre.', 'Fais trois respirations lentes.', 'Marche un peu, sans ton téléphone.'];
 
 export const ANCRAGE_ETAPES = [
-  { n: 5, icone: 'eye', label: 'choses que tu vois', instruction: 'Regarde autour de toi. Nomme 5 choses que tu peux voir en ce moment.' },
-  { n: 4, icone: 'hand', label: 'choses que tu touches', instruction: 'Touche quelque chose près de toi. Nomme 4 textures ou sensations physiques que tu ressens.' },
-  { n: 3, icone: 'ear', label: 'choses que tu entends', instruction: 'Ferme les yeux un instant. Nomme 3 sons que tu entends, même les plus discrets.' },
-  { n: 2, icone: 'wind', label: 'choses que tu sens', instruction: 'Nomme 2 odeurs que tu peux percevoir — ou rappelle-toi une odeur que tu aimes.' },
-  { n: 1, icone: 'coffee', label: 'chose que tu goûtes', instruction: 'Nomme 1 goût en bouche, ou une saveur que tu apprécies particulièrement.' },
+  { n: 5, icone: 'voir', label: 'choses que tu vois', instruction: 'Regarde autour de toi. Nomme 5 choses que tu peux voir en ce moment.' },
+  { n: 4, icone: 'toucher', label: 'choses que tu touches', instruction: 'Touche quelque chose près de toi. Nomme 4 textures ou sensations physiques que tu ressens.' },
+  { n: 3, icone: 'entendre', label: 'choses que tu entends', instruction: 'Ferme les yeux un instant. Nomme 3 sons que tu entends, même les plus discrets.' },
+  { n: 2, icone: 'sentir', label: 'choses que tu sens', instruction: 'Nomme 2 odeurs que tu peux percevoir, ou rappelle-toi une odeur que tu aimes.' },
+  { n: 1, icone: 'gouter', label: 'chose que tu goûtes', instruction: 'Nomme 1 goût en bouche, ou une saveur que tu apprécies particulièrement.' },
 ];
 
 export const SCAN_ZONES = [
@@ -17,6 +65,8 @@ export const SCAN_ZONES = [
   { label: 'Les jambes et les pieds', instruction: 'Sens le contact de tes pieds sur le sol. Tu es soutenu·e. Contracte les mollets légèrement, puis relâche. Remarque la différence.' },
 ];
 export const SCAN_SECONDES = 30;
+// Partie de la silhouette éclairée pour chaque zone (même ordre que SCAN_ZONES).
+export const SCAN_SILHOUETTE = ['tete', 'epaules', 'poitrine', 'ventre', 'bras', 'jambes'];
 
 export const VALEURS = [
   'Famille', 'Liberté', 'Honnêteté', 'Créativité', 'Respect', 'Amitié',

@@ -1,36 +1,69 @@
-import { Route, Routes } from 'react-router';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
 import Layout from './components/layout/Layout.jsx';
+import { Chargement } from './components/ui.jsx';
 import Accueil from './pages/Accueil.jsx';
-import APropos from './pages/APropos.jsx';
-import Article from './pages/Article.jsx';
-import Confidentialite from './pages/Confidentialite.jsx';
-import Exercice from './pages/Exercice.jsx';
-import FaireLePoint from './pages/faire-le-point/FaireLePoint.jsx';
-import MentionsLegales from './pages/MentionsLegales.jsx';
-import MesEcrits from './pages/MesEcrits.jsx';
-import NotFound from './pages/NotFound.jsx';
-import Questions from './pages/Questions.jsx';
-import Rubrique from './pages/Rubrique.jsx';
-import Rubriques from './pages/Rubriques.jsx';
 
-// Déclare toutes les routes du site public ; chaque écran possède sa propre URL partageable.
+/*
+ * Toutes les pages sauf l'accueil sont chargées à la demande : la première visite reste légère,
+ * même en 3G. Le back-office (/admin) est un bundle séparé que le public ne télécharge jamais.
+ * Sur le sous-domaine « admin. », la racine mène directement au back-office.
+ */
+const Explorer = lazy(() => import('./pages/Explorer.jsx'));
+const Rubrique = lazy(() => import('./pages/Rubrique.jsx'));
+const Article = lazy(() => import('./pages/Article.jsx'));
+const Outils = lazy(() => import('./pages/Outils.jsx'));
+const Exercice = lazy(() => import('./pages/Exercice.jsx'));
+const FaireLePoint = lazy(() => import('./pages/faire-le-point/FaireLePoint.jsx'));
+const Questions = lazy(() => import('./pages/Questions.jsx'));
+const MonEspace = lazy(() => import('./pages/MonEspace.jsx'));
+const Aide = lazy(() => import('./pages/Aide.jsx'));
+const AiderUnProche = lazy(() => import('./pages/AiderUnProche.jsx'));
+const APropos = lazy(() => import('./pages/APropos.jsx'));
+const Confidentialite = lazy(() => import('./pages/Confidentialite.jsx'));
+const MentionsLegales = lazy(() => import('./pages/MentionsLegales.jsx'));
+const NavigationSure = lazy(() => import('./pages/NavigationSure.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
+
+const SOUS_DOMAINE_ADMIN = typeof window !== 'undefined' && window.location.hostname.startsWith('admin.');
+
+// Écran d'attente pendant le chargement d'une page.
+function Attente() {
+  return (
+    <div className="conteneur py-16">
+      <Chargement lignes={4} className="max-w-[620px]" />
+    </div>
+  );
+}
+
+// Déclare les routes du site public et du back-office.
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Accueil />} />
-        <Route path="rubriques" element={<Rubriques />} />
-        <Route path="rubriques/:slug" element={<Rubrique />} />
-        <Route path="articles/:slug" element={<Article />} />
-        <Route path="exercices/:slug" element={<Exercice />} />
-        <Route path="questions" element={<Questions />} />
-        <Route path="faire-le-point" element={<FaireLePoint />} />
-        <Route path="mes-ecrits" element={<MesEcrits />} />
-        <Route path="a-propos" element={<APropos />} />
-        <Route path="confidentialite" element={<Confidentialite />} />
-        <Route path="mentions-legales" element={<MentionsLegales />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+    <Suspense fallback={<Attente />}>
+      <Routes>
+        <Route path="admin/*" element={<AdminApp />} />
+        <Route element={<Layout />}>
+          <Route index element={SOUS_DOMAINE_ADMIN ? <Navigate to="/admin" replace /> : <Accueil />} />
+          <Route path="explorer" element={<Explorer />} />
+          <Route path="rubriques" element={<Navigate to="/explorer" replace />} />
+          <Route path="rubriques/:slug" element={<Rubrique />} />
+          <Route path="articles/:slug" element={<Article />} />
+          <Route path="outils" element={<Outils />} />
+          <Route path="exercices/:slug" element={<Exercice />} />
+          <Route path="faire-le-point" element={<FaireLePoint />} />
+          <Route path="questions" element={<Questions />} />
+          <Route path="mon-espace" element={<MonEspace />} />
+          <Route path="mes-ecrits" element={<Navigate to="/mon-espace#ecrits" replace />} />
+          <Route path="aide" element={<Aide />} />
+          <Route path="aider-un-proche" element={<AiderUnProche />} />
+          <Route path="a-propos" element={<APropos />} />
+          <Route path="confidentialite" element={<Confidentialite />} />
+          <Route path="mentions-legales" element={<MentionsLegales />} />
+          <Route path="navigation-sure" element={<NavigationSure />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }

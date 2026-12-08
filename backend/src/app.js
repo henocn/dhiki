@@ -4,13 +4,17 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
+import adminRoutes from './routes/admin/index.js';
+import assistantRoutes from './routes/assistant.routes.js';
 import contenusRoutes from './routes/contenus.routes.js';
 import questionsRoutes from './routes/questions.routes.js';
 import santeRoutes from './routes/sante.routes.js';
 import temoignagesRoutes from './routes/temoignages.routes.js';
 import urgenceRoutes from './routes/urgence.routes.js';
 
-const allowedOrigins = new Set([env.FRONTEND_ORIGIN, env.BACKOFFICE_ORIGIN]);
+const allowedOrigins = new Set([env.FRONTEND_ORIGIN, env.BACKOFFICE_ORIGIN, env.ADMIN_ORIGIN].filter(Boolean));
+const jsonPublic = express.json({ limit: '20kb' });
+const jsonAdmin = express.json({ limit: '300kb' });
 
 // Construit l'application Express avec la sécurité de base et les routes publiques.
 export function createApp() {
@@ -25,7 +29,8 @@ export function createApp() {
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: '20kb' }));
+  // Corps JSON limité à 20 ko pour le public, 300 ko pour le back-office (articles en HTML).
+  app.use((req, res, next) => (req.path.startsWith('/api/admin/') ? jsonAdmin : jsonPublic)(req, res, next));
 
   if (env.NODE_ENV === 'development') {
     // Journalise méthode, chemin (sans query string) et statut, jamais le corps des requêtes.
@@ -38,7 +43,15 @@ export function createApp() {
 
   app.use(
     '/api',
-    rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }),
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      // Large : au Togo, beaucoup de jeunes partagent la même IP publique (CGNAT des opérateurs mobiles).
+      // Les envois (questions, urgences, assistant, connexion) ont leurs propres limites, plus strictes.
+      limit: 1500,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      skip: (req) => req.path.startsWith('/admin/'),
+    }),
   );
 
   app.use('/api/sante', santeRoutes);
@@ -46,6 +59,8 @@ export function createApp() {
   app.use('/api/questions', questionsRoutes);
   app.use('/api/temoignages', temoignagesRoutes);
   app.use('/api/urgence', urgenceRoutes);
+  app.use('/api/assistant', assistantRoutes);
+  app.use('/api/admin', adminRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -1,82 +1,92 @@
+import { Coffee, Ear, Eye, Flower2, Hand } from 'lucide-react';
 import { useState } from 'react';
-import Icon from '../components/Icon.jsx';
-import { ExoHeader, Fin, Progression } from './commun.jsx';
+import BandeTissee from '../components/parcours/BandeTissee.jsx';
+import { ListeReponses, NavEtapes, texteDepuis, TitreEtape } from './commun.jsx';
 import { ANCRAGE_ETAPES } from './data.js';
 
-// Ancrage sensoriel 5-4-3-2-1 : un sens par écran, réponses facultatives non enregistrées.
-export default function Ancrage({ exercice }) {
-  const [etape, setEtape] = useState(0);
-  const [reponses, setReponses] = useState(() => ANCRAGE_ETAPES.map(() => ''));
+const ICONES = {
+  voir: Eye,
+  toucher: Hand,
+  entendre: Ear,
+  sentir: Flower2,
+  gouter: Coffee,
+};
 
-  if (etape >= ANCRAGE_ETAPES.length) {
-    return (
-      <Fin
-        titre="Te voilà ancré·e"
-        texte="Tu as ramené ton attention dans le moment présent. Tu peux refaire cet exercice dès que l’angoisse monte."
-        actions={
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setReponses(ANCRAGE_ETAPES.map(() => ''));
-              setEtape(0);
-            }}
-          >
-            Recommencer
-          </button>
-        }
-      >
-        <ul className="answer-list">
-          {ANCRAGE_ETAPES.map((s, i) => (
-            <li key={s.n}>
-              <span>
-                <Icon name={s.icone} size={15} /> {s.n} {s.label}
-              </span>
-              <p>{reponses[i] || '—'}</p>
-            </li>
-          ))}
-        </ul>
-      </Fin>
-    );
+/*
+ * Ancrage sensoriel 5-4-3-2-1 : un sens par écran, un champ par élément à nommer.
+ * Tout est facultatif ; à la fin, la personne choisit de garder ses notes dans Mes écrits.
+ */
+export default function Ancrage({ exercice, onTerminer }) {
+  const [etape, setEtape] = useState(0);
+  const [reponses, setReponses] = useState(() => ANCRAGE_ETAPES.map((s) => Array(s.n).fill('')));
+
+  // Modifie un champ de l'étape courante.
+  function saisir(i, valeur) {
+    setReponses((r) => r.map((liste, e) => (e === etape ? liste.map((v, j) => (j === i ? valeur : v)) : liste)));
+  }
+
+  // Avance d'une étape (protégé contre le double clic), ou termine.
+  function suivant(depuis) {
+    if (depuis === ANCRAGE_ETAPES.length - 1) {
+      const elements = ANCRAGE_ETAPES.map((s, e) => ({
+        question: `${s.n} ${s.label}`,
+        reponse: reponses[e].filter((v) => v.trim()).join(', '),
+      })).filter((el) => el.reponse);
+      onTerminer({
+        titre: 'Te voilà ici, maintenant.',
+        texte: 'Tu as ramené ton attention dans le moment présent, sens après sens. Tu peux refaire cet exercice dès que l’angoisse monte, même sans rien écrire.',
+        details: elements.length ? <ListeReponses elements={elements} /> : null,
+        ecrit: elements.length ? { label: exercice.titre, contenu: texteDepuis(elements) } : null,
+      });
+      return;
+    }
+    setEtape((e) => (e === depuis ? e + 1 : e));
   }
 
   const s = ANCRAGE_ETAPES[etape];
+  const Icone = ICONES[s.icone] ?? Eye;
   return (
-    <div className="exo-narrow">
-      <ExoHeader titre={exercice.titre} sousTitre="Utilise tes sens pour revenir ici et maintenant." />
-      <Progression total={ANCRAGE_ETAPES.length} courant={etape} />
-      <div className="exo-panel">
-        <div className="sense-head">
-          <span className="tile-icon tile-icon--tc">
-            <Icon name={s.icone} size={26} />
+    <div className="grid gap-8">
+      <BandeTissee total={ANCRAGE_ETAPES.length} courant={etape} className="max-w-[260px]" libelle="Sens parcourus" />
+
+      <div key={etape} className="grid animate-fondu gap-8 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-12">
+        <div className="flex items-center gap-4 sm:flex-col sm:items-start">
+          <span className="font-display text-[clamp(5.5rem,16vw,9rem)] leading-[0.85] font-bold text-indigo" aria-hidden="true">
+            {s.n}
           </span>
-          <div>
-            <span className="sense-n">{s.n}</span>
-            <span className="muted">{s.label}</span>
-          </div>
+          <Icone size={34} strokeWidth={1.5} className="text-ink-soft" aria-hidden="true" />
         </div>
-        <label className="field">
-          <span className="exo-question">{s.instruction}</span>
-          <textarea
-            rows={4}
-            value={reponses[etape]}
-            placeholder="Note ce que tu remarques…"
-            onChange={(e) => setReponses((r) => r.map((v, i) => (i === etape ? e.target.value : v)))}
-          />
-        </label>
+
+        <div className="grid gap-6">
+          <TitreEtape cle={etape} sousTitre={s.instruction}>
+            {s.n} {s.label}
+          </TitreEtape>
+          <ol className="grid max-w-[560px] gap-2.5">
+            {reponses[etape].map((v, i) => (
+              <li key={i} className="flex items-center gap-3">
+                <span className="w-6 shrink-0 text-right font-display font-bold text-ink-faint" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <input
+                  type="text"
+                  className="saisie"
+                  value={v}
+                  maxLength={120}
+                  onChange={(e) => saisir(i, e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.closest('li')?.nextElementSibling?.querySelector('input')?.focus();
+                  }}
+                  aria-label={`${s.label}, élément ${i + 1} sur ${s.n} (facultatif)`}
+                  placeholder={i === 0 ? 'Écris ce que tu remarques…' : ''}
+                />
+              </li>
+            ))}
+          </ol>
+          <p className="text-[0.95rem] text-ink-soft">Tu peux aussi juste le dire dans ta tête. Écrire est facultatif.</p>
+        </div>
       </div>
-      <div className="btn-row btn-row--center">
-        {etape > 0 && (
-          <button type="button" className="btn btn-ghost" onClick={() => setEtape((e) => e - 1)}>
-            <Icon name="arrowLeft" size={16} />
-            Précédent
-          </button>
-        )}
-        <button type="button" className="btn btn-primary" onClick={() => setEtape((e) => e + 1)}>
-          Continuer
-          <Icon name="arrowRight" size={16} />
-        </button>
-      </div>
+
+      <NavEtapes onPrecedent={etape > 0 ? () => setEtape((e) => Math.max(0, e - 1)) : undefined} onSuivant={() => suivant(etape)} libelleSuivant={etape === ANCRAGE_ETAPES.length - 1 ? 'J’ai terminé' : 'Sens suivant'} />
     </div>
   );
 }

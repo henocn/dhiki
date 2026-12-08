@@ -12,12 +12,20 @@ const booleanString = z
   .optional()
   .transform((value) => value === 'true');
 
+// Une variable vide (« CLE= ») est traitée comme absente.
+const vide = (value) => (value === '' ? undefined : value);
+const urlOptionnelle = z.preprocess(vide, z.url().optional());
+const texteOptionnel = z.preprocess(vide, z.string().optional());
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).optional().transform((v) => v ?? 'development'),
   PORT: z.coerce.number().int().positive().optional().transform((v) => v ?? 4000),
 
   FRONTEND_ORIGIN: z.url(),
   BACKOFFICE_ORIGIN: z.url(),
+  ADMIN_ORIGIN: urlOptionnelle,
+  // URL publique du back-office utilisée dans les alertes (par défaut FRONTEND_ORIGIN).
+  ADMIN_URL: urlOptionnelle,
 
   PGHOST: z.string().min(1),
   PGPORT: z.coerce.number().int().positive().optional().transform((v) => v ?? 5432),
@@ -37,7 +45,11 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional().transform((v) => v || 'DHIKI <no-reply@dhiki.space>'),
-  ALERTE_EMAIL: z.string().optional(),
+  ALERTE_EMAIL: texteOptionnel,
+  ALERTE_WEBHOOK_URL: urlOptionnelle,
+
+  ANTHROPIC_API_KEY: texteOptionnel,
+  ASSISTANT_MODEL: texteOptionnel.transform((v) => v ?? 'claude-opus-5-5'),
 });
 
 // Valide les variables d'environnement et arrête le processus avec un message clair si elles sont invalides.
@@ -61,6 +73,8 @@ function loadEnv() {
       process.exit(1);
     }
   }
+
+  env.ADMIN_URL = (env.ADMIN_URL ?? env.FRONTEND_ORIGIN).replace(/\/+$/, '');
 
   return Object.freeze(env);
 }

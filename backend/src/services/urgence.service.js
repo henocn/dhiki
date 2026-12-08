@@ -1,38 +1,60 @@
+import { env } from '../config/env.js';
 import { query } from '../db/pool.js';
 import { envoyerAlerteEquipe } from './mail.service.js';
 
-// Construit le texte de l'email d'alerte envoyé à l'équipe.
+const DELAI_WEBHOOK_MS = 5000;
+
+// Lien vers la liste des demandes d'urgence dans le back-office.
+function lienBackoffice() {
+  return `${env.ADMIN_URL}/admin/urgences`;
+}
+
+// Construit le texte de l'alerte : type, numéro, heure et lien, jamais de donnée personnelle.
 function texteAlerte(d) {
-  if (d.type === 'inconnu') {
-    return [
-      `Demande n° ${d.id} — ${d.creeLe.toISOString()}`,
-      '',
-      'Un·e visiteur·se a ouvert l’aide d’urgence et choisi de parler à un·e professionnel·le.',
-      'Le numéro du professionnel lui a été affiché. Aucune donnée personnelle n’a été collectée.',
-      'Merci de vous assurer que la ligne est joignable en ce moment.',
-    ].join('\n');
-  }
+  const description =
+    d.type === 'inconnu'
+      ? [
+          'Un·e visiteur·se a ouvert l’aide d’urgence et choisi l’option « parler à un·e professionnel·le ».',
+          'Aucune donnée personnelle n’a été collectée. Merci de vous assurer que la ligne est joignable en ce moment.',
+        ]
+      : [
+          'Un·e jeune demande que l’équipe contacte une personne de confiance pour la mettre en relation.',
+          'Les informations de contact sont consultables uniquement dans le back-office (connexion requise).',
+        ];
   return [
     `Demande n° ${d.id} — ${d.creeLe.toISOString()}`,
     '',
-    'Un·e jeune demande que l’équipe contacte une personne de confiance pour la mettre en relation, avec douceur.',
+    ...description,
     '',
-    `Prénom du jeune : ${d.prenom ?? 'non précisé'}`,
-    `Personne à contacter : ${d.procheNom}${d.procheLien ? ` (${d.procheLien})` : ''}`,
-    `Téléphone : ${d.procheTelephone}`,
-    d.message ? `Message du jeune : ${d.message}` : 'Pas de message.',
-    '',
-    'Ces données sont supprimées automatiquement 30 jours après la demande.',
+    `Traiter la demande : ${lienBackoffice()}`,
   ].join('\n');
 }
 
-// Enregistre une demande d'aide puis prévient l'équipe par email, sans faire attendre le visiteur.
+// Notifie un webhook externe (ex. workflow n8n → WhatsApp/Telegram) ; journalise les erreurs sans les propager.
+async function notifierWebhook(d) {
+  if (!env.ALERTE_WEBHOOK_URL) return false;
+  try {
+    const reponse = await fetch(env.ALERTE_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ evenement: 'urgence.nouvelle', type: d.type, id: d.id, creeLe: d.creeLe.toISOString(), lien: lienBackoffice() }),
+      signal: AbortSignal.timeout(DELAI_WEBHOOK_MS),
+    });
+    if (!reponse.ok) console.error(`Webhook d’alerte : réponse HTTP ${reponse.status}.`);
+    return reponse.ok;
+  } catch (error) {
+    console.error('Échec du webhook d’alerte :', error.message);
+    return false;
+  }
+}
+
+// Enregistre une demande d'aide puis prévient l'équipe (email et webhook), sans faire attendre le visiteur.
 export async function createDemandeUrgence(body) {
   const proche = body.type === 'proche';
   const { rows } = await query(
     `INSERT INTO demandes_urgence (type, prenom, proche_nom, proche_lien, proche_telephone, message, consentement_le)
      VALUES ($1, $2, $3, $4, $5, $6, $7)
-     RETURNING id, type, cree_le`,
+     RETURNING id::int AS id, type, cree_le`,
     [
       body.type,
       proche ? (body.prenom ?? null) : null,
@@ -44,9 +66,10 @@ export async function createDemandeUrgence(body) {
     ],
   );
 
-  const demande = { ...body, id: rows[0].id, creeLe: rows[0].cree_le };
+  const demande = { id: rows[0].id, type: rows[0].type, creeLe: rows[0].cree_le };
   const sujet = proche ? `[DHIKI] Mise en relation demandée (n° ${demande.id})` : `[DHIKI] Alerte urgence anonyme (n° ${demande.id})`;
   envoyerAlerteEquipe(sujet, texteAlerte(demande)).catch((error) => console.error('Échec de l’email d’alerte :', error.message));
+  notifierWebhook(demande);
 
   return { id: demande.id, type: demande.type };
 }

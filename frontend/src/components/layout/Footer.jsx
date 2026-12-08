@@ -1,64 +1,47 @@
+import { Moon, Sun } from 'lucide-react';
 import { Link } from 'react-router';
-import Icon from '../Icon.jsx';
+import { useTheme } from '../../lib/theme.js';
+import Tissage from '../illustrations/Tissage.jsx';
 import Logo from './Logo.jsx';
-import { NAV_LEGALE, NAV_PRINCIPALE } from './navigation.js';
+import { NAV_LEGALE, NAV_PRINCIPALE, NAV_SECONDAIRE } from './navigation.js';
 
-const titre = 'mb-2.5 text-[0.8rem] tracking-[0.06em] uppercase text-[#b8a797]';
-const liste = 'flex flex-col gap-1.5';
-const lien = 'hover:text-white';
-
-// Pied de page : rappel « ne remplace pas un professionnel », navigation et liens légaux.
+// Pied de page : lisière tissée, promesse, liens utiles, rappel « ne remplace pas une consultation ».
 export default function Footer() {
+  const { theme, basculer } = useTheme();
   return (
-    <footer className="bg-coal text-[#d9cbbd] pt-10 pb-[calc(90px+env(safe-area-inset-bottom))] text-[0.9rem]">
-      <div className="container grid gap-7 min-[640px]:grid-cols-[2fr_1fr_1fr]">
-        <div>
-          <span className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap">
-            <Logo size={52} />
-          </span>
-          <p className="mt-2.5 max-w-[420px] text-[#b8a797]">
-            Un espace de soutien en santé mentale, gratuit et anonyme, pensé pour les jeunes au Togo.
-          </p>
+    <footer className="mt-24 bg-indigo-deep pb-28 text-white/80 lg:pb-10">
+      <Tissage colonnes={60} rangees={1} taille={16} seed={21} className="block h-4 w-full" />
+      <div className="conteneur grid gap-12 pt-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid content-start gap-4">
+          <Logo clair />
+          <p className="max-w-[34ch] text-[1.02rem] text-white/75">Un espace gratuit et anonyme pour comprendre ce que tu ressens. Né à Lomé, pensé pour les 12-25 ans.</p>
+          <button type="button" onClick={basculer} className="btn btn-sombre btn-sm w-fit">
+            {theme === 'nuit' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+            {theme === 'nuit' ? 'Mode jour' : 'Mode nuit'}
+          </button>
         </div>
-
-        <nav aria-label="Navigation">
-          <h2 className={titre}>Navigation</h2>
-          <ul className={liste}>
-            {NAV_PRINCIPALE.map((item) => (
-              <li key={item.to}>
-                <Link to={item.to} className={lien}>
-                  {item.libelle}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link to="/mes-ecrits" className={lien}>
-                Mes écrits
-              </Link>
-            </li>
-          </ul>
-        </nav>
-
-        <div>
-          <h2 className={titre}>Informations</h2>
-          <ul className={liste}>
-            {NAV_LEGALE.map((item) => (
-              <li key={item.to}>
-                <Link to={item.to} className={lien}>
-                  {item.libelle}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <a href="mailto:contact@dhiki.space" className={lien}>
-                contact@dhiki.space
-              </a>
-            </li>
-          </ul>
-        </div>
+        {[
+          ['Découvrir', NAV_PRINCIPALE],
+          ['Être accompagné·e', NAV_SECONDAIRE],
+          ['Tes droits', NAV_LEGALE],
+        ].map(([titre, liens]) => (
+          <div key={titre}>
+            <p className="mb-4 font-display text-[1.05rem] font-bold text-white">{titre}</p>
+            <ul className="grid gap-2.5">
+              {liens.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="text-white/70 transition-colors hover:text-white">
+                    {l.libelle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="container mt-7 pt-[18px] border-t border-[rgba(255,255,255,0.12)] text-[0.8rem] text-[#b8a797]">
-        © {new Date().getFullYear()} Association DHIKI Togo · Gratuit et anonyme.
+      <div className="conteneur mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-[0.9rem] text-white/55">
+        <p>DHIKI ne remplace ni une consultation ni les secours. En danger immédiat : 117 (police) ou 118 (pompiers).</p>
+        <p>© {new Date().getFullYear()} Association DHIKI Togo</p>
       </div>
     </footer>
   );

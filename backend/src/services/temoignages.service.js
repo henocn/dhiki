@@ -20,3 +20,17 @@ export async function createTemoignageVisiteur({ rubrique, citation, prenom, age
   );
   return rows[0] ?? null;
 }
+
+// Tire au hasard des témoignages publiés (rubrique publiée) pour l'accueil.
+export async function listTemoignagesAleatoires(limit) {
+  const { rows } = await query(
+    `SELECT t.citation, t.auteur_libelle AS "auteurLibelle", json_build_object('slug', r.slug, 'nom', r.nom) AS rubrique
+     FROM temoignages t
+     JOIN rubriques r ON r.id = t.rubrique_id
+     WHERE t.statut = 'publie' AND r.statut = 'publie'
+     ORDER BY random()
+     LIMIT $1`,
+    [limit],
+  );
+  return rows;
+}

@@ -1,53 +1,46 @@
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
+import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router';
-import Icon from './Icon.jsx';
+import { basculerFavori, useEstFavori } from '../lib/local.js';
+import { besoinDe, DUREES_TYPE, themeDe } from '../lib/themes.js';
+import Embleme from './illustrations/Emblemes.jsx';
+import MotifOutil from './illustrations/MotifOutil.jsx';
+import { Motif } from './illustrations/Tissage.jsx';
 
-// Lien « retour » : revient à la page précédente si elle existe dans le site, sinon vers fallback.
-export function BackLink({ fallback = '/', label }) {
-  const navigate = useNavigate();
-  // Revient en arrière dans l'historique ou vers la page de repli.
-  function retour(event) {
-    event.preventDefault();
-    if (window.history.state?.idx > 0) navigate(-1);
-    else navigate(fallback);
-  }
-  return (
-    <a href={fallback} className="back-link" onClick={retour}>
-      <Icon name="arrowLeft" size={16} />
-      {label ?? 'Retour'}
-    </a>
-  );
-}
+/* ───────────── États ───────────── */
 
-// Indicateur de chargement accessible.
-export function Loader() {
+// Squelette de chargement (pas de spinner : la mise en page reste stable).
+export function Chargement({ lignes = 3, className = '' }) {
   return (
-    <div className="state-box" role="status">
-      <span className="spinner" aria-hidden="true" />
-      Chargement…
+    <div className={`grid gap-3 ${className}`} role="status" aria-label="Chargement">
+      {Array.from({ length: lignes }, (_, i) => (
+        <div key={i} className="squelette h-5" style={{ width: `${92 - i * 14}%` }} />
+      ))}
     </div>
   );
 }
 
-// Message d'erreur avec bouton « Réessayer » ; affiche une page introuvable pour les 404.
-export function ErrorState({ error, onRetry }) {
+// Message d'erreur doux, avec « Réessayer » ; page introuvable pour les 404.
+export function EtatErreur({ error, onRetry }) {
   if (error?.status === 404) {
     return (
-      <div className="state-box">
-        <Icon name="info" size={28} />
-        <p>Ce contenu est introuvable.</p>
-        <Link to="/" className="btn btn-primary">
+      <EtatVide titre="Ce contenu n’existe pas (ou plus)." texte="Il a peut-être été déplacé. Tu peux repartir de l’accueil.">
+        <Link to="/" className="btn btn-indigo">
           Retour à l’accueil
         </Link>
-      </div>
+      </EtatVide>
     );
   }
+  const reseau = error?.code === 'NETWORK_ERROR';
   return (
-    <div className="state-box" role="alert">
-      <Icon name="alert" size={28} />
-      <p>{error?.code === 'NETWORK_ERROR' ? 'Impossible de joindre le serveur. Vérifie ta connexion puis réessaie.' : 'Une erreur est survenue. Réessaie dans un instant.'}</p>
+    <div role="alert" className="carte flex flex-col items-start gap-3 p-6">
+      <WifiOff className="text-ink-soft" size={26} aria-hidden="true" />
+      <p className="font-semibold">{reseau ? 'La connexion semble coupée.' : 'Quelque chose n’a pas marché de notre côté.'}</p>
+      <p className="text-ink-soft">{reseau ? 'Vérifie ta connexion, puis réessaie. Rien n’est perdu.' : 'Réessaie dans un instant. Ce n’est pas de ta faute.'}</p>
       {onRetry && (
-        <button type="button" className="btn btn-secondary" onClick={onRetry}>
-          <Icon name="refresh" size={16} />
+        <button type="button" className="btn btn-contour btn-sm" onClick={onRetry}>
+          <RefreshCw size={16} aria-hidden="true" />
           Réessayer
         </button>
       )}
@@ -55,20 +48,247 @@ export function ErrorState({ error, onRetry }) {
   );
 }
 
-// Icône de rubrique fournie par l'API (SVG éditorial stocké en base).
-export function RubriqueIcon({ rubrique, size = 'md', className = '' }) {
-  const taille = size === 'lg' ? 'h-14 w-14' : 'h-[50px] w-[50px]';
+// État vide : une phrase, une action, jamais un cul-de-sac. Par défaut, un tissu auquel il manque un carré.
+export function EtatVide({ titre, texte, children, illustration }) {
   return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-[14px] ${taille} ${className}`}
-      style={{ background: rubrique.couleurFond }}
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: rubrique.iconeSvg }}
-    />
+    <div className="flex flex-col items-center gap-3 rounded-(--radius-panel) bg-surface-2 px-6 py-12 text-center">
+      {illustration ?? <TissuTroue />}
+      <p className="mt-2 font-display text-[1.35rem] font-semibold">{titre}</p>
+      {texte && <p className="max-w-[46ch] text-ink-soft">{texte}</p>}
+      {children && <div className="mt-2 flex flex-wrap justify-center gap-3">{children}</div>}
+    </div>
   );
 }
 
-// Signature d'un article : psychologue bénévole auteur·rice, ou l'équipe DHIKI par défaut.
+const TROUS = [
+  { type: 'chevrons', fond: '#f2b33d', trame: '#2b3990' },
+  { type: 'bandesV', fond: '#16735a', trame: '#cdebe4' },
+  null,
+  { type: 'losange', fond: '#2b3990', trame: '#f2b33d' },
+  { type: 'damier', fond: '#c2412a', trame: '#fbe3a6' },
+];
+
+// Petite bande tissée avec un carré manquant, en pointillés : « il manque encore quelque chose ici ».
+function TissuTroue() {
+  return (
+    <svg viewBox="0 0 136 24" className="h-7 w-auto" aria-hidden="true">
+      {TROUS.map((b, i) => (
+        <g key={i} transform={`translate(${i * 28} 0)`}>
+          {b ? (
+            <Motif type={b.type} s={24} fond={b.fond} trame={b.trame} />
+          ) : (
+            <rect x="1" y="1" width="22" height="22" rx="3" fill="none" stroke="var(--ink-faint)" strokeWidth="1.5" strokeDasharray="4 3" />
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/* ───────────── Navigation ───────────── */
+
+// Lien « retour » : revient en arrière dans le site si possible, sinon vers fallback.
+export function LienRetour({ fallback = '/', libelle = 'Retour', className = '' }) {
+  const navigate = useNavigate();
+  // Revient à la page précédente ou vers la page de repli.
+  function retour(event) {
+    event.preventDefault();
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate(fallback);
+  }
+  return (
+    <a href={fallback} onClick={retour} className={`inline-flex min-h-11 items-center gap-2 font-semibold text-ink-soft transition-colors hover:text-ink ${className}`}>
+      <ArrowLeft size={18} aria-hidden="true" />
+      {libelle}
+    </a>
+  );
+}
+
+// Fil tissé aux couleurs du kente : marque l'onglet actif, comme dans l'en-tête (au lieu d'une pilule pleine).
+export function FilKente({ actif = true, className = '' }) {
+  return (
+    <span
+      className={`flex h-[3px] overflow-hidden rounded-full transition-[opacity,transform] duration-300 ${
+        actif ? 'opacity-100' : 'scale-x-50 opacity-0 group-hover:scale-x-100 group-hover:opacity-40'
+      } ${className}`}
+      aria-hidden="true"
+    >
+      <span className="flex-[3] bg-gold" />
+      <span className="flex-1 bg-clay" />
+      <span className="flex-[2] bg-palm" />
+      <span className="flex-1 bg-lagoon" />
+    </span>
+  );
+}
+
+// En-tête de section : titre, intro facultative et action à droite.
+export function EnteteSection({ titre, intro, action, id }) {
+  return (
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 sm:mb-10">
+      <div className="grid gap-3">
+        <h2 id={id} className="titre-section">
+          {titre}
+        </h2>
+        {intro && <p className="intro-section">{intro}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/* ───────────── Cartes ───────────── */
+
+// Carte « affiche » d'un thème : emblème illustré, nom, phrase d'accroche.
+export function CarteTheme({ rubrique, grande = false, className = '' }) {
+  const t = themeDe(rubrique.slug);
+  return (
+    <Link
+      to={`/rubriques/${rubrique.slug}`}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-(--radius-panel) p-6 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1 active:scale-[0.985] sm:p-7 ${className}`}
+      style={{ background: t.teinte, color: t.encre }}
+    >
+      <Embleme
+        slug={rubrique.slug}
+        className={`pointer-events-none transition-transform duration-500 ease-(--ease-out) group-hover:scale-105 group-hover:-rotate-2 ${grande ? 'ml-auto w-[min(62%,240px)]' : 'ml-auto w-28 sm:w-32'}`}
+      />
+      <div className="mt-4 grid gap-1.5">
+        <h3 className={`font-display font-bold ${grande ? 'text-[clamp(1.8rem,3vw,2.4rem)]' : 'text-[1.45rem]'}`} style={{ color: t.encre }}>
+          {rubrique.nom}
+        </h3>
+        <p className="text-[0.98rem] opacity-80">{rubrique.accroche || t.phrase}</p>
+        {(rubrique.nbArticles != null || rubrique.nbExercices != null) && (
+          <p className="mt-2 text-[0.85rem] font-semibold opacity-70">
+            {[rubrique.nbArticles ? `${rubrique.nbArticles} lecture${rubrique.nbArticles > 1 ? 's' : ''}` : null, rubrique.nbExercices ? `${rubrique.nbExercices} outil${rubrique.nbExercices > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}
+          </p>
+        )}
+      </div>
+      <ArrowUpRight
+        className="absolute top-6 left-6 opacity-0 transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:top-7 sm:left-7"
+        size={24}
+        aria-hidden="true"
+      />
+    </Link>
+  );
+}
+
+// Carte de lecture « couverture » : le papier du thème, son emblème, le titre et la durée.
+export function CarteArticle({ article, rubrique, grande = false, className = '' }) {
+  const r = article.rubrique ?? rubrique;
+  const t = themeDe(r?.slug);
+  return (
+    <Link
+      to={`/articles/${article.slug}`}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-(--radius-panel) p-6 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1 active:scale-[0.985] sm:p-8 ${className}`}
+      style={{ background: t.teinte, color: t.encre }}
+    >
+      {r && (
+        <Embleme
+          slug={r.slug}
+          className={`pointer-events-none shrink-0 transition-transform duration-500 ease-(--ease-out) group-hover:-rotate-3 ${grande ? 'ml-auto w-36 sm:w-52' : 'ml-auto w-24'}`}
+        />
+      )}
+      <div className="mt-auto grid gap-2 pt-6">
+        {r && <p className="text-[0.9rem] font-semibold opacity-75">{r.nom}</p>}
+        <h3 className={`leading-[1.1] font-bold ${grande ? 'max-w-[20ch] text-[clamp(1.8rem,3.2vw,2.5rem)]' : 'text-[1.35rem]'}`} style={{ color: t.encre }}>
+          {article.titre}
+        </h3>
+        {grande && article.description && <p className="mt-1 line-clamp-3 max-w-[54ch] text-[1.05rem] opacity-80">{article.description}</p>}
+        <p className="mt-3 flex items-center gap-3 text-[0.92rem] font-semibold">
+          <span className="opacity-75">{article.dureeLectureMin ? `${article.dureeLectureMin} min de lecture` : 'Lecture courte'}</span>
+          <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+// Lecture en ligne éditoriale (à placer dans un <li>) : durée en grand chiffre, titre, début du texte.
+export function LigneArticle({ article, rubrique, avecTheme = false }) {
+  const r = article.rubrique ?? rubrique;
+  const t = themeDe(r?.slug);
+  return (
+    <Link to={`/articles/${article.slug}`} className="group grid grid-cols-[3.75rem_1fr] items-baseline gap-x-5 border-t border-line py-6 sm:grid-cols-[5.5rem_1fr_auto] sm:gap-x-8 sm:py-7">
+      <span className="font-display leading-none font-semibold text-ink">
+        {article.dureeLectureMin ? (
+          <>
+            <span className="text-[2.5rem] sm:text-[3.1rem]">{article.dureeLectureMin}</span>
+            <span className="ml-1 text-[0.95rem] text-ink-soft">min</span>
+          </>
+        ) : (
+          <span className="text-[1rem] text-ink-soft">court</span>
+        )}
+      </span>
+      <span className="grid gap-1.5">
+        {avecTheme && r && (
+          <span className="flex items-center gap-2 text-[0.88rem] font-semibold text-ink-soft">
+            <span className="size-3 rounded-[3px]" style={{ background: t.teinte, boxShadow: `inset 0 0 0 1.5px ${t.accent}` }} aria-hidden="true" />
+            {r.nom}
+          </span>
+        )}
+        <span className="font-display text-[1.25rem] leading-snug font-semibold text-ink transition-colors group-hover:text-indigo sm:text-[1.45rem]">{article.titre}</span>
+        {article.description && <span className="line-clamp-2 max-w-[64ch] text-ink-soft">{article.description}</span>}
+      </span>
+      <ArrowRight size={22} className="hidden self-center text-ink-faint transition-transform group-hover:translate-x-1 group-hover:text-indigo sm:block" aria-hidden="true" />
+    </Link>
+  );
+}
+
+// Durée d'un exercice en minutes, tirée de sa méta (« … · 5 min ») ou de son type.
+export function dureeDe(exercice) {
+  const m = (exercice.meta || '').match(/(\d+(?:-\d+)?)\s*min/);
+  return m ? m[1] : (DUREES_TYPE[exercice.type] || '').replace(' min', '');
+}
+
+// Tuile d'outil : le papier du thème, une petite animation de ce qu'on va faire, la durée en grand.
+export function CarteOutil({ exercice, detail, className = '' }) {
+  const t = themeDe(exercice.rubrique?.slug);
+  return (
+    <Link
+      to={`/exercices/${exercice.slug}`}
+      className={`group flex h-full min-h-[17rem] flex-col rounded-(--radius-panel) p-6 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1.5 active:scale-[0.985] ${className}`}
+      style={{ background: t.teinte, color: t.encre }}
+    >
+      <MotifOutil type={exercice.type} couleur={t.encre} accent={t.accent === t.encre ? '#f2b33d' : t.accent} className="h-24 w-36" />
+      <p className="mt-auto font-display leading-none font-semibold">
+        <span className="text-[3.4rem] tracking-tight">{dureeDe(exercice)}</span>
+        <span className="ml-1 text-[1.1rem] opacity-70">min</span>
+      </p>
+      <h3 className="mt-3 text-[1.18rem] leading-tight font-semibold" style={{ color: t.encre }}>
+        {exercice.titre}
+      </h3>
+      <p className="mt-1.5 text-[0.88rem] font-medium opacity-70">{detail ?? besoinDe(exercice.type).libelle}</p>
+    </Link>
+  );
+}
+
+const COULEURS_RUBAN = ['#f2b33d', '#16735a', '#f2b33d', '#c2412a', '#f2b33d', '#2b3990'];
+const INCLINAISONS = ['-1.4deg', '1deg', '-0.6deg', '1.6deg', '-1deg', '0.7deg'];
+
+// Ruban adhésif tissé qui « épingle » une note au mur.
+export function Ruban({ className = '' }) {
+  return (
+    <span className={`absolute -top-3 left-1/2 flex h-6 w-24 -translate-x-1/2 -rotate-3 overflow-hidden opacity-90 ${className}`} aria-hidden="true">
+      {COULEURS_RUBAN.map((c, j) => (
+        <span key={j} className="flex-1" style={{ background: c }} />
+      ))}
+    </span>
+  );
+}
+
+// Note épinglée : un papier de couleur, légèrement incliné, tenu par un ruban tissé.
+export function NoteEpinglee({ fond, encre, rang = 0, as: Balise = 'figure', className = '', children }) {
+  return (
+    <Balise
+      className={`relative rounded-[6px] px-7 pt-10 pb-7 shadow-[0_18px_40px_-28px_rgb(20_26_74/0.6)] transition-transform duration-500 hover:rotate-0 ${className}`}
+      style={{ background: fond, color: encre, rotate: INCLINAISONS[rang % INCLINAISONS.length] }}
+    >
+      <Ruban />
+      {children}
+    </Balise>
+  );
+}
+
+// Signature d'un article : professionnel·le auteur·rice, ou l'équipe par défaut.
 export function Auteur({ auteur }) {
   const initiales = auteur?.nom
     ? auteur.nom
@@ -79,61 +299,96 @@ export function Auteur({ auteur }) {
         .toUpperCase()
     : null;
   return (
-    <div className="auteur">
-      <span className="auteur-avatar" aria-hidden="true">
-        {initiales ?? <Icon name="shieldCheck" size={14} />}
+    <div className="flex items-center gap-3">
+      <span className="flex size-11 items-center justify-center rounded-full bg-gold-tint font-display font-bold text-ink" aria-hidden="true">
+        {initiales ?? <ShieldCheck size={20} />}
       </span>
-      <span className="auteur-text">
-        <strong>{auteur?.nom ?? 'Équipe DHIKI'}</strong>
-        <span>{auteur?.titre ?? 'Relu par des professionnel·les'}</span>
+      <span className="grid leading-tight">
+        <strong className="font-semibold">{auteur?.nom ?? 'Équipe DHIKI'}</strong>
+        <span className="text-[0.9rem] text-ink-soft">{auteur?.titre ?? 'Relu par des professionnel·les'}</span>
       </span>
     </div>
   );
 }
 
-// Carte d'article : seulement le titre et une courte description, les détails sont dans l'article.
-export function ArticleCard({ article }) {
+// Bouton « Garder pour plus tard » (favori stocké sur l'appareil).
+export function BoutonFavori({ type, slug, titre, className = '' }) {
+  const actif = useEstFavori(type, slug);
+  const Icone = actif ? BookmarkCheck : Bookmark;
   return (
-    <Link
-      to={`/articles/${article.slug}`}
-      className="group grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 border-t border-bd px-0 py-[26px] [counter-increment:article] before:row-span-2 before:pt-0.5 before:font-title before:text-base before:font-medium before:text-tc before:content-[counter(article,decimal-leading-zero)]"
-    >
-      <h3 className="text-[1.22rem] leading-[1.3] font-semibold tracking-[-0.01em] text-coal underline decoration-transparent decoration-1 underline-offset-[5px] transition-[color,text-decoration-color] duration-200 ease-[ease] group-hover:text-tc group-hover:decoration-current">
-        {article.titre}
-      </h3>
-      {article.description && <p className="line-clamp-2 text-[0.95rem] leading-[1.6] text-ts">{article.description}</p>}
-    </Link>
+    <button type="button" className={`btn btn-contour btn-sm ${className}`} aria-pressed={actif} onClick={() => basculerFavori({ type, slug, titre })}>
+      <Icone size={17} aria-hidden="true" className={actif ? 'text-palm' : ''} />
+      {actif ? 'Gardé dans Mon espace' : 'Garder pour plus tard'}
+    </button>
   );
 }
 
-// Carte de rubrique cliquable (accueil, liste, suggestions).
-export function RubriqueCard({ rubrique }) {
-  return (
-    <Link
-      to={`/rubriques/${rubrique.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-[20px] border-0 bg-white p-0 text-left shadow-[0_1px_2px_rgba(44,26,18,0.04),0_8px_24px_rgba(44,26,18,0.06)] transition-[box-shadow,translate] duration-[350ms] ease-[ease] hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(44,26,18,0.05),0_18px_40px_rgba(44,26,18,0.12)]"
-    >
+/* ───────────── Fenêtre modale ───────────── */
+
+const FOCUSABLES = 'a[href],button:not([disabled]),textarea,input:not([disabled]),select,[tabindex]:not([tabindex="-1"])';
+
+/*
+ * Fenêtre modale accessible : focus piégé, Échap, clic sur le voile, défilement bloqué,
+ * focus rendu à l'élément d'origine à la fermeture. Sur mobile, elle monte depuis le bas.
+ */
+export function Modale({ ouvert, onFermer, titre, label, children, largeur = 'max-w-[560px]', ton = 'clair' }) {
+  const panneau = useRef(null);
+  const idTitre = useId();
+
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    const precedent = document.activeElement;
+    document.body.classList.add('no-scroll');
+    const premier = panneau.current?.querySelector('[autofocus]') ?? panneau.current?.querySelector(FOCUSABLES);
+    premier?.focus();
+    // Gère Échap et la boucle de tabulation dans la fenêtre.
+    const surTouche = (event) => {
+      if (event.key === 'Escape') onFermer();
+      if (event.key !== 'Tab' || !panneau.current) return;
+      const elements = [...panneau.current.querySelectorAll(FOCUSABLES)];
+      if (elements.length === 0) return;
+      const [a, z] = [elements[0], elements[elements.length - 1]];
+      if (event.shiftKey && document.activeElement === a) {
+        event.preventDefault();
+        z.focus();
+      } else if (!event.shiftKey && document.activeElement === z) {
+        event.preventDefault();
+        a.focus();
+      }
+    };
+    document.addEventListener('keydown', surTouche);
+    return () => {
+      document.body.classList.remove('no-scroll');
+      document.removeEventListener('keydown', surTouche);
+      precedent?.focus?.();
+    };
+  }, [ouvert, onFermer]);
+
+  if (!ouvert) return null;
+  const tons = { clair: 'bg-surface text-ink', sombre: 'bg-indigo-deep text-white' };
+  return createPortal(
+    <div className="fixed inset-0 z-[300] flex items-end justify-center bg-[rgb(8_10_28/0.55)] backdrop-blur-[2px] animate-fondu sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onFermer()}>
       <div
-        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:bg-[linear-gradient(to_top,rgba(44,26,18,0.18),transparent_45%)] after:content-[''] max-[560px]:aspect-[16/10]"
-        style={{ background: rubrique.couleurFond }}
+        ref={panneau}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titre ? idTitre : undefined}
+        aria-label={titre ? undefined : label}
+        className={`relative max-h-[92dvh] w-full overflow-y-auto rounded-t-(--radius-panel) p-6 shadow-lift animate-lever sm:rounded-(--radius-panel) sm:p-9 ${largeur} ${tons[ton]}`}
       >
-        {rubrique.imageUrl ? (
-          <img
-            src={rubrique.imageUrl}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover saturate-[0.88] contrast-[0.98] [transition:scale_0.8s_ease,filter_0.5s_ease] group-hover:scale-[1.04] group-hover:saturate-100 group-hover:contrast-100"
-          />
-        ) : (
-          <RubriqueIcon rubrique={rubrique} className="border-0 bg-white/70!" />
+        {titre && (
+          <h2 id={idTitre} className="mb-5 pr-12 text-[1.7rem] font-bold" style={ton === 'sombre' ? { color: '#fff' } : undefined}>
+            {titre}
+          </h2>
         )}
+        <button type="button" onClick={onFermer} aria-label="Fermer" className={`btn-icone absolute top-4 right-4 ${ton === 'sombre' ? 'text-white hover:bg-white/10' : ''}`}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        {children}
       </div>
-      <div className="flex flex-1 flex-col gap-2 px-[22px] pt-5 pb-[18px]">
-        <h3 className="m-0 text-[1.22rem] font-semibold tracking-[-0.01em] text-coal">{rubrique.nom}</h3>
-        {rubrique.accroche && (
-          <p className="flex-1 font-body text-[0.93rem] leading-[1.55] tracking-normal text-ts normal-case">{rubrique.accroche}</p>
-        )}
-      </div>
-    </Link>
+    </div>,
+    document.body,
   );
 }

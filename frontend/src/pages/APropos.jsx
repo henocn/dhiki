@@ -1,96 +1,118 @@
+import { ArrowRight, Mail } from 'lucide-react';
 import { Link } from 'react-router';
-import Icon from '../components/Icon.jsx';
-import Logo from '../components/layout/Logo.jsx';
-import { BackLink } from '../components/ui.jsx';
+import { EnTetePage } from '../components/contenus/PageTexte.jsx';
+import Tissage from '../components/illustrations/Tissage.jsx';
+import { EDITEUR } from '../content/equipe.js';
+import { THEMES } from '../lib/themes.js';
 
+// Ce que l'on trouve sur DHIKI, chaque offre résumée par un vrai chiffre, sur le papier d'un thème.
 const OFFRES = [
-  { icone: 'wind', titre: 'Exercices guidés', texte: 'Respiration, scan corporel, journaux, ancrage sensoriel.' },
-  { icone: 'book', titre: 'Articles et ressources', texte: 'Des contenus clairs, écrits pour notre contexte local.' },
-  { icone: 'message', titre: 'Poser une question', texte: 'Publiquement ou de façon confidentielle, en toute sécurité.' },
-  { icone: 'lifebuoy', titre: "Aide d'urgence", texte: 'Des gestes simples et des contacts vérifiés en cas de crise.' },
+  { chiffre: '8', unite: 'thèmes', titre: 'Des lectures pour comprendre', texte: 'Des articles courts écrits pour nos réalités et relus par des professionnel·les.', to: '/explorer', papier: THEMES.relations, largeur: 'lg:col-span-7' },
+  { chiffre: '2 à 10', unite: 'min', titre: 'Des outils pour agir', texte: 'Respiration, ancrage, journal, écriture : des exercices guidés, sans rien installer.', to: '/outils', papier: THEMES.anxiete, largeur: 'lg:col-span-5' },
+  { chiffre: '48', unite: 'h', titre: 'Des pros qui répondent', texte: 'Pose ta question, publique ou confidentielle. Un·e professionnel·le te répond en général sous 48 h, sans ton nom.', to: '/questions', papier: THEMES.confiance, largeur: 'lg:col-span-5' },
+  { chiffre: '117', unite: '· 118', titre: 'De l’aide quand ça presse', texte: 'Les numéros des secours, des gestes simples et des contacts vérifiés pour les moments de crise.', to: '/aide', papier: THEMES.emotions, largeur: 'lg:col-span-7' },
 ];
 
 const VALEURS = [
-  { titre: 'Gratuit', texte: 'Tout le contenu est et restera gratuit, sans exception.' },
-  { titre: 'Anonyme', texte: 'Aucun compte requis. Tes écrits restent sur ton appareil, invisibles pour nous.' },
-  { titre: 'Ancré', texte: "Né à Lomé, pensé pour les réalités africaines. Conçu pour voyager, d'une ville à l'autre, d'un pays à l'autre." },
-  { titre: 'Bienveillant', texte: 'Sans jugement. Chacun avance à son rythme.' },
+  { titre: 'Gratuit', texte: 'Tout est gratuit, et le restera. Sans exception, sans version payante.' },
+  { titre: 'Anonyme', texte: 'Aucun compte. Ce que tu écris reste sur ton téléphone, invisible pour nous.' },
+  { titre: 'Ancré', texte: 'Né à Lomé, pensé pour les réalités africaines. Conçu pour voyager, d’une ville à l’autre, d’un pays à l’autre.' },
+  { titre: 'Bienveillant', texte: 'Sans jugement, sans leçon. Chacun·e avance à son rythme.' },
 ];
 
-// Page « À propos » : mission, offre, valeurs et structure porteuse.
+// Page « À propos » : mission, offre, valeurs et association porteuse.
 export default function APropos() {
   return (
-    <div className="container page page--narrow">
-      <BackLink />
-      <header className="about-hero">
-        <Logo size={56} />
-        <h1>DHIKI</h1>
-        <p>Bien-être mental</p>
-      </header>
+    <>
+      <EnTetePage
+        titre="Retisser le fil, à ton rythme."
+        intro="DHIKI est né d’un constat simple : les jeunes qui se sentent écoutés et compris dans un espace sûr s’expriment plus librement et construisent un rapport à eux-mêmes plus sain."
+        aside={
+          <p className="border-l-2 border-gold pl-5 text-[1rem] text-ink-soft">
+            Le kente éwé se tisse à la main, bande après bande, fil après fil. C’est l’idée de DHIKI : on ne répare pas tout d’un coup, on retisse un peu chaque jour.
+          </p>
+        }
+        visuel={<Tissage colonnes={40} rangees={3} taille={34} ecart={3} seed={19} anime className="block h-[108px] w-full sm:h-[110px]" titre="Motifs tissés inspirés du kente éwé" />}
+      />
 
-      <section className="prose-section">
-        <h2>Notre mission</h2>
-        <p>
-          DHIKI est née d'un constat simple : le bien-être mental est essentiel, et les jeunes qui se sentent écoutés et compris dans un espace
-          sécurisant s'épanouissent mieux, s'expriment plus librement et construisent un rapport à eux-mêmes plus sain.
-        </p>
-        <p>
-          Notre mission est d'offrir cet espace — une safe place, un havre de paix — à toute personne qui en a besoin. Un lieu sans jugement,
-          accessible gratuitement, où chacun peut prendre soin de sa santé mentale à son rythme.
-        </p>
-        <p>
-          DHIKI s'adresse d'abord aux jeunes de 12 à 25 ans, mais aussi à tous ceux qui cherchent un moment pour souffler, se retrouver et aller
-          un peu mieux. En Afrique et au-delà.
-        </p>
-      </section>
-
-      <section className="prose-section">
-        <h2>Ce que DHIKI propose</h2>
-        <div className="feature-grid">
-          {OFFRES.map((o) => (
-            <div key={o.titre} className="feature">
-              <span className="tile-icon tile-icon--tc tile-icon--sm">
-                <Icon name={o.icone} size={20} />
-              </span>
-              <strong>{o.titre}</strong>
-              <span>{o.texte}</span>
-            </div>
-          ))}
+      <section className="conteneur grid gap-6 lg:grid-cols-12 lg:gap-12" aria-labelledby="mission-titre">
+        <h2 id="mission-titre" className="titre-section lg:col-span-4">
+          Notre mission
+        </h2>
+        <div className="lg:col-span-8">
+          <p className="font-display text-[clamp(1.4rem,2.4vw,1.85rem)] leading-snug font-medium text-ink">
+            Offrir à toute personne qui en a besoin un lieu sûr, sans jugement, accessible gratuitement, où prendre soin de sa santé mentale à son rythme.
+          </p>
+          <p className="texte-long mt-5 text-ink-soft">
+            Un endroit où l’on peut souffler, se retrouver et aller un peu mieux. DHIKI s’adresse d’abord aux jeunes de 12 à 25 ans, mais aussi à tous ceux qui cherchent un moment pour souffler. Au Togo, en Afrique, et au-delà.
+          </p>
         </div>
       </section>
 
-      <section className="prose-section">
-        <h2>Nos valeurs</h2>
-        <dl className="values-list">
+      <section className="conteneur pt-20 sm:pt-28" aria-labelledby="offre-titre">
+        <h2 id="offre-titre" className="titre-section">
+          Ce que tu trouves ici
+        </h2>
+        <ul className="mt-10 grid gap-4 lg:grid-cols-12">
+          {OFFRES.map(({ chiffre, unite, titre, texte, to, papier, largeur }) => (
+            <li key={to} className={largeur}>
+              <Link
+                to={to}
+                className="group flex h-full min-h-[15rem] flex-col justify-between gap-8 rounded-(--radius-panel) p-7 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1 active:scale-[0.985] sm:p-9"
+                style={{ background: papier.teinte, color: papier.encre }}
+              >
+                <p className="font-display leading-none font-semibold">
+                  <span className="text-[clamp(3.4rem,6vw,4.6rem)] tracking-tight">{chiffre}</span>
+                  <span className="ml-2 text-[1.2rem] opacity-70">{unite}</span>
+                </p>
+                <div>
+                  <h3 className="flex items-center gap-2 text-[1.4rem] font-semibold" style={{ color: papier.encre }}>
+                    {titre}
+                    <ArrowRight size={19} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </h3>
+                  <p className="mt-1.5 max-w-[48ch] opacity-80">{texte}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="conteneur pt-20 sm:pt-28" aria-labelledby="valeurs-titre">
+        <h2 id="valeurs-titre" className="titre-section">
+          Ce qui ne changera pas
+        </h2>
+        <dl className="mt-10 grid border-t border-line">
           {VALEURS.map((v) => (
-            <div key={v.titre}>
-              <dt>{v.titre}</dt>
-              <dd>{v.texte}</dd>
+            <div key={v.titre} className="grid gap-2 border-b border-line py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-baseline md:gap-10">
+              <dt className="font-display text-[clamp(2rem,4.4vw,3.4rem)] leading-none font-semibold tracking-[-0.02em]">{v.titre}</dt>
+              <dd className="max-w-[52ch] text-[1.1rem] text-ink-soft">{v.texte}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="prose-section">
-        <h2>Qui sommes-nous</h2>
-        <p>
-          DHIKI est portée par <strong>l'Association DHIKI Togo</strong>, créée pour donner vie à ce projet et accompagner les jeunes Africains
-          dans leur bien-être mental. Les contenus sont relus et les réponses aux questions rédigées par des professionnels habilités, présentés
-          dans les <Link to="/mentions-legales#equipe">mentions légales</Link>.
-        </p>
-        <p>
-          Nous croyons que des outils accessibles, gratuits et adaptés à nos réalités peuvent transformer des vies — et que des jeunes qui se
-          sentent bien en eux-mêmes construisent un avenir meilleur, pour eux et pour leurs communautés.
-        </p>
+      <section className="conteneur grid gap-8 pt-20 sm:pt-28 lg:grid-cols-12 lg:gap-12" aria-labelledby="qui-titre">
+        <div className="lg:col-span-7">
+          <h2 id="qui-titre" className="titre-section">
+            Qui sommes-nous
+          </h2>
+          <div className="texte-long mt-6">
+            <p>
+              DHIKI est porté par l’<strong>{EDITEUR.nom}</strong>, créée pour donner vie à ce projet et accompagner les jeunes dans leur bien-être mental. Les contenus sont relus, et les réponses aux questions
+              rédigées, par des professionnel·les habilité·es, présenté·es dans les <Link to="/mentions-legales#equipe">mentions légales</Link>.
+            </p>
+            <p>Nous croyons que des outils accessibles, gratuits et adaptés à nos réalités peuvent changer des vies, et que des jeunes qui se sentent bien construisent un avenir meilleur, pour eux et pour leurs communautés.</p>
+          </div>
+        </div>
+        <div className="flex flex-col justify-center gap-4 self-end rounded-(--radius-panel) bg-gold p-7 text-[#161a2e] sm:p-9 lg:col-span-5">
+          <p className="font-display text-[1.5rem] leading-tight font-semibold">Une question, une idée, une envie de nous aider&nbsp;?</p>
+          <a href={`mailto:${EDITEUR.contact}`} className="btn w-fit bg-[#161a2e] text-white hover:bg-[#161a2e]/90">
+            <Mail size={18} aria-hidden="true" />
+            {EDITEUR.contact}
+          </a>
+        </div>
       </section>
-
-      <section className="contact-box">
-        <p>Une question, une suggestion ?</p>
-        <a href="mailto:contact@dhiki.space">
-          <Icon name="mail" size={18} />
-          contact@dhiki.space
-        </a>
-      </section>
-    </div>
+    </>
   );
 }

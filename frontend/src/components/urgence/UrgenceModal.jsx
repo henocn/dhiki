@@ -1,153 +1,166 @@
-import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ChevronRight, Ear, MessageCircle, Phone, Send, Users, Wind } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { LIENS_PROCHE, PRO_URGENCE } from '../../content/urgence.js';
+import { ECOUTE, LIENS_PROCHE, lienWhatsApp, SECOURS } from '../../content/aide.js';
 import { api } from '../../lib/api.js';
-import Icon from '../Icon.jsx';
-import { FormError } from '../TemoignageForm.jsx';
+import { Modale } from '../ui.jsx';
 import { useUrgence } from './UrgenceContext.jsx';
 
 const VIDE = { prenom: '', procheNom: '', procheLien: '', procheTelephone: '', message: '', consentement: false };
 
-// Fenêtre d'aide immédiate : le jeune choisit de parler à un proche (mise en relation par l'équipe) ou à un·e professionnel·le.
+/*
+ * Fenêtre « J'ai besoin d'aide » : sombre et calme.
+ * 1. Les secours d'abord (danger immédiat). 2. Choisir avec qui parler. 3. Toujours une autre option.
+ */
 export default function UrgenceModal() {
   const { ouvert, fermerUrgence } = useUrgence();
   const [etape, setEtape] = useState('choix');
-  const closeRef = useRef(null);
 
   useEffect(() => {
-    if (!ouvert) return undefined;
-    setEtape('choix');
-    closeRef.current?.focus();
-    document.body.classList.add('no-scroll');
-    // Ferme la fenêtre avec la touche Échap.
-    const onKey = (event) => event.key === 'Escape' && fermerUrgence();
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.classList.remove('no-scroll');
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [ouvert, fermerUrgence]);
+    if (ouvert) setEtape('choix');
+  }, [ouvert]);
 
-  if (!ouvert) return null;
+  const ecouteJoignable = Boolean(ECOUTE.telephone || ECOUTE.whatsapp);
 
-  // Affiche le numéro du professionnel et prévient discrètement l'équipe.
-  function choisirInconnu() {
-    setEtape('inconnu');
-    api('/urgence/demandes', { method: 'POST', body: { type: 'inconnu' } }).catch(() => {});
+  // Affiche l'option professionnelle et, si un numéro est réellement affiché, prévient l'équipe.
+  function choisirPro() {
+    setEtape('pro');
+    if (ecouteJoignable) api('/urgence/demandes', { method: 'POST', body: { type: 'inconnu' } }).catch(() => {});
   }
 
   return (
-    <div className="overlay" onClick={(e) => e.target === e.currentTarget && fermerUrgence()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="urgence-titre">
-        <button ref={closeRef} type="button" className="sheet-close icon-btn" aria-label="Fermer" onClick={fermerUrgence}>
-          <Icon name="x" size={20} />
+    <Modale ouvert={ouvert} onFermer={fermerUrgence} label="Trouver de l’aide maintenant" ton="sombre" largeur="max-w-[600px]">
+      {etape !== 'choix' && etape !== 'envoye' && (
+        <button type="button" onClick={() => setEtape('choix')} className="mb-4 inline-flex min-h-11 items-center gap-2 font-semibold text-white/70 hover:text-white">
+          <ArrowLeft size={18} aria-hidden="true" />
+          Retour
         </button>
+      )}
 
-        {etape !== 'choix' && etape !== 'envoye' && (
-          <button type="button" className="back-link" onClick={() => setEtape('choix')}>
-            <Icon name="arrowLeft" size={16} />
-            Retour
-          </button>
-        )}
+      {etape === 'choix' && (
+        <>
+          <h2 className="pr-12 text-[clamp(1.8rem,5vw,2.3rem)] font-bold text-white">Tu n’es pas seul·e.</h2>
+          <p className="mt-2 text-[1.05rem] text-white/75">Prends une seconde. Choisis ce qui te semble le plus simple maintenant.</p>
 
-        {etape === 'choix' && (
-          <>
-            <div className="sheet-icon sheet-icon--coral">
-              <Icon name="lifebuoy" size={26} />
+          <div className="mt-6 rounded-2xl bg-clay/20 p-4 ring-1 ring-clay/50">
+            <p className="font-semibold text-white">Ta vie ou celle de quelqu’un est en danger maintenant ?</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {SECOURS.map((s) => (
+                <a key={s.numero} href={`tel:${s.numero}`} className="btn btn-clay btn-sm">
+                  <Phone size={16} aria-hidden="true" />
+                  {s.nom} · {s.numero}
+                </a>
+              ))}
             </div>
-            <h2 id="urgence-titre">Tu veux parler à quelqu’un ?</h2>
-            <p className="muted">Tu n’es pas seul·e. Choisis avec qui tu te sens le plus à l’aise.</p>
-            <div className="urgence-choix">
-              <button type="button" className="urgence-option" onClick={() => setEtape('proche')}>
-                <span className="tile-icon tile-icon--sage">
-                  <Icon name="users" size={22} />
-                </span>
-                <span>
-                  <strong>Quelqu’un que je connais</strong>
-                  <span>On l’appelle pour vous mettre en contact, avec douceur.</span>
-                </span>
-                <Icon name="chevronRight" size={18} />
-              </button>
-              <button type="button" className="urgence-option" onClick={choisirInconnu}>
-                <span className="tile-icon tile-icon--violet">
-                  <Icon name="ear" size={22} />
-                </span>
-                <span>
-                  <strong>Quelqu’un que je ne connais pas</strong>
-                  <span>Un·e professionnel·le t’écoute, sans jugement.</span>
-                </span>
-                <Icon name="chevronRight" size={18} />
-              </button>
-            </div>
-          </>
-        )}
+          </div>
 
-        {etape === 'proche' && <ProcheForm onSent={() => setEtape('envoye')} />}
+          <div className="mt-5 grid gap-3">
+            <Option icone={Users} titre="Quelqu’un que je connais" texte="On appelle la personne de ton choix pour qu’elle vienne vers toi, avec tact." onClick={() => setEtape('proche')} />
+            <Option icone={Ear} titre="Quelqu’un que je ne connais pas" texte="Un·e professionnel·le t’écoute, sans jugement et sans ton nom." onClick={choisirPro} />
+            <Link to="/exercices/respiration-urgence" onClick={fermerUrgence} className="group flex items-center gap-4 rounded-2xl bg-white/6 p-4 text-left ring-1 ring-white/10 transition-colors hover:bg-white/10">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-lagoon/20 text-lagoon">
+                <Wind size={22} aria-hidden="true" />
+              </span>
+              <span className="grow">
+                <strong className="block text-white">Juste respirer, 2 minutes</strong>
+                <span className="text-[0.95rem] text-white/65">Pour faire redescendre la vague, là, tout de suite.</span>
+              </span>
+              <ChevronRight size={20} className="text-white/50" aria-hidden="true" />
+            </Link>
+          </div>
+        </>
+      )}
 
-        {etape === 'envoye' && (
-          <div className="urgence-ok">
-            <div className="sheet-icon sheet-icon--sage">
-              <Icon name="checkCircle" size={26} />
-            </div>
-            <h2 id="urgence-titre">C’est noté, merci</h2>
-            <p className="muted">
-              Quelqu’un de notre équipe va contacter cette personne très vite pour qu’elle puisse être là pour toi. Respire, tu as bien fait de demander.
-            </p>
-            <button type="button" className="btn btn-ghost" onClick={choisirInconnu}>
-              <Icon name="phone" size={16} />
-              Parler à un·e pro en attendant
+      {etape === 'proche' && <ProcheForm onSent={() => setEtape('envoye')} />}
+
+      {etape === 'envoye' && (
+        <div className="py-4 text-center">
+          <p className="text-[clamp(1.7rem,5vw,2.1rem)] font-bold text-white font-display">C’est noté. Tu as bien fait.</p>
+          <p className="mx-auto mt-3 max-w-[44ch] text-white/75">
+            Quelqu’un de l’équipe va appeler cette personne dès que possible. En attendant, reste dans un endroit où tu te sens en sécurité.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link to="/exercices/respiration-urgence" onClick={fermerUrgence} className="btn btn-gold">
+              <Wind size={18} aria-hidden="true" />
+              Respirer en attendant
+            </Link>
+            <button type="button" className="btn btn-sombre" onClick={choisirPro}>
+              Parler à un·e pro
             </button>
           </div>
-        )}
+        </div>
+      )}
 
-        {etape === 'inconnu' && (
-          <>
-            <h2 id="urgence-titre">Parle à un·e professionnel·le</h2>
-            <p className="muted">{PRO_URGENCE.description}</p>
-            <div className="pro-card">
-              <span className="tile-icon tile-icon--violet">
-                <Icon name="phone" size={22} />
-              </span>
-              <div>
-                <strong>{PRO_URGENCE.nom}</strong>
-                {PRO_URGENCE.horaires && <span className="muted small">{PRO_URGENCE.horaires}</span>}
-                {PRO_URGENCE.telephone ? (
-                  <a className="btn btn-primary" href={`tel:${PRO_URGENCE.telephone.replace(/\s/g, '')}`}>
-                    <Icon name="phone" size={16} />
-                    Appeler le {PRO_URGENCE.telephone}
+      {etape === 'pro' && (
+        <>
+          <h2 className="pr-12 text-[1.9rem] font-bold text-white">Parle à un·e professionnel·le</h2>
+          <p className="mt-2 text-white/75">{ECOUTE.description}</p>
+          {ecouteJoignable ? (
+            <div className="mt-5 grid gap-3 rounded-2xl bg-white/6 p-5 ring-1 ring-white/10">
+              <p className="font-display text-[1.25rem] font-bold text-white">{ECOUTE.nom}</p>
+              {ECOUTE.horaires && <p className="text-white/70">{ECOUTE.horaires}</p>}
+              <div className="flex flex-wrap gap-2">
+                {ECOUTE.telephone && (
+                  <a href={`tel:${ECOUTE.telephone.replace(/\s/g, '')}`} className="btn btn-gold">
+                    <Phone size={18} aria-hidden="true" />
+                    Appeler le {ECOUTE.telephone}
                   </a>
-                ) : (
-                  <span className="pro-numero">Numéro bientôt disponible</span>
+                )}
+                {ECOUTE.whatsapp && (
+                  <a href={lienWhatsApp(ECOUTE.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-sombre">
+                    <MessageCircle size={18} aria-hidden="true" />
+                    Écrire sur WhatsApp
+                  </a>
                 )}
               </div>
             </div>
-            <p className="muted small">
-              Tu préfères écrire ? <Link to="/questions" onClick={fermerUrgence}>Pose une question confidentielle</Link>.
-            </p>
-          </>
-        )}
-
-        <p className="danger-note">
-          <Icon name="alert" size={18} />
-          Si ta vie ou celle de quelqu’un est en danger, appelle immédiatement les secours (police : 117, pompiers : 118).
-        </p>
-      </div>
-    </div>
+          ) : (
+            <div className="mt-5 rounded-2xl bg-white/6 p-5 ring-1 ring-white/10">
+              <p className="text-white/85">La ligne d’écoute DHIKI ouvre bientôt. Voici ce que tu peux faire dès maintenant :</p>
+            </div>
+          )}
+          <div className="mt-4 grid gap-3">
+            <Link to="/questions?type=confidentielle" onClick={fermerUrgence} className="btn btn-sombre justify-start">
+              <Send size={18} aria-hidden="true" />
+              Écrire une question confidentielle (réponse d’un·e pro)
+            </Link>
+            <Link to="/aide" onClick={fermerUrgence} className="btn btn-sombre justify-start">
+              <Phone size={18} aria-hidden="true" />
+              Voir tous les contacts d’aide
+            </Link>
+          </div>
+        </>
+      )}
+    </Modale>
   );
 }
 
-// Formulaire de mise en relation : coordonnées de la personne de confiance que l'équipe va contacter.
+// Grande option cliquable de la fenêtre d'aide.
+function Option({ icone: Icone, titre, texte, onClick }) {
+  return (
+    <button type="button" onClick={onClick} className="group flex w-full items-center gap-4 rounded-2xl bg-white/6 p-4 text-left ring-1 ring-white/10 transition-colors hover:bg-white/10 active:scale-[0.99]">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
+        <Icone size={22} aria-hidden="true" />
+      </span>
+      <span className="grow">
+        <strong className="block text-[1.05rem] text-white">{titre}</strong>
+        <span className="text-[0.95rem] text-white/65">{texte}</span>
+      </span>
+      <ChevronRight size={20} className="text-white/50 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+    </button>
+  );
+}
+
+// Formulaire de mise en relation : la personne de confiance que l'équipe va appeler.
 function ProcheForm({ onSent }) {
   const [valeurs, setValeurs] = useState(VIDE);
   const [etat, setEtat] = useState({ envoi: false, erreur: null });
 
   // Met à jour un champ du formulaire.
-  function maj(champ) {
-    return (event) => {
-      const valeur = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
-      setValeurs((v) => ({ ...v, [champ]: valeur }));
-    };
-  }
+  const maj = (champ) => (event) => {
+    const valeur = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
+    setValeurs((v) => ({ ...v, [champ]: valeur }));
+  };
 
   // Envoie la demande de mise en relation à l'API.
   async function envoyer(event) {
@@ -162,21 +175,21 @@ function ProcheForm({ onSent }) {
   }
 
   const pret = valeurs.procheNom.trim() && valeurs.procheTelephone.trim().length >= 8 && valeurs.consentement;
+  const saisie = 'w-full rounded-xl border border-white/15 bg-white/8 px-4 py-3 text-white placeholder:text-white/40 focus:border-gold focus:outline-none';
 
   return (
-    <form onSubmit={envoyer} noValidate>
-      <h2 id="urgence-titre">Qui veux-tu qu’on appelle ?</h2>
-      <p className="muted">On contacte cette personne avec tact pour qu’elle vienne vers toi.</p>
-
-      <div className="field-row">
-        <label className="field">
-          <span>Son prénom</span>
-          <input type="text" value={valeurs.procheNom} onChange={maj('procheNom')} maxLength={80} autoComplete="off" required />
+    <form onSubmit={envoyer} noValidate className="grid gap-4">
+      <h2 className="pr-12 text-[1.9rem] font-bold text-white">Qui veux-tu qu’on appelle ?</h2>
+      <p className="-mt-2 text-white/70">On lui dit simplement que tu as besoin d’elle, sans rien révéler d’autre.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-1.5">
+          <span className="font-semibold text-white">Son prénom</span>
+          <input className={saisie} value={valeurs.procheNom} onChange={maj('procheNom')} maxLength={80} autoComplete="off" required />
         </label>
-        <label className="field">
-          <span>Qui est-ce ?</span>
-          <select value={valeurs.procheLien} onChange={maj('procheLien')}>
-            <option value="">—</option>
+        <label className="grid gap-1.5">
+          <span className="font-semibold text-white">Qui est-ce ?</span>
+          <select className={saisie} value={valeurs.procheLien} onChange={maj('procheLien')}>
+            <option value="">Je préfère ne pas dire</option>
             {LIENS_PROCHE.map((l) => (
               <option key={l} value={l}>
                 {l}
@@ -185,29 +198,34 @@ function ProcheForm({ onSent }) {
           </select>
         </label>
       </div>
-      <label className="field">
-        <span>Son numéro de téléphone</span>
-        <input type="tel" inputMode="tel" value={valeurs.procheTelephone} onChange={maj('procheTelephone')} maxLength={20} placeholder="+228 90 00 00 00" autoComplete="off" required />
+      <label className="grid gap-1.5">
+        <span className="font-semibold text-white">Son numéro de téléphone</span>
+        <input className={saisie} type="tel" inputMode="tel" value={valeurs.procheTelephone} onChange={maj('procheTelephone')} maxLength={20} placeholder="+228 …" autoComplete="off" required />
       </label>
-      <label className="field">
-        <span>Ton prénom (pour qu’elle sache que c’est toi)</span>
-        <input type="text" value={valeurs.prenom} onChange={maj('prenom')} maxLength={40} autoComplete="off" />
+      <label className="grid gap-1.5">
+        <span className="font-semibold text-white">Ton prénom (facultatif)</span>
+        <input className={saisie} value={valeurs.prenom} onChange={maj('prenom')} maxLength={40} autoComplete="off" />
       </label>
-      <label className="field">
-        <span>Un mot à lui transmettre ? (facultatif)</span>
-        <textarea value={valeurs.message} onChange={maj('message')} rows={2} maxLength={600} />
+      <label className="grid gap-1.5">
+        <span className="font-semibold text-white">Un mot à lui transmettre ? (facultatif)</span>
+        <textarea className={saisie} value={valeurs.message} onChange={maj('message')} rows={2} maxLength={600} />
       </label>
-      <label className="checkbox">
-        <input type="checkbox" checked={valeurs.consentement} onChange={maj('consentement')} />
+      <label className="flex items-start gap-3 text-white/85">
+        <input type="checkbox" className="mt-1 size-5 accent-[#f2b33d]" checked={valeurs.consentement} onChange={maj('consentement')} />
         <span>
-          J’accepte que l’équipe DHIKI contacte cette personne. <Link to="/confidentialite#urgence">En savoir plus</Link>
+          J’accepte que l’équipe DHIKI appelle cette personne.{' '}
+          <Link to="/confidentialite#urgence" className="underline underline-offset-4">
+            Ce que deviennent ces informations
+          </Link>
         </span>
       </label>
-
-      {etat.erreur && <FormError error={etat.erreur} />}
-
-      <button type="submit" className="btn btn-primary btn-block" disabled={!pret || etat.envoi}>
-        <Icon name="send" size={16} />
+      {etat.erreur && (
+        <p role="alert" className="rounded-xl bg-clay/25 p-3 text-white">
+          {etat.erreur.status === 429 ? etat.erreur.message : 'L’envoi n’a pas abouti. Vérifie le numéro et réessaie. Si c’est urgent, appelle le 117.'}
+        </p>
+      )}
+      <button type="submit" className="btn btn-gold w-full" disabled={!pret || etat.envoi}>
+        <Send size={18} aria-hidden="true" />
         {etat.envoi ? 'Envoi…' : 'Envoyer la demande'}
       </button>
     </form>

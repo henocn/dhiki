@@ -1,95 +1,71 @@
+import { Lock } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
-import Icon from '../components/Icon.jsx';
-import { sauvegarderEcrit } from '../lib/ecrits.js';
-import { exporterEnPdf } from '../lib/pdf.js';
-import { ExoHeader, Fin, Progression } from './commun.jsx';
+import BandeTissee from '../components/parcours/BandeTissee.jsx';
+import { ListeReponses, NavEtapes, texteDepuis, TitreEtape } from './commun.jsx';
 
-// Journal guidé (gratitude, émotions, relations) : une question par écran, sauvegarde locale à la fin.
-export default function Journal({ exercice }) {
-  const { questions, sousTitre } = exercice.config;
+/*
+ * Journal guidé (gratitude, émotions, relations) : une question par écran (config.questions).
+ * Rien n'est enregistré sans le geste de la personne, à la fin.
+ */
+export default function Journal({ exercice, onTerminer }) {
+  const questions = exercice.config?.questions ?? [];
   const [etape, setEtape] = useState(0);
   const [reponses, setReponses] = useState(() => questions.map(() => ''));
-  const [sauvegarde, setSauvegarde] = useState(null);
 
-  const texteComplet = questions.map((q, i) => `${q.question}\n${reponses[i] || '—'}`).join('\n\n');
-
-  // Passe à la question suivante ; à la dernière, enregistre l'écrit sur l'appareil.
-  function suivant() {
-    if (etape === questions.length - 1) setSauvegarde(sauvegarderEcrit(exercice.titre, texteComplet));
-    setEtape((e) => e + 1);
+  // Passe à la question suivante (protégé contre le double clic) ; à la dernière, termine.
+  function suivant(depuis) {
+    if (depuis === questions.length - 1) {
+      const elements = questions.map((q, i) => ({ question: q.question, reponse: reponses[i] }));
+      const nbEcrites = reponses.filter((r) => r.trim()).length;
+      onTerminer({
+        titre: 'Tu as pris le temps de te lire.',
+        texte: nbEcrites
+          ? 'Mettre des mots sur ce qu’on vit, c’est déjà commencer à y voir plus clair. Prends un instant pour remarquer comment tu te sens maintenant.'
+          : 'Même sans rien écrire, tu t’es posé ces questions. C’est déjà un vrai geste pour toi.',
+        details: <ListeReponses elements={elements} />,
+        ecrit: nbEcrites ? { label: exercice.titre, contenu: texteDepuis(elements) } : null,
+      });
+      return;
+    }
+    setEtape((e) => (e === depuis ? e + 1 : e));
   }
 
-  // Remet le journal à zéro.
-  function recommencer() {
-    setReponses(questions.map(() => ''));
-    setSauvegarde(null);
-    setEtape(0);
-  }
-
-  if (etape >= questions.length) {
-    return (
-      <Fin
-        titre="Bien joué. Prends un instant pour remarquer comment tu te sens maintenant."
-        texte="Voici ce que tu as écrit. Tu peux le garder dans « Mes écrits »."
-        actions={
-          <>
-            <Link to="/mes-ecrits" className="btn btn-ghost">
-              <Icon name="pen" size={16} />
-              Mes écrits
-            </Link>
-            <button type="button" className="btn btn-ghost" onClick={() => exporterEnPdf(exercice.titre, texteComplet)}>
-              <Icon name="file" size={16} />
-              Exporter en PDF
-            </button>
-            <button type="button" className="btn btn-primary" onClick={recommencer}>
-              Recommencer
-            </button>
-          </>
-        }
-      >
-        <ul className="answer-list">
-          {questions.map((q, i) => (
-            <li key={i}>
-              <span>{q.question}</span>
-              <p>{reponses[i] || '—'}</p>
-            </li>
-          ))}
-        </ul>
-        <p className={sauvegarde ? 'hint-box' : 'warn-box'}>
-          <Icon name={sauvegarde ? 'lock' : 'alert'} size={16} />
-          {sauvegarde ? 'Sauvegarder dans Mes écrits' : 'Sauvegarde impossible : la limite est atteinte ou le stockage est indisponible.'}
-        </p>
-      </Fin>
-    );
-  }
+  if (!questions.length) return <p className="text-ink-soft">Ce journal n’a pas encore de questions.</p>;
 
   const q = questions[etape];
+  const idChamp = `journal-${etape}`;
   return (
-    <div className="exo-narrow">
-      <ExoHeader titre={exercice.titre} sousTitre={sousTitre} etape={`${etape + 1} / ${questions.length}`} />
-      <Progression total={questions.length} courant={etape} />
-      <label className="exo-panel field">
-        <span className="exo-question">{q.question}</span>
+    <div className="grid gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <BandeTissee total={questions.length} courant={etape} className="w-full max-w-[220px]" libelle="Questions du journal" />
+        <p className="text-[0.95rem] font-semibold text-ink-soft">
+          Question {etape + 1} sur {questions.length}
+        </p>
+      </div>
+
+      <div key={etape} className="grid animate-fondu gap-6">
+        <TitreEtape cle={etape}>
+          <label htmlFor={idChamp}>{q.question}</label>
+        </TitreEtape>
         <textarea
-          rows={5}
+          id={idChamp}
+          className="saisie min-h-[38vh] resize-y rounded-(--radius-card) p-5 text-[1.15rem] leading-[1.7] sm:p-7"
           value={reponses[etape]}
+          maxLength={4000}
           placeholder={q.indication}
           onChange={(e) => setReponses((r) => r.map((v, i) => (i === etape ? e.target.value : v)))}
         />
-      </label>
-      <div className="btn-row btn-row--center">
-        {etape > 0 && (
-          <button type="button" className="btn btn-ghost" onClick={() => setEtape((e) => e - 1)}>
-            <Icon name="arrowLeft" size={16} />
-            Précédent
-          </button>
-        )}
-        <button type="button" className="btn btn-primary" onClick={suivant}>
-          {etape === questions.length - 1 ? 'Terminer' : 'Suivant'}
-          <Icon name="arrowRight" size={16} />
-        </button>
+        <p className="flex items-center gap-2 text-[0.92rem] text-ink-soft">
+          <Lock size={15} aria-hidden="true" />
+          Ce que tu écris ne quitte pas ton téléphone. Tu peux laisser vide.
+        </p>
       </div>
+
+      <NavEtapes
+        onPrecedent={etape > 0 ? () => setEtape((e) => Math.max(0, e - 1)) : undefined}
+        onSuivant={() => suivant(etape)}
+        libelleSuivant={etape === questions.length - 1 ? 'J’ai terminé' : 'Question suivante'}
+      />
     </div>
   );
 }

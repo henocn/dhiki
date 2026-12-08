@@ -1,295 +1,512 @@
-import { useState } from 'react';
+import { ArrowLeft, ArrowRight, Info, LifeBuoy, Lock, PenLine, RotateCcw, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import Icon from '../../components/Icon.jsx';
-import { RubriqueCard } from '../../components/ui.jsx';
+import MeteoIcone from '../../components/illustrations/Meteo.jsx';
+import MonTissu from '../../components/illustrations/MonTissu.jsx';
+import BandeTissee from '../../components/parcours/BandeTissee.jsx';
+import CarreTisse from '../../components/parcours/CarreTisse.jsx';
+import ChoixMeteo from '../../components/parcours/ChoixMeteo.jsx';
+import { BlocEcrit } from '../../components/parcours/FinExercice.jsx';
+import { CarteOutil, CarteTheme, LienRetour } from '../../components/ui.jsx';
 import { useUrgence } from '../../components/urgence/UrgenceContext.jsx';
 import { useApi } from '../../lib/api.js';
-import { ACCUSES, CONTEXTES, EMOTIONS, GROUPES_EMOTIONS, MESSAGES, REPONSES_AIDE } from './data.js';
+import { meteoLocale, noterMeteo } from '../../lib/local.js';
+import { humeurDe } from '../../lib/meteo.js';
+import { accuseIntensite, ACCUSES, CONTEXTES, ETAPES, HUMEURS_LOURDES, MESSAGES, motIntensite, OUTIL_SUGGERE, REPONSES_AIDE } from './data.js';
 
-const QUESTIONS = 4;
-const BILAN = QUESTIONS + 1;
-const ETAT_INITIAL = { emotion: null, intensite: 5, contextes: [], texte: '', aide: null };
-
-const FLP = 'relative min-h-[calc(100svh-72px)] mx-auto pt-[clamp(24px,5vh,48px)] px-5 pb-16 text-center';
-const BTN =
-  'inline-flex items-center justify-center gap-2.5 px-[34px] py-[15px] rounded-none font-medium text-[1.05rem] no-underline cursor-pointer [transition:background_0.2s,transform_0.2s] hover:[transform:translateY(-2px)] focus-visible:outline-3 focus-visible:outline-tcl focus-visible:outline-offset-3';
-const BTN_PRINCIPAL = `${BTN} border-0 bg-tc text-white hover:bg-tc-dark hover:text-white`;
-const BTN_URGENCE = `${BTN} border border-[rgba(247,240,230,0.5)] bg-transparent text-white hover:bg-white hover:text-coal`;
-const QUESTION = 'mx-auto max-w-[980px] font-title font-semibold text-[clamp(1.9rem,4vw,2.7rem)] leading-[1.12] text-coal';
-const QUESTION_ETAPE = `${QUESTION} mb-[34px] max-[640px]:mb-[26px]`;
-const EM = 'text-tc italic';
-const CONTEXTE = 'py-3 px-[22px] border border-bd rounded-none font-medium cursor-pointer [transition:border-color_0.2s,background_0.2s,color_0.2s]';
-const CONTEXTE_ETAT = {
-  normal: 'bg-white text-coal hover:border-tc',
-  choisi: 'border-coal bg-coal text-white',
+const INITIAL = {
+  humeur: null,
+  intensite: 5,
+  contextes: [],
+  aide: null,
+  texte: '',
 };
-const CHOIX_LIGNE = 'flex flex-wrap justify-center gap-2.5 max-w-[620px] mx-auto';
-const LARGEUR_BILAN = 'max-w-[760px] mx-auto';
+const BILAN = ETAPES.length + 1;
+const PAUSE_ENTRE_ETAPES = 450;
 
-// Renvoie le libellé français d'une émotion à partir de son identifiant.
-function libelleEmotion(id) {
-  return EMOTIONS.find((e) => e.id === id)?.libelle ?? '';
-}
-
-// Traduit une intensité de 1 à 10 en un mot simple.
-function motIntensite(valeur) {
-  if (valeur <= 3) return 'Un peu';
-  if (valeur <= 6) return 'Assez';
-  if (valeur <= 8) return 'Beaucoup';
-  return 'Énormément';
-}
-
-// Parcours « Faire le point » : accueil, 4 questions puis bilan. Tout reste sur l'appareil, rien n'est envoyé.
-export default function FaireLePoint() {
-  const [etape, setEtape] = useState(0);
-  const [reponses, setReponses] = useState(ETAT_INITIAL);
-
-  // Met à jour une réponse du parcours.
-  const maj = (champ, valeur) => setReponses((r) => ({ ...r, [champ]: valeur }));
-
-  // Passe à l'étape suivante.
-  const suivant = () => setEtape((e) => Math.min(e + 1, BILAN));
-
-  // Recommence le parcours depuis l'accueil.
-  function recommencer() {
-    setReponses(ETAT_INITIAL);
-    setEtape(0);
-  }
-
-  // Ajoute ou retire un contexte sélectionné.
-  function basculerContexte(id) {
-    maj('contextes', reponses.contextes.includes(id) ? reponses.contextes.filter((c) => c !== id) : [...reponses.contextes, id]);
-  }
-
-  if (etape === 0) return <Accueil onCommencer={suivant} />;
-
+// Titre d'écran : reçoit le focus à chaque étape (lecteurs d'écran, clavier).
+function Titre({ children, etape, className = '' }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+  }, [etape]);
   return (
-    <div className={`${FLP} max-w-[980px]`}>
-      <section key={etape} className="pt-[clamp(16px,5vh,48px)] animate-entree motion-reduce:animate-none">
-        <Accuse etape={etape} reponses={reponses} />
-
-        {etape === 1 && (
-          <>
-            <h1 className={QUESTION_ETAPE}>
-              Comment te <span style={{ whiteSpace: 'nowrap' }}>sens-tu,</span> là, maintenant ?
-            </h1>
-            <div className="grid grid-cols-3 gap-6 max-w-[900px] mx-auto text-left max-[700px]:grid-cols-1 max-[700px]:gap-5" role="radiogroup" aria-label="Comment te sens-tu ?">
-              {GROUPES_EMOTIONS.map((g) => (
-                <div key={g.id}>
-                  <p className="mb-2.5 text-ts font-medium text-[0.78rem] tracking-[0.1em] uppercase max-[700px]:text-center">{g.libelle}</p>
-                  <div className="flex flex-col gap-2.5 max-[700px]:grid max-[700px]:grid-cols-2">
-                    {EMOTIONS.filter((e) => e.groupe === g.id).map((e) => (
-                      <button
-                        key={e.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={reponses.emotion === e.id}
-                        className={`group flex items-center gap-3.5 py-3.5 px-[18px] border rounded-none font-medium text-left cursor-pointer [transition:border-color_0.2s,background_0.2s,color_0.2s,transform_0.2s] hover:border-tc hover:[transform:translateX(3px)] max-[700px]:px-3 ${reponses.emotion === e.id ? 'border-tc bg-tc text-white' : 'border-bd bg-white text-coal'}`}
-                        onClick={() => {
-                          maj('emotion', e.id);
-                          setTimeout(suivant, 260);
-                        }}
-                      >
-                        <Icon
-                          name={e.icone}
-                          size={28}
-                          strokeWidth={1.5}
-                          className={`shrink-0 [transition:color_0.2s,transform_0.3s] group-hover:[transform:scale(1.1)] ${reponses.emotion === e.id ? 'text-white' : 'text-tc'}`}
-                        />
-                        <span>{e.libelle}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-
-        {etape === 2 && (
-          <>
-            <h1 className={QUESTION_ETAPE}>À quel point ?</h1>
-            <div className="max-w-[520px] mx-auto mb-9">
-              <p className="text-tc font-medium text-[0.85rem] tracking-[0.1em] uppercase">{motIntensite(reponses.intensite)}</p>
-              <p className="mb-[18px] font-title font-semibold text-[5rem] leading-none text-coal max-[640px]:text-[4rem]">
-                {reponses.intensite}
-                <small className="text-ts font-medium text-[1.4rem]"> / 10</small>
-              </p>
-              <input
-                type="range"
-                className="w-full"
-                min={1}
-                max={10}
-                value={reponses.intensite}
-                onChange={(e) => maj('intensite', Number(e.target.value))}
-                aria-label="Intensité de 1 à 10"
-                style={{ '--val': `${((reponses.intensite - 1) / 9) * 100}%` }}
-              />
-              <div className="flex justify-between mt-2.5 text-ts text-[0.85rem]">
-                <span>Légèrement</span>
-                <span>Énormément</span>
-              </div>
-            </div>
-            <BoutonSuivant onClick={suivant} />
-          </>
-        )}
-
-        {etape === 3 && (
-          <>
-            <h1 className={QUESTION_ETAPE}>Qu’est-ce qui pèse le plus ?</h1>
-            <p className="-mt-[22px] mb-[26px] text-ts">Choisis tout ce qui te parle.</p>
-            <div className={`${CHOIX_LIGNE} mb-[38px]`}>
-              {Object.keys(CONTEXTES).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={reponses.contextes.includes(c)}
-                  className={`${CONTEXTE} ${reponses.contextes.includes(c) ? CONTEXTE_ETAT.choisi : CONTEXTE_ETAT.normal}`}
-                  onClick={() => basculerContexte(c)}
-                >
-                  {CONTEXTES[c]}
-                </button>
-              ))}
-            </div>
-            <BoutonSuivant onClick={suivant} />
-          </>
-        )}
-
-        {etape === 4 && (
-          <>
-            <h1 className={QUESTION_ETAPE}>Aimerais-tu en parler à quelqu’un ?</h1>
-            <div className={`${CHOIX_LIGNE} mb-[26px]`} role="radiogroup" aria-label="Aimerais-tu en parler à quelqu’un ?">
-              {Object.keys(REPONSES_AIDE).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="radio"
-                  aria-checked={reponses.aide === v}
-                  className={`${CONTEXTE} min-w-[130px] ${reponses.aide === v ? CONTEXTE_ETAT.choisi : CONTEXTE_ETAT.normal}`}
-                  onClick={() => maj('aide', v)}
-                >
-                  {REPONSES_AIDE[v]}
-                </button>
-              ))}
-            </div>
-            <textarea
-              className="block w-full max-w-[560px] mx-auto mb-8 px-4 py-3.5 border border-bd rounded-none bg-white text-coal leading-[1.55] resize-y focus:border-tc focus:outline-none focus:shadow-[0_0_0_3px_rgba(194,98,63,0.12)]"
-              rows={3}
-              value={reponses.texte}
-              onChange={(e) => maj('texte', e.target.value)}
-              placeholder="Si tu veux, écris ce que tu as sur le cœur. Ça reste sur ton appareil."
-            />
-            <BoutonSuivant onClick={suivant} libelle="Voir mon bilan" />
-          </>
-        )}
-
-        {etape === BILAN && <Bilan reponses={reponses} onRecommencer={recommencer} />}
-      </section>
-    </div>
+    <h1 ref={ref} tabIndex={-1} className={`text-[clamp(2rem,5.2vw,3.4rem)] leading-[1.05] font-bold outline-none ${className}`}>
+      {children}
+    </h1>
   );
 }
 
-// Écran d'accueil du parcours, avec un cercle qui respire lentement.
-function Accueil({ onCommencer }) {
+// Petite phrase qui rebondit sur la réponse précédente.
+function Accuse({ children, humeur }) {
+  if (!children) return null;
   return (
-    <div className={`${FLP} pleine-page flex items-center justify-center overflow-hidden`}>
-      <img src="/images/faire-le-point.jpg" alt="" aria-hidden="true" className="absolute inset-0 size-full object-cover object-[20%_30%] opacity-20" />
-      <div className="relative max-w-[1000px]">
-        <h1 className="mb-5 font-title font-semibold text-[clamp(2.6rem,6vw,4.2rem)] leading-[1.04] text-coal">
-          Prends une minute <em className={EM}>pour toi.</em>
-        </h1>
-        <figure className="max-w-[760px] mx-auto mb-8">
-          <blockquote className="font-title italic text-[clamp(1.08rem,2.2vw,1.25rem)] leading-[1.6] text-coal text-pretty">
-            « Entre ce qui nous arrive et la façon dont nous y répondons, il existe un espace. Dans cet espace se trouvent notre liberté et notre force. Prendre une minute pour écouter
-            ce que l’on ressent, c’est agrandir cet espace, doucement, à son rythme. »
-          </blockquote>
-          <figcaption className="mt-3 text-tc font-medium text-[0.8rem] tracking-[0.12em] uppercase">D’après Viktor Frankl, psychiatre</figcaption>
-        </figure>
-        <button type="button" className={BTN_PRINCIPAL} onClick={onCommencer}>
-          Commencer
-          <Icon name="arrowRight" size={18} />
-        </button>
+    <p className="mb-5 flex max-w-[60ch] items-start gap-3 text-[1.1rem] leading-relaxed text-ink-soft">
+      {humeur && (
+        <span className="mt-0.5 inline-flex shrink-0 rounded-full nuit:bg-ink/90 nuit:p-0.5">
+          <MeteoIcone icone={humeur.icone} couleur={humeur.couleur} taille={30} />
+        </span>
+      )}
+      <span>{children}</span>
+    </p>
+  );
+}
+
+// Bouton principal « Continuer ».
+function Continuer({ onClick, children = 'Continuer' }) {
+  return (
+    <button type="button" className="btn btn-indigo min-w-[180px] text-[1.05rem]" onClick={onClick}>
+      {children}
+      <ArrowRight size={18} aria-hidden="true" />
+    </button>
+  );
+}
+
+/*
+ * « Faire le point » : accueil, 4 questions (météo, intensité, ce qui pèse, en parler), puis un bilan.
+ * Rien n'est envoyé : la météo n'est ajoutée au tissu (sur l'appareil) que si la personne le demande.
+ */
+export default function FaireLePoint() {
+  const [etape, setEtape] = useState(0);
+  const [rep, setRep] = useState(INITIAL);
+  const minuteur = useRef(null);
+  const derniere = useRef(0);
+  const humeur = humeurDe(rep.humeur);
+
+  useEffect(() => () => clearTimeout(minuteur.current), []);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [etape]);
+
+  // Change d'étape une seule fois : ignore un second clic rapide (double clic) sur le bouton suivant.
+  const aller = useCallback((depuis, vers) => {
+    const maintenant = Date.now();
+    if (maintenant - derniere.current < PAUSE_ENTRE_ETAPES) return;
+    setEtape((e) => {
+      if (e !== depuis) return e;
+      derniere.current = maintenant;
+      return vers;
+    });
+  }, []);
+
+  // Met à jour une réponse.
+  const maj = (champ, valeur) => setRep((r) => ({ ...r, [champ]: valeur }));
+
+  // Choisit l'humeur puis avance tout seul, après un court instant pour voir son choix.
+  function choisirHumeur(id) {
+    maj('humeur', id);
+    clearTimeout(minuteur.current);
+    minuteur.current = setTimeout(() => aller(1, 2), 380);
+  }
+
+  // Ajoute ou retire un contexte (« Je ne sais pas » est exclusif).
+  function basculerContexte(id) {
+    setRep((r) => {
+      if (r.contextes.includes(id)) return { ...r, contextes: r.contextes.filter((c) => c !== id) };
+      if (id === 'inconnu') return { ...r, contextes: ['inconnu'] };
+      return {
+        ...r,
+        contextes: [...r.contextes.filter((c) => c !== 'inconnu'), id],
+      };
+    });
+  }
+
+  // Recommence le parcours depuis le début.
+  function recommencer() {
+    clearTimeout(minuteur.current);
+    derniere.current = 0;
+    setRep(INITIAL);
+    setEtape(0);
+  }
+
+  // Revient à l'étape précédente.
+  function precedent() {
+    clearTimeout(minuteur.current);
+    derniere.current = 0;
+    setEtape((e) => Math.max(0, e - 1));
+  }
+
+  const halo = humeur ? `radial-gradient(60% 50% at 80% 0%, color-mix(in srgb, ${humeur.couleur} 22%, transparent), transparent 70%)` : undefined;
+
+  return (
+    <div className="relative min-h-[calc(100dvh-var(--hauteur-entete))] overflow-hidden bg-paper pb-28 lg:pb-20">
+      <div className="pointer-events-none absolute inset-0 transition-opacity duration-700" style={{ background: halo, opacity: halo ? 1 : 0 }} aria-hidden="true" />
+
+      <div className="conteneur relative max-w-[980px]">
+        {etape === 0 && <Accueil onCommencer={() => aller(0, 1)} />}
+
+        {etape > 0 && etape < BILAN && (
+          <div className="flex items-center gap-4 pt-5 pb-8 sm:pt-8 sm:pb-12">
+            <button type="button" onClick={precedent} className="btn-icone shrink-0" aria-label="Revenir à l’étape précédente">
+              <ArrowLeft size={22} aria-hidden="true" />
+            </button>
+            <BandeTissee total={ETAPES.length} courant={etape - 1} couleur={humeur?.couleur} className="w-full max-w-[200px]" libelle="Avancement du parcours" />
+            <p className="ml-auto text-[0.95rem] font-semibold whitespace-nowrap text-ink-soft">
+              <span className="hidden sm:inline">{ETAPES[etape - 1]} · </span>
+              {etape} sur {ETAPES.length}
+            </p>
+          </div>
+        )}
+
+        {etape === 1 && (
+          <section key="1" className="animate-fondu">
+            <Titre etape={1} className="max-w-[18ch]">
+              Quel temps fait-il à l’intérieur, là, maintenant&nbsp;?
+            </Titre>
+            <p className="mt-4 mb-8 text-[1.1rem] text-ink-soft">Choisis ce qui ressemble le plus à ce que tu ressens. Il n’y a pas de mauvaise réponse.</p>
+            <ChoixMeteo taille="grande" valeur={rep.humeur} onChoisir={choisirHumeur} libelle="Comment te sens-tu ?" className="max-w-[720px]" />
+            {rep.humeur && (
+              <div className="mt-8">
+                <Continuer onClick={() => aller(1, 2)} />
+              </div>
+            )}
+          </section>
+        )}
+
+        {etape === 2 && humeur && (
+          <section key="2" className="animate-fondu">
+            <Accuse humeur={humeur}>{ACCUSES[humeur.id]}</Accuse>
+            <Titre etape={2}>À quel point&nbsp;?</Titre>
+            <Intensite valeur={rep.intensite} couleur={humeur.couleur} onChange={(v) => maj('intensite', v)} />
+            <Continuer onClick={() => aller(2, 3)} />
+          </section>
+        )}
+
+        {etape === 3 && (
+          <section key="3" className="animate-fondu">
+            <Accuse>{accuseIntensite(rep.intensite)}</Accuse>
+            <Titre etape={3}>Qu’est-ce qui pèse le plus en ce moment&nbsp;?</Titre>
+            <p className="mt-4 mb-8 text-[1.1rem] text-ink-soft">Choisis tout ce qui te parle. Tu peux aussi passer.</p>
+            <div className="mb-10 flex max-w-[720px] flex-wrap gap-2.5" role="group" aria-label="Ce qui pèse">
+              {CONTEXTES.map((c) => (
+                <button key={c.id} type="button" aria-pressed={rep.contextes.includes(c.id)} className="puce min-h-12 px-5 text-[1rem]" onClick={() => basculerContexte(c.id)}>
+                  {c.libelle}
+                </button>
+              ))}
+            </div>
+            <Continuer onClick={() => aller(3, 4)}>{rep.contextes.length ? 'Continuer' : 'Passer'}</Continuer>
+          </section>
+        )}
+
+        {etape === 4 && (
+          <section key="4" className="animate-fondu">
+            <Accuse>{rep.contextes.length && !rep.contextes.includes('inconnu') ? 'Ce sont des choses qui pèsent. C’est normal d’en être touché·e.' : 'Pas facile de savoir d’où ça vient, et c’est normal.'}</Accuse>
+            <Titre etape={4}>Aimerais-tu en parler à quelqu’un&nbsp;?</Titre>
+            <div className="mt-8 mb-10 flex flex-wrap gap-3" role="radiogroup" aria-label="Aimerais-tu en parler à quelqu’un ?">
+              {REPONSES_AIDE.map((r) => (
+                <button key={r.id} type="button" role="radio" aria-checked={rep.aide === r.id} className="puce min-h-13 min-w-[130px] justify-center px-6 text-[1.05rem]" onClick={() => maj('aide', r.id)}>
+                  {r.libelle}
+                </button>
+              ))}
+            </div>
+            <label className="champ mb-10 max-w-[640px]">
+              <span className="text-[1.05rem]">Si tu veux, écris ce que tu as sur le cœur (facultatif)</span>
+              <textarea className="saisie min-h-[140px] resize-y text-[1.05rem] leading-relaxed" value={rep.texte} maxLength={4000} onChange={(e) => maj('texte', e.target.value)} placeholder="Quelques mots suffisent…" />
+              <span className="flex items-center gap-2 text-[0.92rem] font-normal text-ink-soft">
+                <Lock size={15} aria-hidden="true" />
+                Ce texte reste sur ton téléphone. Il n’est envoyé à personne.
+              </span>
+            </label>
+            <Continuer onClick={() => aller(4, BILAN)}>Voir mon bilan</Continuer>
+          </section>
+        )}
+
+        {etape === BILAN && humeur && <Bilan rep={rep} humeur={humeur} onRecommencer={recommencer} onModifier={() => setEtape(4)} />}
       </div>
     </div>
   );
 }
 
-// Bouton « Continuer » centré sous une question.
-function BoutonSuivant({ onClick, libelle = 'Continuer' }) {
+// Petits aperçus décoratifs de chaque étape, pour savoir où l'on va avant de commencer.
+const APERCUS = [
+  <span key="meteo" className="flex gap-1.5">
+    {['rayonnant', 'triste', 'anxieux'].map((id) => {
+      const h = humeurDe(id);
+      return (
+        <span key={id} className="flex size-10 items-center justify-center rounded-full bg-surface-2 nuit:bg-ink/90">
+          <MeteoIcone icone={h.icone} couleur={h.couleur} taille={28} />
+        </span>
+      );
+    })}
+  </span>,
+  <span key="intensite" className="grid gap-2 pt-2">
+    <span className="relative block h-2 rounded-full bg-line">
+      <span className="absolute inset-y-0 left-0 w-[62%] rounded-full bg-lagoon" />
+      <span className="absolute top-1/2 left-[62%] size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ink" />
+    </span>
+    <span className="flex justify-between text-[0.8rem] font-semibold text-ink-faint">
+      <span>1</span>
+      <span>10</span>
+    </span>
+  </span>,
+  <span key="poids" className="flex flex-wrap gap-1.5">
+    {['École', 'Famille', 'Avenir'].map((c, i) => (
+      <span key={c} className={`rounded-full px-3 py-1 text-[0.82rem] font-semibold ${i === 1 ? 'bg-ink text-paper' : 'border border-line'}`}>
+        {c}
+      </span>
+    ))}
+  </span>,
+  <span key="parler" className="flex flex-wrap gap-1.5">
+    {['Oui', 'Non', 'Je ne sais pas'].map((c) => (
+      <span key={c} className="rounded-full border border-line px-3 py-1 text-[0.82rem] font-semibold">
+        {c}
+      </span>
+    ))}
+  </span>,
+];
+
+// Écran d'accueil : ce qui va se passer, combien de temps, et rien n'est envoyé.
+function Accueil({ onCommencer }) {
   return (
-    <button type="button" className={BTN_PRINCIPAL} onClick={onClick}>
-      {libelle}
-      <Icon name="arrowRight" size={18} />
-    </button>
+    <section className="grid gap-12 py-8 sm:gap-16 sm:py-14">
+      <div className="grid animate-lever gap-6">
+        <LienRetour fallback="/" libelle="Accueil" className="-ml-1 w-fit" />
+        <Titre etape={0} className="max-w-[14ch] text-[clamp(2.75rem,7vw,5rem)] leading-[1.04]">
+          Prends deux minutes pour toi.
+        </Titre>
+        <div className="grid gap-6 md:grid-cols-[minmax(0,46ch)_auto] md:items-end md:justify-between md:gap-12">
+          <p className="text-[1.2rem] leading-relaxed text-ink-soft">
+            Quatre petites questions sur ce que tu ressens. À la fin, un bilan rien que pour toi, des pistes concrètes et, si tu veux, un carré de plus dans ton tissu.
+          </p>
+          <div className="grid gap-3 md:justify-items-end">
+            <button type="button" className="btn btn-indigo min-w-[220px] text-[1.05rem]" onClick={onCommencer}>
+              Commencer
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+            <p className="flex items-center gap-2 text-[0.95rem] text-ink-soft">
+              <Lock size={15} aria-hidden="true" />
+              Rien n’est envoyé. Environ 2 minutes.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <ol className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-8 lg:grid-cols-4 lg:gap-x-10" aria-label="Les étapes du parcours">
+        {ETAPES.map((libelle, i) => (
+          <li key={libelle} className="grid animate-lever content-start gap-4" style={{ animationDelay: `${120 + i * 80}ms` }}>
+            <span className="flex items-baseline gap-3">
+              <span className="font-display text-[clamp(3rem,7vw,4.5rem)] leading-none font-bold text-ink-faint tabular-nums" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="font-semibold">{libelle}</span>
+            </span>
+            <span aria-hidden="true">{APERCUS[i]}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
-// Phrase bienveillante qui rebondit sur la réponse précédente, au-dessus de la question.
-function Accuse({ etape, reponses }) {
-  let message = null;
-  if (etape === 2 && reponses.emotion) message = ACCUSES[reponses.emotion];
-  if (etape === 3) {
-    if (reponses.intensite <= 3) message = 'Merci de prendre ce moment pour toi.';
-    else if (reponses.intensite <= 6) message = 'C’est important de le reconnaître.';
-    else message = 'C’est intense. Tu as bien fait de venir ici.';
-  }
-  if (etape === 4) {
-    message = reponses.contextes.length && !reponses.contextes.includes('inconnu') ? 'Ce sont des choses qui pèsent. C’est normal d’en être touché·e.' : 'Pas facile de savoir d’où ça vient, et c’est normal.';
-  }
-  if (!message) return null;
-  return <p className="max-w-[900px] mx-auto mb-3.5 text-tc font-title italic text-[1.12rem] leading-[1.5]">{message}</p>;
+// Curseur d'intensité de 1 à 10 : grand chiffre, mot simple, curseur accessible.
+function Intensite({ valeur, couleur, onChange }) {
+  const pourcentage = `${((valeur - 1) / 9) * 100}%`;
+  return (
+    <div className="mt-8 mb-12 grid max-w-[620px] gap-6">
+      <p className="flex items-end gap-4" aria-hidden="true">
+        <span className="font-display text-[clamp(6rem,20vw,9.5rem)] leading-[0.8] font-bold tabular-nums">{valeur}</span>
+        <span className="grid pb-2">
+          <span className="text-[1.3rem] font-bold">{motIntensite(valeur)}</span>
+          <span className="text-ink-soft">sur 10</span>
+        </span>
+      </p>
+      <input
+        type="range"
+        min={1}
+        max={10}
+        step={1}
+        value={valeur}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label="Intensité, de 1 (légèrement) à 10 (énormément)"
+        aria-valuetext={`${valeur} sur 10, ${motIntensite(valeur).toLowerCase()}`}
+        className="h-12 w-full cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:size-8 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-surface [&::-moz-range-thumb]:bg-ink [&::-moz-range-track]:h-3 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-(image:--piste) [&::-webkit-slider-runnable-track]:h-3 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-(image:--piste) [&::-webkit-slider-thumb]:-mt-[10px] [&::-webkit-slider-thumb]:size-8 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-surface [&::-webkit-slider-thumb]:bg-ink [&::-webkit-slider-thumb]:shadow-lift"
+        style={{
+          '--piste': `linear-gradient(to right, ${couleur} ${pourcentage}, var(--line) ${pourcentage})`,
+        }}
+      />
+      <div className="flex justify-between text-[0.95rem] text-ink-soft">
+        <span>Légèrement</span>
+        <span>Énormément</span>
+      </div>
+    </div>
+  );
 }
 
-// Bilan final : message adapté, orientation vers l'aide si besoin, rubriques suggérées.
-function Bilan({ reponses, onRecommencer }) {
+// Bilan : message adapté, soutien si besoin, tissu, pistes, et toujours une suite.
+function Bilan({ rep, humeur, onRecommencer, onModifier }) {
   const { ouvrirUrgence } = useUrgence();
   const { data: rubriques } = useApi('/rubriques');
-  const emotion = EMOTIONS.find((e) => e.id === reponses.emotion);
-  const niveau = reponses.intensite <= 3 ? 0 : reponses.intensite <= 6 ? 1 : 2;
-  const suggestions = (rubriques ?? []).filter((r) => emotion.rubriques.includes(r.slug));
-  const besoinAide = reponses.aide === 'oui' || reponses.aide === 'sais' || emotion.id === 'sansEspoir' || (emotion.negative && reponses.intensite >= 8);
+  const { data: exercices } = useApi('/exercices');
+  const entrees = meteoLocale.utiliser();
+  const [tisse, setTisse] = useState(false);
+
+  const niveau = rep.intensite <= 3 ? 0 : rep.intensite <= 6 ? 1 : 2;
+  const lourd = humeur.fragile || (HUMEURS_LOURDES.includes(humeur.id) && rep.intensite >= 8);
+  const soutien = lourd || rep.aide === 'oui' || rep.aide === 'sais';
+  const contextes = CONTEXTES.filter((c) => rep.contextes.includes(c.id));
+  const slugsThemes = [...new Set([...humeur.rubriques, ...contextes.flatMap((c) => c.rubriques)])].slice(0, 2);
+  const themes = slugsThemes.map((s) => (rubriques ?? []).find((r) => r.slug === s)).filter(Boolean);
+  const outil = (exercices ?? []).find((e) => e.slug === OUTIL_SUGGERE[humeur.id]);
+  const date = new Date().toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
+  // Ajoute la météo du jour (avec intensité et contextes) au tissu, sur l'appareil.
+  function tisser() {
+    noterMeteo({
+      humeur: humeur.id,
+      intensite: rep.intensite,
+      contextes: rep.contextes,
+    });
+    setTisse(true);
+  }
+
+  const ecrit = rep.texte.trim()
+    ? {
+        label: 'Faire le point',
+        contenu: `Météo : ${humeur.libelle}, ${rep.intensite} sur 10${contextes.length ? `\nCe qui pèse : ${contextes.map((c) => c.libelle).join(', ')}` : ''}\n\n${rep.texte.trim()}`,
+      }
+    : null;
 
   return (
-    <div className="pt-[clamp(8px,3vh,32px)]">
-      <Icon name={emotion.icone} size={44} strokeWidth={1.3} className="block mx-auto mb-3.5 text-tc" />
-      <h1 className={`${QUESTION} mb-5`}>
-        Tu te sens {libelleEmotion(emotion.id).toLowerCase()}, <em className={EM}>{`${reponses.intensite} sur 10.`}</em>
-      </h1>
-      <p className="max-w-[820px] mx-auto mb-10 text-coal text-[1.15rem] leading-[1.7]">{MESSAGES[emotion.id][niveau]}</p>
-
-      {besoinAide && (
-        <div className={`${LARGEUR_BILAN} mb-12 py-[30px] px-7 bg-coal text-cr`}>
-          <p className="max-w-[820px] mx-auto mb-5 leading-[1.6]">
-            <strong className="text-white">Tu n’as pas à porter ça seul·e.</strong> Un·e professionnel·le peut t’écouter, sans connaître ton nom.
+    <div className="grid gap-14 pt-8 sm:gap-20 sm:pt-14">
+      <section className="grid animate-lever gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
+        <div className="grid content-start gap-6">
+          <p className="flex items-center gap-3 font-semibold text-ink-soft">
+            <span className="inline-flex rounded-full nuit:bg-ink/90 nuit:p-0.5">
+              <MeteoIcone icone={humeur.icone} couleur={humeur.couleur} taille={36} />
+            </span>
+            Ton bilan du {date}
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link to="/questions" className={BTN_PRINCIPAL}>
-              Poser une question
-            </Link>
-            <button type="button" className={BTN_URGENCE} onClick={ouvrirUrgence}>
-              <Icon name="lifebuoy" size={17} />
-              Besoin d’aide maintenant
+          <Titre etape={BILAN}>
+            Tu te sens {humeur.libelle.toLowerCase()}, {rep.intensite} sur 10.
+          </Titre>
+          <p className="max-w-[58ch] text-[1.2rem] leading-[1.7]">{MESSAGES[humeur.id][niveau]}</p>
+          {contextes.length > 0 && !rep.contextes.includes('inconnu') && (
+            <p className="flex flex-wrap items-center gap-2 text-ink-soft">
+              Ce qui pèse&nbsp;:
+              {contextes.map((c) => (
+                <span key={c.id} className="etiquette bg-surface-2 text-ink">
+                  {c.libelle}
+                </span>
+              ))}
+            </p>
+          )}
+          <p className="flex items-start gap-2 text-[0.95rem] text-ink-soft">
+            <Info size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
+            Ce bilan n’est pas un diagnostic. Il sert seulement à t’orienter.
+          </p>
+        </div>
+
+        <aside className="grid content-start gap-5 self-start rounded-(--radius-panel) bg-surface p-6 shadow-soft ring-1 ring-line sm:p-8" aria-labelledby="bilan-tissu">
+          <h2 id="bilan-tissu" className="text-[1.5rem] font-bold">
+            {tisse ? 'Ajouté à ton tissu.' : 'Garder une trace de ce jour ?'}
+          </h2>
+          <div className="flex items-center gap-5">
+            {tisse ? (
+              <CarreTisse humeur={humeur.id} taille={104} />
+            ) : (
+              <span className="flex size-[104px] shrink-0 items-center justify-center rounded-[14px] border-2 border-dashed border-line" aria-hidden="true">
+                <span className="inline-flex rounded-full nuit:bg-ink/90 nuit:p-1">
+                  <MeteoIcone icone={humeur.icone} couleur={humeur.couleur} taille={48} />
+                </span>
+              </span>
+            )}
+            <p className="text-ink-soft">{tisse ? 'Chaque jour noté devient un carré. Au fil des semaines, tu verras ta météo se dessiner.' : 'Ta météo devient un carré tissé, gardé seulement sur ce téléphone.'}</p>
+          </div>
+          {tisse ? (
+            <>
+              <MonTissu entrees={entrees} jours={28} colonnes={14} taille={24} className="w-full" />
+              <Link to="/mon-espace#tissu" className="btn btn-contour w-fit">
+                Voir tout mon tissu
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </>
+          ) : (
+            <button type="button" className="btn btn-gold w-fit" onClick={tisser}>
+              <Sparkles size={18} aria-hidden="true" />
+              Ajouter à mon tissu
             </button>
+          )}
+          <p className="sr-only" aria-live="polite">
+            {tisse ? 'Ta météo a été ajoutée à ton tissu.' : ''}
+          </p>
+        </aside>
+      </section>
+
+      {soutien && (
+        <section className="relative overflow-hidden rounded-(--radius-panel) bg-clay-tint p-7 text-ink sm:p-12" aria-labelledby="bilan-soutien">
+          <div className="grid max-w-[720px] gap-4">
+            <h2 id="bilan-soutien" className="text-[clamp(1.7rem,3.6vw,2.4rem)] font-bold">
+              {lourd ? 'Tu n’as pas à porter ça seul·e.' : 'En parler, c’est une très bonne idée.'}
+            </h2>
+            <p className="text-[1.1rem] text-ink-soft">
+              {lourd
+                ? 'Ce que tu ressens est lourd. Un·e professionnel·le peut t’écouter, sans connaître ton nom. Et si tu te sens en danger, quelqu’un peut t’aider tout de suite.'
+                : 'Un·e professionnel·le de l’équipe peut te répondre en privé, sans connaître ton nom. Tu reçois un code secret pour lire sa réponse.'}
+            </p>
+            {/* Situation lourde : l'aide immédiate d'abord. Sinon : écrire à un·e pro d'abord. */}
+            <div className="mt-3 flex flex-wrap gap-3">
+              {[
+                <button key="aide" type="button" className={`btn ${lourd ? 'btn-clay' : 'btn-contour'}`} onClick={ouvrirUrgence}>
+                  <LifeBuoy size={18} aria-hidden="true" />
+                  J’ai besoin d’aide
+                </button>,
+                <Link key="pro" to="/questions?type=confidentielle" className={`btn ${lourd ? 'btn-contour' : 'btn-indigo'}`}>
+                  <PenLine size={18} aria-hidden="true" />
+                  Écrire à un·e pro
+                </Link>,
+              ][lourd ? 'slice' : 'reverse']()}
+            </div>
           </div>
-        </div>
+        </section>
       )}
 
-      {suggestions.length > 0 && (
-        <div className={`${LARGEUR_BILAN} mb-9 text-left`}>
-          <h2 className="mb-[18px] font-title font-semibold text-[1.4rem] text-center">Pour aller plus loin</h2>
-          <div className="rub-grid rub-grid--2">
-            {suggestions.map((r) => (
-              <RubriqueCard key={r.slug} rubrique={r} />
-            ))}
-          </div>
+      <section className="grid gap-6" aria-labelledby="bilan-pistes">
+        <h2 id="bilan-pistes" className="titre-section">
+          Pour la suite.
+        </h2>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {outil ? (
+            <CarteOutil exercice={outil} className="min-h-[230px]" />
+          ) : (
+            <Link to={`/exercices/${OUTIL_SUGGERE[humeur.id]}`} className="carte-interactive flex min-h-[230px] flex-col justify-end p-6 font-semibold">
+              Essayer l’outil conseillé
+            </Link>
+          )}
+          {themes.map((r) => (
+            <CarteTheme key={r.slug} rubrique={r} className="min-h-[230px]" />
+          ))}
+          {!rubriques && <div className="squelette min-h-[230px] rounded-(--radius-panel)" />}
         </div>
+      </section>
+
+      {ecrit && (
+        <section className="grid gap-4" aria-labelledby="bilan-ecrit">
+          <h2 id="bilan-ecrit" className="text-[1.5rem] font-bold">
+            Ce que tu as écrit
+          </h2>
+          <p className="max-w-[65ch] rounded-(--radius-card) bg-surface-2 p-5 text-[1.05rem] whitespace-pre-line">{rep.texte.trim()}</p>
+          <BlocEcrit ecrit={ecrit} />
+        </section>
       )}
 
-      <button type="button" className="inline-flex items-center gap-2 py-2 border-b border-current text-coal font-medium cursor-pointer" onClick={onRecommencer}>
-        <Icon name="refresh" size={15} />
-        Refaire le point
-      </button>
-      <p className="mt-[18px] text-ts text-[0.85rem]">Ce bilan n’est pas un diagnostic, il sert seulement à t’orienter.</p>
+      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-8">
+        <button type="button" className="btn btn-contour" onClick={onRecommencer}>
+          <RotateCcw size={18} aria-hidden="true" />
+          Refaire le point
+        </button>
+        <button type="button" className="btn btn-discret" onClick={onModifier}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          Modifier mes réponses
+        </button>
+        <Link to="/mon-espace" className="btn btn-discret">
+          Mon espace
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }

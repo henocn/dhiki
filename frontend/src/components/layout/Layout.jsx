@@ -1,12 +1,22 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import ChatbotWidget from '../chatbot/ChatbotWidget.jsx';
+import { useRaccourciQuitter } from '../../lib/quitter.js';
+import { useTheme } from '../../lib/theme.js';
 import UrgenceModal from '../urgence/UrgenceModal.jsx';
+import BarreOnglets from './BarreOnglets.jsx';
 import Footer from './Footer.jsx';
 import Header from './Header.jsx';
+import Recherche from './Recherche.jsx';
 
-// Remonte en haut de page à chaque changement d'URL, ou fait défiler jusqu'à l'ancre (#section) si présente.
-function ScrollToTop() {
+const Assistant = lazy(() => import('../assistant/Assistant.jsx'));
+
+// Pages dont le haut est un bandeau sombre : l'en-tête s'y pose en transparence.
+const PAGES_SOMBRES = ['/'];
+// Pages immersives (exercices, Faire le point) : pas de pied de page ni d'assistant, pour rester concentré.
+const PAGES_IMMERSIVES = [/^\/exercices\//, /^\/faire-le-point/];
+
+// Remonte en haut à chaque changement de page, ou fait défiler jusqu'à l'ancre (#section).
+function RemonterEnHaut() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (!hash) {
@@ -19,21 +29,47 @@ function ScrollToTop() {
   return null;
 }
 
-// Gabarit commun à toutes les pages : en-tête, contenu, pied de page, urgence et assistant.
+// Gabarit du site public : en-tête, contenu, pied de page, onglets mobiles, aide, recherche et assistant.
 export default function Layout() {
+  const { pathname } = useLocation();
+  const [recherche, setRecherche] = useState(false);
+  useTheme();
+  useRaccourciQuitter();
+
+  useEffect(() => {
+    // Ouvre la recherche avec Ctrl/⌘ + K.
+    const surTouche = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setRecherche(true);
+      }
+    };
+    document.addEventListener('keydown', surTouche);
+    return () => document.removeEventListener('keydown', surTouche);
+  }, []);
+
+  const fermerRecherche = useCallback(() => setRecherche(false), []);
+  const immersive = PAGES_IMMERSIVES.some((r) => r.test(pathname));
+
   return (
     <>
-      <a href="#contenu" className="skip-link">
+      <a href="#contenu" className="sr-only z-[500] rounded-full bg-ink px-5 py-3 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Aller au contenu
       </a>
-      <ScrollToTop />
-      <Header />
-      <main id="contenu" className="site-main">
+      <RemonterEnHaut />
+      <Header onRecherche={() => setRecherche(true)} surSombre={PAGES_SOMBRES.includes(pathname)} />
+      <main id="contenu" className="min-h-[70dvh]">
         <Outlet />
       </main>
-      <Footer />
+      {!immersive && <Footer />}
+      <BarreOnglets />
       <UrgenceModal />
-      <ChatbotWidget />
+      <Recherche ouvert={recherche} onFermer={fermerRecherche} />
+      {!immersive && (
+        <Suspense fallback={null}>
+          <Assistant />
+        </Suspense>
+      )}
     </>
   );
 }
