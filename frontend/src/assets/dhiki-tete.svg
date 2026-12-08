@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 14 152 152" role="img" aria-label="Dhiki">
+  <!-- Tête seule de Dhiki (avatars de l'assistant). Fichier généré, comme dhiki.svg. -->
+  <defs>
+    <linearGradient id="peau" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9a5f3a"/>
+      <stop offset="0.6" stop-color="#8a5232"/>
+      <stop offset="1" stop-color="#74432a"/>
+    </linearGradient>
+    <style>
+      * { transform-box: view-box; }
+      .cligne { animation: cligne 4.4s ease-in-out infinite; transform-origin: 110px 113px; }
+      .b-sourire, .oeil-g { animation: normal 10s linear infinite; }
+      .b-coin, .clin { opacity: 0; animation: clin 10s linear infinite; }
+      .b-grand, .b-hmm, .yeux-rieurs { opacity: 0; }
+      @keyframes cligne { 0%, 46%, 52%, 100% { transform: scaleY(1); } 49% { transform: scaleY(.08); } }
+      @keyframes normal { 0%, 69.9% { opacity: 1; } 70%, 84.9% { opacity: 0; } 85%, 100% { opacity: 1; } }
+      @keyframes clin { 0%, 69.9% { opacity: 0; } 70%, 84.9% { opacity: 1; } 85%, 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .b-coin, .clin { opacity: 0; } }
+    </style>
+  </defs>
+  <rect x="98" y="150" width="24" height="28" rx="8" fill="#74432a"/>
+
+    <g>
+      <!-- Oreilles -->
+      <circle cx="54" cy="110" r="11" fill="#8a5232"/>
+      <circle cx="166" cy="110" r="11" fill="#74432a"/>
+      <circle cx="55" cy="111" r="5" fill="#6e3d24"/>
+      <circle cx="165" cy="111" r="5" fill="#5f341f"/>
+      <!-- Visage -->
+      <ellipse cx="110" cy="104" rx="57" ry="60" fill="url(#peau)"/>
+      <!-- Cheveux : afro court -->
+      <g fill="#1f1410">
+        <circle cx="64" cy="72" r="20"/>
+        <circle cx="80" cy="53" r="24"/>
+        <circle cx="106" cy="43" r="27"/>
+        <circle cx="134" cy="47" r="25"/>
+        <circle cx="155" cy="65" r="21"/>
+        <circle cx="165" cy="86" r="12"/>
+        <circle cx="56" cy="89" r="11"/>
+      </g>
+      <g fill="#3a2a22" opacity=".6">
+        <circle cx="92" cy="38" r="4"/>
+        <circle cx="118" cy="30" r="3.5"/>
+        <circle cx="140" cy="40" r="3"/>
+        <circle cx="72" cy="56" r="3"/>
+      </g>
+      <!-- Sourcils -->
+      <path d="M76 93 Q87 86 99 92" fill="none" stroke="#1f1410" stroke-width="4.5" stroke-linecap="round"/>
+      <path class="sourcil-d" d="M121 92 Q133 86 144 93" fill="none" stroke="#1f1410" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Yeux ouverts (clignent ; le gauche se ferme pour le clin d'œil) -->
+      <g class="yeux-ouverts">
+        <g class="cligne">
+          <g class="oeil-g">
+            <ellipse cx="88" cy="113" rx="11.5" ry="13.5" fill="#ffffff"/>
+            <g class="pupilles">
+              <circle cx="90" cy="115" r="8" fill="#3b2418"/>
+              <circle cx="90" cy="115" r="4.2" fill="#140c08"/>
+              <circle cx="93.5" cy="110.5" r="3" fill="#ffffff"/>
+            </g>
+          </g>
+          <ellipse cx="132" cy="113" rx="11.5" ry="13.5" fill="#ffffff"/>
+          <g class="pupilles">
+            <circle cx="134" cy="115" r="8" fill="#3b2418"/>
+            <circle cx="134" cy="115" r="4.2" fill="#140c08"/>
+            <circle cx="137.5" cy="110.5" r="3" fill="#ffffff"/>
+          </g>
+        </g>
+      </g>
+      <!-- Yeux rieurs (danse) -->
+      <g class="yeux-rieurs" fill="none" stroke="#1f1410" stroke-width="4.5" stroke-linecap="round">
+        <path d="M77 117 Q88 104 99 117"/>
+        <path d="M121 117 Q132 104 143 117"/>
+      </g>
+      <!-- Clin d'œil (grimace) -->
+      <path class="clin" d="M77 116 Q88 107 99 116" fill="none" stroke="#1f1410" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Joues -->
+      <ellipse cx="76" cy="135" rx="9" ry="5.5" fill="#e0604a" opacity=".38"/>
+      <ellipse cx="144" cy="135" rx="9" ry="5.5" fill="#e0604a" opacity=".38"/>
+      <!-- Nez -->
+      <path d="M105 128 Q110 133 115 128" fill="none" stroke="#5f341f" stroke-width="3" stroke-linecap="round"/>
+      <!-- Bouches : de simples traits -->
+      <g fill="none" stroke="#3a1a14" stroke-linecap="round" stroke-linejoin="round">
+        <path class="b-sourire" d="M95 141 Q110 155 125 141" stroke-width="4.5"/>
+        <path class="b-grand" d="M90 139 Q110 162 130 139" stroke-width="5"/>
+        <path class="b-hmm" d="M99 147 Q104.5 143 110 147 Q115.5 151 121 147" stroke-width="4"/>
+        <path class="b-coin" d="M97 148 Q113 153 127 139" stroke-width="4.5"/>
+      </g>
+    </g>
+</svg>

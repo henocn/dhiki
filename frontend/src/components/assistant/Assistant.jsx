@@ -1,10 +1,10 @@
-import { ArrowUp, Compass, HeartHandshake, LifeBuoy, MessageCircleHeart, MessagesSquare, Phone, RotateCcw, Wind, X } from 'lucide-react';
+import { ArrowUp, Compass, HeartHandshake, LifeBuoy, MessagesSquare, Phone, RotateCcw, Wind, X } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { api } from '../../lib/api.js';
 import { SECOURS } from '../../content/aide.js';
 import { useUrgence } from '../urgence/UrgenceContext.jsx';
-import { Marque } from '../layout/Logo.jsx';
+import { DhikiEnPied, DhikiTete } from './Mascotte.jsx';
 
 const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 const MAX_HISTORIQUE = 28; // + le nouveau message = 29 (le serveur en accepte 30)
@@ -275,6 +275,7 @@ export default function Assistant() {
 
   const guide = disponible === false;
 
+
   return (
     <>
       {/* Bouton flottant, au-dessus de la barre d'onglets sur mobile */}
@@ -286,13 +287,16 @@ export default function Assistant() {
         }}
         aria-expanded={ouvert}
         aria-controls="assistant-dhiki"
-        className={`group fixed right-4 z-[95] flex items-center gap-2 rounded-full bg-indigo py-2.5 pr-4 pl-2.5 text-on-indigo shadow-[0_12px_32px_-10px_rgb(20_26_74/0.6)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-indigo-deep focus-visible:outline-offset-4 bottom-[calc(76px+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 ${ouvert ? 'pointer-events-none scale-90 opacity-0 sm:pointer-events-auto sm:scale-100 sm:opacity-100' : ''}`}
+        className={`group fixed right-3 z-[95] flex flex-col items-center focus-visible:outline-offset-4 bottom-[calc(72px+env(safe-area-inset-bottom))] lg:right-5 lg:bottom-5 ${ouvert ? 'pointer-events-none scale-90 opacity-0 sm:pointer-events-auto sm:scale-100 sm:opacity-100' : ''}`}
       >
-        <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-on-indigo/15">
-          {ouvert ? <X size={18} aria-hidden="true" /> : <MessageCircleHeart size={18} aria-hidden="true" />}
-          {!ouvert && <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-gold ring-2 ring-indigo" aria-hidden="true" />}
+        {/* Dhiki debout sur son étiquette « Je t'écoute » : prend peu de place à l'écran */}
+        {!ouvert && (
+          <DhikiEnPied hauteur={134} className="pointer-events-none relative z-0 -mb-2 drop-shadow-[0_6px_8px_rgb(10_12_39/0.3)] transition-transform duration-300 group-hover:-translate-y-1" />
+        )}
+        <span className="relative z-10 flex items-center gap-1.5 rounded-full bg-indigo px-3.5 py-1.5 text-[0.8rem] font-semibold whitespace-nowrap text-on-indigo shadow-[0_10px_24px_-8px_rgb(20_26_74/0.6)] transition-colors group-hover:bg-indigo-deep">
+          {ouvert && <X size={15} aria-hidden="true" />}
+          {ouvert ? 'Fermer' : 'Je t’écoute'}
         </span>
-        <span className="text-[0.92rem] font-semibold">{ouvert ? 'Fermer' : 'Parler à Dhiki'}</span>
       </button>
 
       {ouvert && (
@@ -310,9 +314,9 @@ export default function Assistant() {
                 <span key={i} className={`flex-1 ${c}`} />
               ))}
             </div>
-            <Marque taille={34} />
+            <DhikiTete taille={42} />
             <div className="min-w-0 flex-1">
-              <h2 id={idTitre} className="font-display text-[1.08rem] font-semibold leading-tight">
+              <h2 id={idTitre} className="font-display text-[1.08rem] font-semibold leading-tight text-white">
                 Dhiki <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 align-middle text-[0.68rem] font-semibold tracking-wide">IA</span>
               </h2>
               <p className="truncate text-[0.8rem] text-white/70">{guide ? 'Je t’oriente sur le site' : 'Un espace pour vider ton sac'}</p>
@@ -333,6 +337,9 @@ export default function Assistant() {
 
             {guide && (
               <div className="animate-fondu space-y-4">
+                <div className="flex justify-center pt-1">
+                  <DhikiEnPied hauteur={165} />
+                </div>
                 <p className="text-[0.98rem] leading-relaxed text-ink">
                   Bonjour 👋 Je ne peux pas discuter pour le moment, mais je peux t’emmener au bon endroit. Qu’est-ce qui t’aiderait ?
                 </p>
@@ -357,6 +364,9 @@ export default function Assistant() {
 
             {disponible && messages.length === 0 && (
               <div className="animate-fondu">
+                <div className="mb-3 flex justify-center pt-2">
+                  <DhikiEnPied hauteur={185} />
+                </div>
                 <p className="font-display text-[1.35rem] font-semibold leading-tight text-ink">Salut, moi c’est Dhiki.</p>
                 <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">
                   Tu peux m’écrire ce qui te pèse, comme à un·e ami·e. Je t’écoute, je t’aide à y voir plus clair et je te montre ce qui peut t’aider sur le site.
@@ -379,8 +389,8 @@ export default function Assistant() {
                 </div>
               ) : (
                 <div key={i} className="mr-6 flex gap-2.5">
-                  <span className="mt-1 shrink-0" aria-hidden="true">
-                    <Marque taille={24} />
+                  <span className="mt-0.5 shrink-0" aria-hidden="true">
+                    <DhikiTete taille={30} />
                   </span>
                   <div className="min-w-0 rounded-[1.25rem] rounded-tl-md border border-line bg-surface px-4 py-2.5 text-[0.95rem] leading-relaxed text-ink">
                     {m.content ? (

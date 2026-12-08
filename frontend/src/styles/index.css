@@ -114,6 +114,29 @@
   --animate-scintille: scintille 4s ease-in-out infinite;
   --animate-miroite: miroite 5s ease-in-out infinite;
   --animate-flotte: flotte 6s ease-in-out infinite;
+  --animate-traversee: traversee 90s linear infinite;
+  --animate-rame: rame 2.8s ease-in-out infinite;
+
+  /* La pirogue traverse la lagune de gauche à droite, vers le soleil, puis revient par la gauche */
+  @keyframes traversee {
+    from {
+      left: -14%;
+    }
+    to {
+      left: 104%;
+    }
+  }
+
+  /* Coup de pagaie : la pagaie plonge vers l'avant puis pousse l'eau vers l'arrière */
+  @keyframes rame {
+    0%,
+    100% {
+      transform: rotate(-12deg);
+    }
+    60% {
+      transform: rotate(18deg);
+    }
+  }
   --animate-balayage: balayage 4s ease-in-out infinite;
 
   @keyframes balayage {
@@ -440,3 +463,4 @@
 .espace-admin .rounded-3xl {
   border-radius: 0.5rem;
 }
+
