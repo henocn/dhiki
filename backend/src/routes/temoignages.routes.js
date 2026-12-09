@@ -28,7 +28,6 @@ const temoignageBody = z.object({
   citation: z.string().trim().min(20, 'Le témoignage doit contenir au moins 20 caractères.').max(1200),
   prenom: champCourt,
   age: z.coerce.number().int().min(12).max(99).optional(),
-  ville: champCourt,
   consentement: z.literal(true, { message: 'Le consentement à la publication est obligatoire.' }),
 });
 

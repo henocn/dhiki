@@ -76,7 +76,7 @@ export default function Confidentialite() {
 
         <SectionTexte id="temoignages" titre="Les témoignages">
           <p>
-            Si tu partages un témoignage, nous enregistrons ton texte, ainsi que le prénom (ou pseudo), l’âge et la ville si tu choisis de les indiquer, avec la date de ton accord. Il n’est publié qu’après relecture
+            Si tu partages un témoignage, nous enregistrons ton texte, ainsi que le prénom (ou pseudo) et l’âge si tu choisis de les indiquer, avec la date de ton accord. Il n’est publié qu’après relecture
             par l’équipe, qui peut le raccourcir ou retirer un détail permettant de t’identifier. Tu peux demander son retrait à tout moment en écrivant à {mail}.
           </p>
         </SectionTexte>

@@ -52,7 +52,7 @@ function Correction({ t, onEnregistrer, onAnnuler }) {
       <Champ libelle="Témoignage" erreur={erreurs.citation} aide="Entre 20 et 1 200 caractères. Corrige seulement l’orthographe ou ce qui permettrait de reconnaître la personne.">
         <textarea className="saisie min-h-[140px] resize-y" value={citation} onChange={(e) => setCitation(e.target.value)} maxLength={1200} autoFocus />
       </Champ>
-      <Champ libelle="Signature" erreur={erreurs.auteurLibelle} aide="Par exemple : Edem, 20 ans · Lomé">
+      <Champ libelle="Signature" erreur={erreurs.auteurLibelle} aide="Par exemple : Edem, 20 ans">
         <input className="saisie" value={auteur} onChange={(e) => setAuteur(e.target.value)} maxLength={80} />
       </Champ>
       {erreurs._ && (

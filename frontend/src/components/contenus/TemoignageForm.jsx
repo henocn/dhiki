@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 
-const VIDE = { citation: '', prenom: '', age: '', ville: '', consentement: false };
+const VIDE = { citation: '', prenom: '', age: '', consentement: false };
 const MIN = 20;
 const MAX = 1200;
 
@@ -59,7 +59,6 @@ export default function TemoignageForm({ rubriqueSlug, rubriqueNom }) {
           citation: valeurs.citation.trim(),
           prenom: valeurs.prenom.trim() || undefined,
           age: valeurs.age ? Number(valeurs.age) : undefined,
-          ville: valeurs.ville.trim() || undefined,
           consentement: true,
         },
       });
@@ -138,7 +137,7 @@ export default function TemoignageForm({ rubriqueSlug, rubriqueNom }) {
           <legend className="mb-3 text-[0.92rem] font-semibold">
             Comment signer&nbsp;? <span className="font-normal text-ink-soft">Tout est facultatif.</span>
           </legend>
-          <div className="grid gap-4 sm:grid-cols-[1fr_110px_1fr]">
+          <div className="grid gap-4 sm:grid-cols-[1fr_110px]">
             <label className="champ">
               <span>Prénom ou pseudo</span>
               <input className="saisie" value={valeurs.prenom} onChange={maj('prenom')} maxLength={40} autoComplete="off" placeholder="Ex. : Ama" />
@@ -146,10 +145,6 @@ export default function TemoignageForm({ rubriqueSlug, rubriqueNom }) {
             <label className="champ">
               <span>Âge</span>
               <input className="saisie" type="number" inputMode="numeric" min={12} max={99} value={valeurs.age} onChange={maj('age')} />
-            </label>
-            <label className="champ">
-              <span>Ville</span>
-              <input className="saisie" value={valeurs.ville} onChange={maj('ville')} maxLength={40} autoComplete="off" placeholder="Ex. : Kara" />
             </label>
           </div>
         </fieldset>

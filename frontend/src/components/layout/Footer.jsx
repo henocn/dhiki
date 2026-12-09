@@ -14,7 +14,7 @@ export default function Footer() {
       <div className="conteneur grid gap-12 pt-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="grid content-start gap-4">
           <Logo clair />
-          <p className="max-w-[34ch] text-[1.02rem] text-white/75">Un espace gratuit et anonyme pour comprendre ce que tu ressens. Né à Lomé, pensé pour les 12-25 ans.</p>
+          <p className="max-w-[34ch] text-[1.02rem] text-white/75">Un espace discret pour comprendre ce que tu ressens.</p>
           <button type="button" onClick={basculer} className="btn btn-sombre btn-sm w-fit">
             {theme === 'nuit' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
             {theme === 'nuit' ? 'Mode jour' : 'Mode nuit'}
