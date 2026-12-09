@@ -1,10 +1,9 @@
-import { ArrowRight, Check, ChevronDown, Clock, Copy, Search, Send, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Send, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { codesLocaux, garderCode, oublierCode, restaurerCode } from '../components/parcours/codesQuestions.js';
-import { useToasts } from '../components/Toasts.jsx';
+import { Link, useSearchParams } from 'react-router';
 import { Chargement, EtatErreur, EtatVide, Modale } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
+import { exigerCompte, useCompte } from '../lib/compte.js';
 import { themeDe } from '../lib/themes.js';
 import { Motif } from '../components/illustrations/Tissage.jsx';
 import { formaterDate } from '../lib/utils.js';
@@ -12,39 +11,33 @@ import { formaterDate } from '../lib/utils.js';
 const MIN = 10;
 const MAX = 2000;
 const PAR_PAGE = 10;
-const TYPES = ['confidentielle', 'publique'];
 
 // Message d'erreur lisible et bienveillant pour une erreur d'API.
-function messageErreur(error, contexte = 'envoi') {
+function messageErreur(error) {
   if (!error) return null;
-  if (error.status === 429) {
-    return contexte === 'envoi'
-      ? 'Tu as déjà envoyé plusieurs questions dans l’heure. Pour que chacun·e reçoive une réponse, on limite les envois. Réessaie un peu plus tard.'
-      : 'Beaucoup de tentatives en peu de temps. Attends quelques minutes, puis réessaie.';
-  }
-  if (error.status === 404 && contexte === 'suivi') return 'Aucune question ne correspond à ce code, ou elle a expiré. Vérifie les lettres, sans espace en trop.';
+  if (error.status === 429) return 'Tu as déjà envoyé plusieurs questions dans l’heure. Pour que chacun·e reçoive une réponse, on limite les envois. Réessaie un peu plus tard.';
+  if (error.status === 401) return 'Ta session a expiré. Reconnecte-toi, puis renvoie ta question.';
   if (error.code === 'NETWORK_ERROR') return 'La connexion semble coupée. Vérifie ta connexion, puis réessaie : rien n’est perdu.';
   if (error.status === 400 && error.details?.length) return error.details.map((d) => d.message).join(' ');
   return 'Quelque chose n’a pas marché de notre côté. Réessaie dans un instant.';
 }
 
-// Met un code au format lisible (lettres majuscules, groupes de 4).
-function formaterCode(brut) {
-  const propre = brut.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
-  return propre.match(/.{1,4}/g)?.join('-') ?? '';
-}
-
-// Page « Questions » : poser une question à un·e pro, suivre sa réponse, lire les réponses publiques.
+// Page « Questions » : poser une question à un·e pro, lire les réponses publiques.
 export default function Questions() {
   const [params, setParams] = useSearchParams();
   const demande = params.get('type');
-  const [type, setType] = useState(TYPES.includes(demande) ? demande : null);
+  const [type, setType] = useState(demande === 'publique' ? demande : null);
   const [envoyee, setEnvoyee] = useState(null);
+  const { statut } = useCompte();
+
+  // Ouvre la question privée (compte nécessaire : la réponse arrive dans Mon espace).
+  const ecrirePrive = useCallback(() => exigerCompte('Pour poser une question privée et lire la réponse dans Mon espace.', () => setType('confidentielle')), []);
 
   // Ouvre directement le bon formulaire quand l'adresse le demande (?type=confidentielle).
   useEffect(() => {
-    if (TYPES.includes(demande)) setType(demande);
-  }, [demande]);
+    if (demande === 'publique') setType('publique');
+    if (demande === 'confidentielle' && statut !== 'chargement') ecrirePrive();
+  }, [demande, statut, ecrirePrive]);
 
   // Ferme le formulaire et nettoie l'adresse.
   const fermer = useCallback(() => {
@@ -88,16 +81,13 @@ export default function Questions() {
             theme="deuil"
             titre="En privé"
             phrase="Seul·e toi et le ou la pro qui te répond la lisez."
-            faits={['Pas de pseudo, pas de nom', 'Un code secret ouvre la réponse', 'Effacée après 90 jours']}
+            faits={['Le ou la pro ne voit pas ton nom', 'Réponse dans Mon espace', 'Effacée après 90 jours']}
             action="Écrire en privé"
-            onClick={() => setType('confidentielle')}
+            onClick={ecrirePrive}
             apercu={
-              <div className="grid gap-3">
-                <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-current/30 px-4 py-3">
-                  <span className="text-[0.85rem] font-semibold opacity-70">Ton code</span>
-                  <code className="font-display text-[1.15rem] font-bold tracking-[0.08em]">K7PM-····-····-····</code>
-                </div>
-                <p className="rounded-2xl rounded-tl-md bg-white/60 px-4 py-3 font-quote text-[1.3rem] leading-snug">« Ce que tu décris, beaucoup de jeunes le vivent. On peut en parler… »</p>
+              <div className="grid gap-2 rounded-2xl bg-white/60 px-4 py-4">
+                <span className="text-[0.85rem] font-semibold opacity-70">Réponse d’un·e psychologue · exemple</span>
+                <p className="font-quote text-[1.3rem] leading-snug">« Ce que tu décris, beaucoup de jeunes le vivent. On peut en parler… »</p>
               </div>
             }
           />
@@ -118,7 +108,6 @@ export default function Questions() {
         </div>
       </section>
 
-      <Suivi />
       <Publiques onPoser={() => setType('publique')} />
 
       <Modale ouvert={Boolean(type)} onFermer={fermer} titre={type === 'publique' ? 'Ta question, en public' : 'Ta question, en privé'} largeur="max-w-[620px]">
@@ -130,7 +119,7 @@ export default function Questions() {
 
 // Repères chiffrés, vrais et vérifiables (délai habituel, durée de conservation).
 const CHIFFRES = [
-  { valeur: '0', libelle: 'nom, e-mail ou numéro demandé' },
+  { valeur: '0', libelle: 'nom montré au ou à la pro' },
   { valeur: '48 h', libelle: 'pour une réponse, en général' },
   { valeur: '90 j', libelle: 'puis ta question privée s’efface' },
 ];
@@ -180,7 +169,7 @@ function Formulaire({ type, onEnvoye, onFermer }) {
     try {
       const contenu = saisie.contenu.trim();
       const body = publique ? { contenu, pseudo: saisie.pseudo.trim() || undefined } : { contenu };
-      const data = await api(`/questions/${publique ? 'publiques' : 'confidentielles'}`, { method: 'POST', body });
+      const data = await api(publique ? '/questions/publiques' : '/compte/questions', { method: 'POST', body });
       onEnvoye({ type, extrait: contenu, ...data });
     } catch (error) {
       setEtat({ envoi: false, erreur: error });
@@ -192,7 +181,7 @@ function Formulaire({ type, onEnvoye, onFermer }) {
       <p className="-mt-2 text-[0.98rem] text-ink-soft">
         {publique
           ? 'Un·e professionnel·le la relit et y répond en général sous 48 h.'
-          : 'Seul·e un·e professionnel·le la lira, et te répondra en général sous 48 h. Garde bien le code secret que tu recevras : sans lui, impossible de lire la réponse.'}
+          : 'Seul·e un·e professionnel·le la lira. La réponse arrive dans Mon espace, en général sous 48 h.'}
       </p>
 
       {publique && (
@@ -246,221 +235,33 @@ function Formulaire({ type, onEnvoye, onFermer }) {
 // Confirmation d'envoi, dans la page (elle ne disparaît pas par un clic malheureux).
 function Confirmation({ resultat, onFermer }) {
   const titre = useRef(null);
-  const [copie, setCopie] = useState(false);
-  const codes = codesLocaux.utiliser();
-  const garde = codes.some((c) => c.code === resultat.codeSuivi);
-  const { notifier } = useToasts();
+  const publique = resultat.type === 'publique';
 
   useEffect(() => {
     titre.current?.focus({ preventScroll: true });
     titre.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, []);
 
-  // Copie le code dans le presse-papiers.
-  async function copier() {
-    try {
-      await navigator.clipboard.writeText(resultat.codeSuivi);
-      setCopie(true);
-      notifier('Code copié');
-    } catch {
-      notifier('Copie impossible : note le code à la main.', { erreur: true });
-    }
-  }
-
-  // Garde le code sur cet appareil.
-  function garder() {
-    if (garderCode({ code: resultat.codeSuivi, extrait: resultat.extrait, expireLe: resultat.expireLe })) notifier('Code gardé sur ce téléphone');
-    else notifier('Ce téléphone refuse l’enregistrement. Note le code à la main.', { erreur: true });
-  }
-
-  if (resultat.type === 'publique') {
-    return (
-      <section className="grid animate-lever gap-4 rounded-(--radius-panel) bg-palm-tint p-7 sm:p-10" aria-labelledby="envoi-titre">
-        <h2 ref={titre} id="envoi-titre" tabIndex={-1} className="text-[clamp(1.7rem,3.4vw,2.4rem)] font-bold outline-none">
-          Merci, ta question est bien arrivée.
-        </h2>
-        <p className="max-w-[60ch] text-[1.1rem]">Elle sera publiée après relecture par l’équipe, avec la réponse d’un·e professionnel·le, en général sous 48 h. Reviens la lire plus bas sur cette page.</p>
-        <button type="button" className="btn btn-indigo w-fit" onClick={onFermer}>
+  return (
+    <section className="grid animate-lever gap-4 rounded-(--radius-panel) bg-palm-tint p-7 sm:p-10" aria-labelledby="envoi-titre">
+      <h2 ref={titre} id="envoi-titre" tabIndex={-1} className="text-[clamp(1.7rem,3.4vw,2.4rem)] font-bold outline-none">
+        Merci, ta question est bien arrivée.
+      </h2>
+      <p className="max-w-[60ch] text-[1.1rem]">
+        {publique
+          ? 'Elle sera publiée après relecture par l’équipe, avec la réponse d’un·e professionnel·le, en général sous 48 h. Reviens la lire plus bas sur cette page.'
+          : 'Un·e professionnel·le te répond en général sous 48 h. La réponse arrivera dans Mon espace.'}
+      </p>
+      <div className="flex flex-wrap gap-3">
+        {!publique && (
+          <Link to="/mon-espace#questions" className="btn btn-indigo">
+            Voir Mon espace
+          </Link>
+        )}
+        <button type="button" className={publique ? 'btn btn-indigo' : 'btn btn-discret'} onClick={onFermer}>
+          <Check size={18} aria-hidden="true" />
           C’est noté
         </button>
-      </section>
-    );
-  }
-
-  return (
-    <section className="grid animate-lever gap-7 rounded-(--radius-panel) bg-surface p-7 shadow-lift ring-2 ring-gold sm:p-12" aria-labelledby="envoi-titre">
-      <div className="grid gap-3">
-        <h2 ref={titre} id="envoi-titre" tabIndex={-1} className="text-[clamp(1.8rem,3.6vw,2.6rem)] font-bold outline-none">
-          Ta question est partie. Voici ton code secret.
-        </h2>
-        <p className="max-w-[62ch] text-[1.1rem] text-ink-soft">C’est le seul moyen de lire la réponse. Nous ne connaissons pas ton identité, donc nous ne pourrons pas te le renvoyer : note-le maintenant.</p>
-      </div>
-
-      <div className="flex flex-col items-start gap-4 rounded-(--radius-card) border-2 border-dashed border-gold bg-gold-tint/50 p-5 sm:flex-row sm:items-center sm:p-7">
-        <code className="grow font-display text-[clamp(1.5rem,5.4vw,2.6rem)] leading-tight font-bold tracking-[0.08em] break-all select-all" aria-label={`Code : ${resultat.codeSuivi.split('').join(' ')}`}>
-          {resultat.codeSuivi}
-        </code>
-        <button type="button" className="btn btn-contour shrink-0" onClick={copier}>
-          {copie ? <Check size={18} className="text-palm" aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-          {copie ? 'Copié' : 'Copier'}
-        </button>
-      </div>
-
-      <div className="grid gap-4 rounded-2xl bg-surface-2 p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-        <Smartphone size={22} className="text-ink-soft" aria-hidden="true" />
-        <div className="grid gap-1">
-          <p className="font-semibold">{garde ? 'Gardé sur ce téléphone.' : 'Garder ce code sur ce téléphone ?'}</p>
-          <p className="text-[0.95rem] text-ink-soft">
-            {garde ? 'Tu le retrouveras dans « Mes questions », plus bas, pour relire la réponse en un geste.' : 'Pratique, mais toute personne qui utilise ce téléphone pourra le voir. Fais-le seulement si le téléphone est à toi.'}
-          </p>
-        </div>
-        {!garde && (
-          <button type="button" className="btn btn-contour btn-sm" onClick={garder}>
-            Garder le code
-          </button>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-4">
-        <button type="button" className="btn btn-indigo" onClick={onFermer}>
-          <Check size={18} aria-hidden="true" />
-          Je l’ai noté
-        </button>
-        {resultat.expireLe && <p className="text-[0.95rem] text-ink-soft">Reviens dans 48 h environ. Ta question sera effacée le {formaterDate(resultat.expireLe)}.</p>}
-      </div>
-    </section>
-  );
-}
-
-// Carte d'une question suivie : la question, puis la réponse ou l'attente.
-function CarteSuivi({ question }) {
-  return (
-    <div className="grid animate-fondu gap-4 rounded-(--radius-card) bg-surface p-5 ring-1 ring-line sm:p-6">
-      <p className="text-[0.9rem] text-ink-soft">Envoyée le {formaterDate(question.creeLe)}</p>
-      <p className="font-semibold whitespace-pre-line">{question.contenu}</p>
-      {question.reponse ? (
-        <div className="border-l-[3px] border-palm pl-4">
-          <p className="flex items-center gap-1.5 text-[0.9rem] font-bold text-palm">
-            <ShieldCheck size={16} aria-hidden="true" />
-            Réponse d’un·e professionnel·le
-          </p>
-          <p className="mt-1.5 whitespace-pre-line">{question.reponse}</p>
-        </div>
-      ) : (
-        <p className="flex items-center gap-2 rounded-xl bg-surface-2 px-4 py-3 text-ink-soft">
-          <Clock size={17} className="shrink-0" aria-hidden="true" />
-          Pas encore de réponse. Un·e pro te répond en général sous 48 h : reviens un peu plus tard.
-        </p>
-      )}
-    </div>
-  );
-}
-
-// Section de suivi : saisir un code, ou rouvrir en un geste un code gardé sur l'appareil.
-function Suivi() {
-  const codes = codesLocaux.utiliser();
-  const [code, setCode] = useState('');
-  const [etat, setEtat] = useState({ envoi: false, erreur: null, question: null, code: null });
-  const { notifier } = useToasts();
-
-  // Interroge l'API avec un code.
-  async function consulter(valeur) {
-    setEtat({ envoi: true, erreur: null, question: null, code: valeur });
-    try {
-      const question = await api('/questions/confidentielles/suivi', { method: 'POST', body: { code: valeur } });
-      setEtat({ envoi: false, erreur: null, question, code: valeur });
-    } catch (error) {
-      setEtat({ envoi: false, erreur: error, question: null, code: valeur });
-    }
-  }
-
-  // Oublie un code gardé, avec « Annuler ».
-  function oublier(c) {
-    oublierCode(c.code);
-    notifier('Code retiré de ce téléphone', { action: { libelle: 'Annuler', faire: () => restaurerCode(c) } });
-  }
-
-  const valide = code.replace(/[^a-z0-9]/gi, '').length >= 16;
-  const resultatSaisie = etat.code === code && (etat.question || etat.erreur);
-
-  return (
-    <section id="mes-questions" className="scroll-mt-24 bg-surface-2 py-20 sm:py-24" aria-labelledby="suivi-titre">
-      <div className="conteneur grid gap-10 lg:grid-cols-2 lg:gap-14">
-        <div className="grid content-start gap-5">
-          <h2 id="suivi-titre" className="titre-section">
-            J’ai déjà un code.
-          </h2>
-          <p className="intro-section">Entre ton code de suivi pour lire la réponse à ta question privée.</p>
-          <form
-            className="flex flex-col gap-3 sm:flex-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (valide && !etat.envoi) consulter(code);
-            }}
-          >
-            <label className="sr-only" htmlFor="code-suivi">
-              Code de suivi
-            </label>
-            <input
-              id="code-suivi"
-              type="text"
-              className="saisie font-display text-[1.15rem] font-bold tracking-[0.08em]"
-              value={code}
-              onChange={(e) => setCode(formaterCode(e.target.value))}
-              placeholder="ABCD-EFGH-JKLM-NPQR"
-              autoComplete="off"
-              spellCheck={false}
-              autoCapitalize="characters"
-            />
-            <button type="submit" className="btn btn-indigo shrink-0" disabled={!valide || etat.envoi}>
-              <Search size={18} aria-hidden="true" />
-              {etat.envoi && etat.code === code ? 'Recherche…' : 'Voir la réponse'}
-            </button>
-          </form>
-          <div aria-live="polite">
-            {resultatSaisie && etat.erreur && <p className="rounded-2xl bg-surface p-4 font-medium">{messageErreur(etat.erreur, 'suivi')}</p>}
-            {resultatSaisie && etat.question && <CarteSuivi question={etat.question} />}
-          </div>
-        </div>
-
-        <div className="grid content-start gap-5">
-          <h3 className="flex items-center gap-2.5 text-[1.5rem] font-bold">
-            <Smartphone size={22} aria-hidden="true" />
-            Mes questions
-          </h3>
-          <p className="text-ink-soft">Les codes que tu as choisi de garder sur ce téléphone. Ils ne sont enregistrés nulle part ailleurs.</p>
-          {codes.length === 0 ? (
-            <p className="rounded-(--radius-card) border border-dashed border-line p-5 text-ink-soft">Aucun code gardé ici. Au moment d’envoyer une question privée, tu pourras choisir de garder son code sur ce téléphone.</p>
-          ) : (
-            <ul className="grid gap-3">
-              {codes.map((c) => {
-                const actif = etat.code === c.code && etat.code !== code;
-                return (
-                  <li key={c.code} className="grid gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line sm:p-5">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="grid grow gap-0.5">
-                        <code className="font-display font-bold tracking-[0.06em]">{c.code}</code>
-                        <span className="line-clamp-1 text-[0.92rem] text-ink-soft">
-                          {c.extrait || 'Question privée'} · {formaterDate(c.date)}
-                        </span>
-                      </span>
-                      <button type="button" className="btn btn-contour btn-sm" onClick={() => consulter(c.code)} disabled={etat.envoi && etat.code === c.code}>
-                        {etat.envoi && etat.code === c.code ? 'Recherche…' : 'Voir la réponse'}
-                      </button>
-                      <button type="button" className="btn-icone" onClick={() => oublier(c)} aria-label={`Oublier le code ${c.code} sur ce téléphone`}>
-                        <X size={18} aria-hidden="true" />
-                      </button>
-                    </div>
-                    <div aria-live="polite">
-                      {actif && etat.erreur && <p className="rounded-xl bg-surface-2 p-3">{messageErreur(etat.erreur, 'suivi')}</p>}
-                      {actif && etat.question && <CarteSuivi question={etat.question} />}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
       </div>
     </section>
   );

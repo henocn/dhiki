@@ -1,54 +1,78 @@
-import { ArrowRight, ChevronDown, Download, FileDown, KeyRound, Lock, Moon, Smartphone, Sun, Trash2, Type, X } from 'lucide-react';
+import { ChevronDown, Clock, Download, FileDown, LogOut, Moon, ShieldCheck, Smartphone, Sun, Trash2, Type, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import MeteoIcone from '../components/illustrations/Meteo.jsx';
 import { Motif } from '../components/illustrations/Tissage.jsx';
 import MonTissu from '../components/illustrations/MonTissu.jsx';
 import ChoixMeteo from '../components/parcours/ChoixMeteo.jsx';
-import { codesLocaux, oublierCode, restaurerCode } from '../components/parcours/codesQuestions.js';
 import { useToasts } from '../components/Toasts.jsx';
-import { EtatVide, Modale } from '../components/ui.jsx';
-import { supprimerEcrit, useEcrits } from '../lib/ecrits.js';
-import { basculerFavori, favorisLocaux, jourLocal, meteoLocale, noterMeteo, preferencesLocales, toutEffacer } from '../lib/local.js';
+import { Chargement, EtatErreur, EtatVide, Modale } from '../components/ui.jsx';
+import { useApi } from '../lib/api.js';
+import { deconnecter, ouvrirCompte, supprimerCompte, useCompte } from '../lib/compte.js';
+import { ecritsLocaux, supprimerEcrit, useEcrits } from '../lib/ecrits.js';
+import { basculerFavori, favorisLocaux, jourLocal, meteoLocale, noterMeteo, preferencesLocales } from '../lib/local.js';
 import { ACCUEILS, HUMEURS, humeurDe } from '../lib/meteo.js';
 import { exporterEnPdf } from '../lib/pdf.js';
-import { themeDe } from '../lib/themes.js';
 import { formaterDate } from '../lib/utils.js';
 
 const ANCRES = [
   { id: 'tissu', libelle: 'Mon tissu' },
   { id: 'ecrits', libelle: 'Mes écrits' },
   { id: 'favoris', libelle: 'Gardé pour plus tard' },
-  { id: 'donnees', libelle: 'Mes données' },
+  { id: 'questions', libelle: 'Mes questions' },
+  { id: 'compte', libelle: 'Mon compte' },
 ];
 
-// Page « Mon espace » : tout ce qui est personnel, gardé uniquement sur l'appareil.
+// Page « Mon espace » : tout ce qui est personnel, gardé dans le compte.
 export default function MonEspace() {
+  const { statut, compte } = useCompte();
+  if (statut === 'chargement') {
+    return (
+      <div className="conteneur py-16">
+        <Chargement lignes={4} className="max-w-[620px]" />
+      </div>
+    );
+  }
+  return compte ? <Espace compte={compte} /> : <Invitation />;
+}
+
+// Sans compte : ce que l'espace garde, et les deux boutons.
+function Invitation() {
+  return (
+    <section className="conteneur grid gap-6 pt-10 pb-28 sm:pt-16 lg:pb-16">
+      <h1 className="text-[clamp(2.75rem,7vw,5rem)] leading-[1.04] font-bold">Mon espace</h1>
+      <p className="max-w-[46ch] text-[1.15rem] text-ink-soft">Ton tissu, tes écrits, ce que tu gardes pour plus tard et les réponses à tes questions privées, au même endroit.</p>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className="btn btn-indigo" onClick={() => ouvrirCompte('inscription')}>
+          Créer mon compte
+        </button>
+        <button type="button" className="btn btn-contour" onClick={() => ouvrirCompte('connexion')}>
+          Se connecter
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// Avec un compte : toutes les sections.
+function Espace({ compte }) {
   const ecrits = useEcrits();
   const favoris = favorisLocaux.utiliser();
   const meteo = meteoLocale.utiliser();
-  const compte = {
-    tissu: meteo.length,
-    ecrits: ecrits.length,
-    favoris: favoris.length,
-  };
+  const nb = { tissu: meteo.length, ecrits: ecrits.length, favoris: favoris.length };
 
   return (
     <div className="pb-28 lg:pb-8">
       <header className="conteneur grid gap-6 pt-10 pb-12 sm:pt-16 sm:pb-16">
         <h1 className="text-[clamp(2.75rem,7vw,5rem)] leading-[1.04] font-bold">Mon espace</h1>
-        <p className="flex max-w-[34ch] items-start gap-3 font-display text-[clamp(1.35rem,2.6vw,1.8rem)] leading-snug font-bold text-ink">
-          <Lock className="mt-1.5 shrink-0 text-palm" size={26} aria-hidden="true" />
-          Rien de ce qui est ici n’est sur un serveur. Tout reste sur ce téléphone.
-        </p>
-        <p className="max-w-[58ch] text-ink-soft">Pas de compte, pas de mot de passe : ton tissu, tes écrits et ce que tu as gardé vivent dans ce navigateur. Si tu effaces ses données, ils disparaissent aussi.</p>
+        <p className="font-display text-[clamp(1.35rem,2.6vw,1.8rem)] leading-snug font-bold text-ink">Salut {compte.pseudo}.</p>
         <nav aria-label="Sections de Mon espace" className="border-t border-line pt-5">
           <ul className="flex flex-wrap gap-x-7 gap-y-2">
             {ANCRES.map((a) => (
               <li key={a.id}>
                 <a href={`#${a.id}`} className="inline-flex min-h-11 items-baseline gap-1.5 font-semibold underline decoration-line decoration-2 underline-offset-[6px] hover:text-indigo hover:decoration-current">
                   {a.libelle}
-                  {compte[a.id] > 0 && <span className="text-[0.88rem] font-bold inline-block text-ink-faint tabular-nums">{compte[a.id]}</span>}
+                  {nb[a.id] > 0 && <span className="inline-block text-[0.88rem] font-bold text-ink-faint tabular-nums">{nb[a.id]}</span>}
                 </a>
               </li>
             ))}
@@ -60,13 +84,7 @@ export default function MonEspace() {
       <Ecrits ecrits={ecrits} />
       <Favoris favoris={favoris} />
       <MesQuestions />
-      <Donnees
-        nb={{
-          meteo: meteo.length,
-          ecrits: ecrits.length,
-          favoris: favoris.length,
-        }}
-      />
+      <Compte compte={compte} />
     </div>
   );
 }
@@ -286,11 +304,11 @@ function Ecrits({ ecrits }) {
         <h2 id="ecrits-titre" className="titre-section">
           Mes écrits
         </h2>
-        <p className="intro-section">Tes journaux, lettres et notes. Ils ne quittent jamais ce téléphone, sauf si tu les exportes toi-même.</p>
+        <p className="intro-section">Tes journaux, lettres et notes.</p>
       </div>
 
       {visibles.length === 0 ? (
-        <EtatVide titre="Tu n’as encore rien écrit ici." texte="Écrire quelques lignes aide souvent à démêler ce qu’on ressent. Personne d’autre ne les lira.">
+        <EtatVide titre="Tu n’as encore rien écrit ici." texte="Écrire quelques lignes aide souvent à démêler ce qu’on ressent.">
           <Link to="/exercices/journal-emotions" className="btn btn-indigo">
             Écrire dans un journal
           </Link>
@@ -382,50 +400,56 @@ function Favoris({ favoris }) {
 
 /* ───────────── Mes questions ───────────── */
 
-// Codes de suivi gardés sur l'appareil (affiché seulement s'il y en a).
+// Questions privées du compte et leurs réponses.
 function MesQuestions() {
-  const codes = codesLocaux.utiliser();
-  const { notifier } = useToasts();
-  if (codes.length === 0) return null;
-
-  // Oublie un code sur cet appareil, avec « Annuler ».
-  function oublier(c) {
-    oublierCode(c.code);
-    notifier('Code retiré de cet appareil', {
-      action: { libelle: 'Annuler', faire: () => restaurerCode(c) },
-    });
-  }
+  const { data: questions, error, loading, reload } = useApi('/compte/questions');
 
   return (
-    <section className="conteneur pb-20 sm:pb-28" aria-labelledby="mesq-titre">
+    <section id="questions" className="conteneur scroll-mt-24 pb-20 sm:pb-28" aria-labelledby="mesq-titre">
       <div className="mb-8 grid gap-3">
         <h2 id="mesq-titre" className="titre-section">
           Mes questions
         </h2>
-        <p className="intro-section">Les codes de suivi que tu as choisi de garder sur ce téléphone.</p>
+        <p className="intro-section">Tes questions privées et les réponses des pros. Elles s’effacent 90 jours après l’envoi.</p>
       </div>
-      <ul className="grid max-w-[860px] gap-3">
-        {codes.map((c) => (
-          <li key={c.code} className="carte flex flex-wrap items-center gap-4 p-5">
-            <KeyRound size={20} className="text-ink-soft" aria-hidden="true" />
-            <span className="grid grow gap-0.5">
-              <code className="font-display font-bold tracking-[0.06em]">{c.code}</code>
-              {c.extrait && <span className="line-clamp-1 text-[0.92rem] text-ink-soft">{c.extrait}</span>}
-            </span>
-            <Link to="/questions#mes-questions" className="btn btn-contour btn-sm">
-              Voir la réponse
-            </Link>
-            <button type="button" className="btn-icone" onClick={() => oublier(c)} aria-label={`Oublier le code ${c.code} sur cet appareil`}>
-              <X size={18} aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {error && <EtatErreur error={error} onRetry={reload} />}
+      {loading && !questions && <Chargement lignes={3} className="max-w-[860px]" />}
+      {questions?.length === 0 && (
+        <EtatVide titre="Aucune question privée pour l’instant." texte="Un·e pro te répond en général sous 48 h.">
+          <Link to="/questions?type=confidentielle" className="btn btn-indigo">
+            Poser une question
+          </Link>
+        </EtatVide>
+      )}
+      {questions?.length > 0 && (
+        <ul className="grid max-w-[860px] gap-3">
+          {questions.map((q) => (
+            <li key={q.id} className="grid gap-4 rounded-(--radius-card) bg-surface p-5 ring-1 ring-line sm:p-6">
+              <p className="text-[0.9rem] text-ink-soft">Envoyée le {formaterDate(q.creeLe)}</p>
+              <p className="font-semibold whitespace-pre-line">{q.contenu}</p>
+              {q.reponse ? (
+                <div className="border-l-[3px] border-palm pl-4">
+                  <p className="flex items-center gap-1.5 text-[0.9rem] font-bold text-palm">
+                    <ShieldCheck size={16} aria-hidden="true" />
+                    Réponse d’un·e professionnel·le
+                  </p>
+                  <p className="mt-1.5 whitespace-pre-line">{q.reponse}</p>
+                </div>
+              ) : (
+                <p className="flex items-center gap-2 rounded-xl bg-surface-2 px-4 py-3 text-ink-soft">
+                  <Clock size={17} className="shrink-0" aria-hidden="true" />
+                  Pas encore de réponse, en général sous 48 h.
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
 
-/* ───────────── Mes données ───────────── */
+/* ───────────── Mon compte ───────────── */
 
 const TAILLES = [
   { valeur: 1, libelle: 'Normal' },
@@ -439,18 +463,9 @@ const THEMES = [
   { valeur: null, libelle: 'Comme le téléphone', icone: Smartphone },
 ];
 
-// Télécharge toutes les données Dhiki de l'appareil dans un fichier JSON.
+// Télécharge le contenu de Mon espace dans un fichier JSON.
 function exporterDonnees() {
-  const donnees = {};
-  Object.keys(localStorage)
-    .filter((k) => k.startsWith('dhiki_'))
-    .forEach((k) => {
-      try {
-        donnees[k.replace('dhiki_', '')] = JSON.parse(localStorage.getItem(k));
-      } catch {
-        donnees[k.replace('dhiki_', '')] = localStorage.getItem(k);
-      }
-    });
+  const donnees = { meteo: meteoLocale.lire(), ecrits: ecritsLocaux.lire(), favoris: favorisLocaux.lire() };
   const fichier = new Blob([JSON.stringify({ exporteLe: new Date().toISOString(), source: 'Dhiki', donnees }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(fichier);
   const lien = document.createElement('a');
@@ -462,12 +477,12 @@ function exporterDonnees() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Section « Mes données » : ce qui est stocké, affichage, export, effacement.
-function Donnees({ nb }) {
+// Section « Mon compte » : affichage, export, déconnexion et suppression du compte.
+function Compte({ compte }) {
   const preferences = preferencesLocales.utiliser();
-  const codes = codesLocaux.utiliser();
   const [confirmer, setConfirmer] = useState(false);
   const [compris, setCompris] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
   const { notifier } = useToasts();
 
   // Enregistre une préférence d'affichage.
@@ -479,131 +494,101 @@ function Donnees({ nb }) {
     setCompris(false);
   }
 
-  // Efface tout, définitivement.
-  function effacer() {
-    toutEffacer();
-    fermer();
-    notifier('Tout est effacé de cet appareil.');
+  // Supprime le compte et tout son contenu.
+  async function supprimer() {
+    setEnvoi(true);
+    try {
+      await supprimerCompte();
+      notifier('Ton compte est supprimé.');
+    } catch {
+      setEnvoi(false);
+      notifier('La suppression n’a pas marché. Réessaie.', { erreur: true });
+    }
   }
 
-  const stocke = [
-    { libelle: 'Jours de météo', n: nb.meteo },
-    { libelle: 'Écrits', n: nb.ecrits },
-    { libelle: 'Lectures et outils gardés', n: nb.favoris },
-    { libelle: 'Codes de questions', n: codes.length },
-  ];
-  const rien = stocke.every((s) => s.n === 0);
-  const champ = themeDe('anxiete');
-
   return (
-    <section id="donnees" className="conteneur scroll-mt-24" aria-labelledby="donnees-titre">
+    <section id="compte" className="conteneur scroll-mt-24" aria-labelledby="compte-titre">
       <div className="mb-8 grid gap-3">
-        <h2 id="donnees-titre" className="titre-section">
-          Mes données
+        <h2 id="compte-titre" className="titre-section">
+          Mon compte
         </h2>
-        <p className="intro-section">Tout reste sur cet appareil. Tu peux tout emporter, ou tout effacer, quand tu veux.</p>
+        <p className="intro-section">
+          {compte.pseudo} · {compte.email}
+        </p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="relative grid content-start gap-6 overflow-hidden rounded-(--radius-panel) p-7 sm:p-9" style={{ background: champ.teinte, color: champ.encre }}>
-          <p className="max-w-[22ch] font-display text-[1.5rem] leading-snug font-bold">Ce qui est gardé sur ce téléphone, et nulle part ailleurs</p>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
-            {stocke.map((s) => (
-              <div key={s.libelle} className="grid gap-1 border-t-2 pt-3" style={{ borderColor: champ.accent }}>
-                <dd className="order-first font-display text-[clamp(2.5rem,6vw,3.5rem)] leading-none font-bold tabular-nums">{s.n}</dd>
-                <dt className="text-[0.92rem] opacity-80">{s.libelle}</dt>
-              </div>
-            ))}
-          </dl>
-          <p className="text-[0.95rem] opacity-85">
-            Dhiki ne connaît ni ton nom, ni ton numéro, et ne reçoit rien de tout ça.{' '}
-            <Link to="/confidentialite" className="font-semibold underline underline-offset-4">
-              Comment on protège ta vie privée
-            </Link>
-          </p>
+        <div className="carte grid content-start gap-5 p-6 sm:p-7">
+          <fieldset className="grid gap-3">
+            <legend className="mb-3 flex items-center gap-2 font-semibold">
+              <Sun size={18} aria-hidden="true" />
+              Affichage
+            </legend>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Thème de couleur">
+              {THEMES.map(({ valeur, libelle, icone: Icone }) => (
+                <button key={libelle} type="button" role="radio" aria-checked={(preferences.theme ?? null) === valeur} className="puce" onClick={() => regler('theme', valeur)}>
+                  <Icone size={16} aria-hidden="true" />
+                  {libelle}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="grid gap-3">
+            <legend className="mb-3 flex items-center gap-2 font-semibold">
+              <Type size={18} aria-hidden="true" />
+              Taille du texte
+            </legend>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Taille du texte">
+              {TAILLES.map((t) => (
+                <button key={t.valeur} type="button" role="radio" aria-checked={(preferences.tailleTexte ?? 1) === t.valeur} className="puce" onClick={() => regler('tailleTexte', t.valeur)}>
+                  <span style={{ fontSize: `${t.valeur}em` }}>{t.libelle}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
         </div>
 
-        <div className="grid gap-4">
-          <div className="carte grid gap-5 p-6 sm:p-7">
-            <fieldset className="grid gap-3">
-              <legend className="mb-3 flex items-center gap-2 font-semibold">
-                <Sun size={18} aria-hidden="true" />
-                Affichage
-              </legend>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Thème de couleur">
-                {THEMES.map(({ valeur, libelle, icone: Icone }) => (
-                  <button key={libelle} type="button" role="radio" aria-checked={(preferences.theme ?? null) === valeur} className="puce" onClick={() => regler('theme', valeur)}>
-                    <Icone size={16} aria-hidden="true" />
-                    {libelle}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset className="grid gap-3">
-              <legend className="mb-3 flex items-center gap-2 font-semibold">
-                <Type size={18} aria-hidden="true" />
-                Taille du texte
-              </legend>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Taille du texte">
-                {TAILLES.map((t) => (
-                  <button key={t.valeur} type="button" role="radio" aria-checked={(preferences.tailleTexte ?? 1) === t.valeur} className="puce" onClick={() => regler('tailleTexte', t.valeur)}>
-                    <span style={{ fontSize: `${t.valeur}em` }}>{t.libelle}</span>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+        <div className="carte grid content-start gap-5 p-6 sm:p-7">
+          <div className="grid gap-2">
+            <p className="font-semibold">Emporter mes données</p>
+            <p className="text-[0.95rem] text-ink-soft">Un fichier avec ta météo, tes écrits et tes favoris.</p>
+            <button type="button" className="btn btn-contour btn-sm mt-1 w-fit" onClick={exporterDonnees}>
+              <Download size={16} aria-hidden="true" />
+              Télécharger (JSON)
+            </button>
           </div>
-
-          <div className="carte grid gap-4 p-6 sm:grid-cols-2 sm:p-7">
-            <div className="grid content-start gap-2">
-              <p className="font-semibold">Emporter mes données</p>
-              <p className="text-[0.95rem] text-ink-soft">Un fichier avec tout ce qui est ici. Il contient tes écrits : garde-le en lieu sûr.</p>
-              <button type="button" className="btn btn-contour btn-sm mt-1 w-fit" onClick={exporterDonnees} disabled={rien}>
-                <Download size={16} aria-hidden="true" />
-                Télécharger (JSON)
-              </button>
-            </div>
-            <div className="grid content-start gap-2">
-              <p className="font-semibold">Tout effacer</p>
-              <p className="text-[0.95rem] text-ink-soft">Tissu, écrits, favoris, codes et réglages. C’est définitif.</p>
-              <button type="button" className="btn btn-contour btn-sm mt-1 w-fit" onClick={() => setConfirmer(true)} disabled={rien && !preferences.theme && (preferences.tailleTexte ?? 1) === 1}>
-                <Trash2 size={16} aria-hidden="true" />
-                Tout effacer…
-              </button>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-contour btn-sm" onClick={deconnecter}>
+              <LogOut size={16} aria-hidden="true" />
+              Se déconnecter
+            </button>
+            <button type="button" className="btn btn-discret btn-sm" onClick={() => setConfirmer(true)}>
+              <Trash2 size={16} aria-hidden="true" />
+              Supprimer mon compte
+            </button>
           </div>
+          <Link to="/confidentialite" className="lien w-fit text-[0.95rem]">
+            Comment on protège tes données
+          </Link>
         </div>
       </div>
 
-      <Modale ouvert={confirmer} onFermer={fermer} titre="Tout effacer de cet appareil ?">
-        <p className="text-ink-soft">Ces données n’existent nulle part ailleurs : une fois effacées, personne ne pourra les récupérer, pas même l’équipe Dhiki.</p>
-        <ul className="mt-4 grid gap-1.5">
-          {stocke
-            .filter((s) => s.n > 0)
-            .map((s) => (
-              <li key={s.libelle} className="flex justify-between rounded-xl bg-surface-2 px-4 py-2.5">
-                <span>{s.libelle}</span>
-                <strong className="tabular-nums">{s.n}</strong>
-              </li>
-            ))}
-          <li className="rounded-xl bg-surface-2 px-4 py-2.5">Tes réglages d’affichage</li>
-        </ul>
-        <p className="mt-4 text-[0.95rem] text-ink-soft">Conseil : télécharge d’abord tes données si tu veux garder tes écrits.</p>
+      <Modale ouvert={confirmer} onFermer={fermer} titre="Supprimer ton compte ?">
+        <p className="text-ink-soft">Ton tissu, tes écrits, tes favoris et tes questions seront effacés pour toujours. Personne ne pourra les récupérer.</p>
         <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
           <input type="checkbox" className="size-5 accent-[var(--indigo)]" checked={compris} onChange={(e) => setCompris(e.target.checked)} />
           Je comprends que c’est définitif.
         </label>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button type="button" className="btn btn-discret" onClick={fermer}>
-            Garder mes données
+            Annuler
           </button>
-          <button type="button" className="btn btn-indigo" onClick={effacer} disabled={!compris}>
+          <button type="button" className="btn btn-indigo" onClick={supprimer} disabled={!compris || envoi}>
             <Trash2 size={17} aria-hidden="true" />
-            Tout effacer
+            {envoi ? 'Suppression…' : 'Supprimer'}
           </button>
         </div>
       </Modale>
-
     </section>
   );
 }

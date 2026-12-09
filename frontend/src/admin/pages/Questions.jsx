@@ -209,7 +209,7 @@ function VueQuestions({ type }) {
       <div className="mb-5 grid gap-3">
         <p className="max-w-[66ch] text-ink-soft">
           {conf
-            ? 'Questions privées : le jeune lit la réponse avec son code de suivi. Elles sont supprimées automatiquement après 90 jours.'
+            ? 'Questions privées : le jeune lit la réponse dans son espace. Elles sont supprimées automatiquement après 90 jours.'
             : 'Questions posées sur le site. Réponds pour les publier avec ta réponse, publie-les telles quelles, ou choisis de ne pas les publier.'}
         </p>
         <Filtres label="Filtrer les questions" options={FILTRES[type]} valeur={statut} onChange={setStatut} />

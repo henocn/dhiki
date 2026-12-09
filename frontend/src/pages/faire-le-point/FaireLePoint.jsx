@@ -10,6 +10,7 @@ import { BlocEcrit } from '../../components/parcours/FinExercice.jsx';
 import { CarteOutil, CarteTheme, LienRetour } from '../../components/ui.jsx';
 import { useUrgence } from '../../components/urgence/UrgenceContext.jsx';
 import { useApi } from '../../lib/api.js';
+import { exigerCompte } from '../../lib/compte.js';
 import { meteoLocale, noterMeteo } from '../../lib/local.js';
 import { humeurDe } from '../../lib/meteo.js';
 import { accuseIntensite, ACCUSES, CONTEXTES, ETAPES, HUMEURS_LOURDES, MESSAGES, motIntensite, OUTIL_SUGGERE, REPONSES_AIDE } from './data.js';
@@ -64,7 +65,7 @@ function Continuer({ onClick, children = 'Continuer' }) {
 
 /*
  * « Faire le point » : accueil, 4 questions (météo, intensité, ce qui pèse, en parler), puis un bilan.
- * Rien n'est envoyé : la météo n'est ajoutée au tissu (sur l'appareil) que si la personne le demande.
+ * Rien n'est gardé : la météo n'est ajoutée au tissu (compte nécessaire) que si la personne le demande.
  */
 export default function FaireLePoint() {
   const [etape, setEtape] = useState(0);
@@ -204,7 +205,7 @@ export default function FaireLePoint() {
               <textarea className="saisie min-h-[140px] resize-y text-[1.05rem] leading-relaxed" value={rep.texte} maxLength={4000} onChange={(e) => maj('texte', e.target.value)} placeholder="Quelques mots suffisent…" />
               <span className="flex items-center gap-2 text-[0.92rem] font-normal text-ink-soft">
                 <Lock size={15} aria-hidden="true" />
-                Ce texte reste sur ton téléphone. Il n’est envoyé à personne.
+                Ce texte n’est envoyé à personne.
               </span>
             </label>
             <Continuer onClick={() => aller(4, BILAN)}>Voir mon bilan</Continuer>
@@ -353,14 +354,16 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
     month: 'long',
   });
 
-  // Ajoute la météo du jour (avec intensité et contextes) au tissu, sur l'appareil.
+  // Ajoute la météo du jour (avec intensité et contextes) au tissu ; sans compte, propose d'en créer un.
   function tisser() {
-    noterMeteo({
-      humeur: humeur.id,
-      intensite: rep.intensite,
-      contextes: rep.contextes,
+    exigerCompte('Pour garder ta météo et tisser ton tissu jour après jour.', () => {
+      noterMeteo({
+        humeur: humeur.id,
+        intensite: rep.intensite,
+        contextes: rep.contextes,
+      });
+      setTisse(true);
     });
-    setTisse(true);
   }
 
   const ecrit = rep.texte.trim()
@@ -414,7 +417,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
                 </span>
               </span>
             )}
-            <p className="text-ink-soft">{tisse ? 'Chaque jour noté devient un carré. Au fil des semaines, tu verras ta météo se dessiner.' : 'Ta météo devient un carré tissé, gardé seulement sur ce téléphone.'}</p>
+            <p className="text-ink-soft">{tisse ? 'Chaque jour noté devient un carré. Au fil des semaines, tu verras ta météo se dessiner.' : 'Ta météo devient un carré tissé, gardé dans ton compte.'}</p>
           </div>
           {tisse ? (
             <>
@@ -445,7 +448,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
             <p className="text-[1.1rem] text-ink-soft">
               {lourd
                 ? 'Ce que tu ressens est lourd. Un·e professionnel·le peut t’écouter, sans connaître ton nom. Et si tu te sens en danger, quelqu’un peut t’aider tout de suite.'
-                : 'Un·e professionnel·le de l’équipe peut te répondre en privé, sans connaître ton nom. Tu reçois un code secret pour lire sa réponse.'}
+                : 'Un·e professionnel·le de l’équipe peut te répondre en privé, sans connaître ton nom. Sa réponse arrive dans Mon espace.'}
             </p>
             {/* Situation lourde : l'aide immédiate d'abord. Sinon : écrire à un·e pro d'abord. */}
             <div className="mt-3 flex flex-wrap gap-3">

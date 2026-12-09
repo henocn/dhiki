@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import MeteoIcone from '../../components/illustrations/Meteo.jsx';
 import MonTissu from '../../components/illustrations/MonTissu.jsx';
 import { useUrgence } from '../../components/urgence/UrgenceContext.jsx';
+import { exigerCompte, useCompte } from '../../lib/compte.js';
 import { meteoLocale, noterMeteo } from '../../lib/local.js';
 import { ACCUEILS, HUMEURS } from '../../lib/meteo.js';
 import { themeDe } from '../../lib/themes.js';
@@ -35,14 +36,15 @@ const NOMS_THEMES = {
 // Section « Quel temps fait-il à l'intérieur ? » : un geste, une réponse adaptée, un carré de tissu.
 export default function MeteoDuJour() {
   const [choix, setChoix] = useState(null);
+  const { compte } = useCompte();
   const entrees = meteoLocale.utiliser();
   const { ouvrirUrgence } = useUrgence();
   const humeur = HUMEURS.find((h) => h.id === choix);
 
-  // Retient l'humeur du jour sur l'appareil et affiche la réponse.
+  // Affiche la réponse ; avec un compte, ajoute aussi le carré du jour au tissu.
   function choisir(id) {
     setChoix(id);
-    noterMeteo({ humeur: id });
+    if (compte) noterMeteo({ humeur: id });
   }
 
   return (
@@ -52,8 +54,8 @@ export default function MeteoDuJour() {
           <h2 id="meteo-titre" className="titre-section">
             Et toi, quel temps fait-il à l’intérieur&nbsp;?
           </h2>
-          <p className="intro-section mt-4">Un geste suffit. Chaque jour noté tisse un carré de ton tissu, gardé uniquement sur ton téléphone.</p>
-          {entrees.length > 0 && (
+          <p className="intro-section mt-4">Un geste suffit. Chaque jour noté tisse un carré de ton tissu.</p>
+          {compte && entrees.length > 0 && (
             <div className="mt-8 max-w-[460px]">
               <MonTissu entrees={entrees} jours={28} colonnes={14} taille={26} className="w-full" />
               <Link to="/mon-espace" className="lien mt-3 inline-flex items-center gap-1.5 text-[0.95rem]">
@@ -105,6 +107,14 @@ export default function MeteoDuJour() {
                 <span className="grow font-semibold">{GESTES[humeur.id].titre}</span>
                 <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
+              {!compte && (
+                <p className="mt-4 text-[0.95rem] text-ink-soft">
+                  <button type="button" className="lien" onClick={() => exigerCompte('Pour garder ta météo et tisser ton tissu jour après jour.', () => noterMeteo({ humeur: humeur.id }))}>
+                    Crée ton compte
+                  </button>{' '}
+                  pour garder ta météo jour après jour.
+                </p>
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
                 {humeur.rubriques.map((slug) => {
                   const t = themeDe(slug);

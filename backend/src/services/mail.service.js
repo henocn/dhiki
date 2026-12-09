@@ -19,3 +19,14 @@ export async function envoyerAlerteEquipe(sujet, texte) {
   await transport.sendMail({ from: env.MAIL_FROM, to: env.ALERTE_EMAIL, subject: sujet, text: texte });
   return true;
 }
+
+// Envoie un e-mail à une personne ; sans SMTP, affiche le lien en développement (jamais en production).
+export async function envoyerEmail({ a, sujet, texte, lienDev }) {
+  if (!transport) {
+    console.warn(`[e-mail non envoyé : SMTP_HOST absent] ${sujet}`);
+    if (env.NODE_ENV === 'development' && lienDev) console.warn(`  Lien (développement) : ${lienDev}`);
+    return false;
+  }
+  await transport.sendMail({ from: env.MAIL_FROM, to: a, subject: sujet, text: texte });
+  return true;
+}

@@ -118,7 +118,7 @@ function EditeurReponse({ q, type, iaDisponible, setIaDisponible, brouillons, li
         value={texte}
         onChange={(e) => setTexte(e.target.value)}
         maxLength={MAX}
-        placeholder={type === 'confidentielle' ? 'Écris ta réponse avec douceur. Le jeune la lira avec son code de suivi.' : 'Écris une réponse claire et bienveillante. Elle sera visible par tout le monde.'}
+        placeholder={type === 'confidentielle' ? 'Écris ta réponse avec douceur. Le jeune la lira dans son espace.' : 'Écris une réponse claire et bienveillante. Elle sera visible par tout le monde.'}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) envoyer(e);
         }}
@@ -255,7 +255,7 @@ export default function DetailQuestion({ q, type, maintenant, iaDisponible, setI
         <div className="grid gap-3 rounded-(--radius-card) bg-surface-2 p-4 text-[0.92rem]">
           <p className="flex items-start gap-2 text-ink-soft">
             <Lock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Question privée : seule l’équipe autorisée la voit. Le jeune lit la réponse avec son code de suivi. Supprimée automatiquement le {dateCourte(q.expireLe)}.
+            Question privée : seule l’équipe autorisée la voit. Le jeune lit la réponse dans son espace. Supprimée automatiquement le {dateCourte(q.expireLe)}.
           </p>
           {q.heuresAttente != null && q.statut !== 'repondue' && q.statut !== 'close' && (
             <p className={`font-semibold ${q.heuresAttente >= 48 ? 'text-clay' : 'text-ink'}`}>En attente depuis {duree(q.heuresAttente)}</p>

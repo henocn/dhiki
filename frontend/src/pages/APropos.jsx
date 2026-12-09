@@ -15,7 +15,7 @@ const OFFRES = [
 
 const VALEURS = [
   { titre: 'Gratuit', texte: 'Tout est gratuit, et le restera. Sans exception, sans version payante.' },
-  { titre: 'Anonyme', texte: 'Aucun compte. Ce que tu écris reste sur ton téléphone, invisible pour nous.' },
+  { titre: 'Discret', texte: 'Tout se lit sans compte. Le compte sert seulement à garder tes affaires, et les pros ne voient jamais ton nom.' },
   { titre: 'Ancré', texte: 'Né à Lomé, pensé pour les réalités africaines. Conçu pour voyager, d’une ville à l’autre, d’un pays à l’autre.' },
   { titre: 'Bienveillant', texte: 'Sans jugement, sans leçon. Chacun·e avance à son rythme.' },
 ];

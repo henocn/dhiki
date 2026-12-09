@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
 /*
- * Petits magasins de données conservées UNIQUEMENT sur l'appareil (localStorage).
- * Rien de tout cela n'est envoyé au serveur. Chaque magasin prévient les composants abonnés,
- * dans l'onglet courant comme dans les autres onglets.
+ * Petits magasins de données gardées dans le navigateur (localStorage).
+ * La météo, les écrits et les favoris sont recopiés dans le compte (voir compte.js).
+ * Chaque magasin prévient les composants abonnés, dans l'onglet courant comme dans les autres onglets.
  */
 
 const EVENEMENT = 'dhiki:local';

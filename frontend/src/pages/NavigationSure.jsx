@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { EnTetePage } from '../components/contenus/PageTexte.jsx';
 import { FilKente } from '../components/ui.jsx';
+import { deconnecter, useCompte } from '../lib/compte.js';
 import { toutEffacer } from '../lib/local.js';
 import { quitterLeSite } from '../lib/quitter.js';
 
@@ -167,12 +168,14 @@ function TelephonePartage() {
   );
 }
 
-// Effacement de toutes les données Dhiki de l'appareil, avec une confirmation en deux temps.
+// Effacement de Dhiki sur ce téléphone (déconnexion comprise), avec une confirmation en deux temps.
 function EffacerDonnees() {
   const [etape, setEtape] = useState('repos');
+  const { compte } = useCompte();
 
-  // Efface tout après confirmation.
-  function effacer() {
+  // Déconnecte et efface tout du téléphone après confirmation.
+  async function effacer() {
+    if (compte) await deconnecter();
     toutEffacer();
     setEtape('fait');
   }
@@ -185,7 +188,7 @@ function EffacerDonnees() {
             Tout effacer de ce téléphone
           </h2>
           <p className="mt-2 text-ink-soft">
-            Journal, écrits, météo, favoris et réglages : tout ce que Dhiki a gardé sur cet appareil disparaît. On ne peut pas le récupérer, puisque nous n’en avons jamais eu de copie.
+            {compte ? 'Tu es déconnecté·e et tout ce que Dhiki a gardé sur ce téléphone disparaît. Ton compte, lui, garde tes affaires.' : 'Tes réglages et ce que Dhiki a gardé sur ce téléphone disparaissent.'}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3" aria-live="polite">

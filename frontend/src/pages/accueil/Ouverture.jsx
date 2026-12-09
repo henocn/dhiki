@@ -263,7 +263,7 @@ export default function Ouverture() {
           Ici, tu peux déposer ce qui pèse.
         </h1>
         <p className="mt-4 max-w-[52ch] animate-lever text-[clamp(0.95rem,1.15vw,1.05rem)] leading-relaxed text-white/70" style={{ animationDelay: '200ms' }}>
-          Comprendre ce que tu ressens, souffler deux minutes, poser ta question à un·e psychologue. Sans compte, sans donner ton nom.
+          Comprendre ce que tu ressens, souffler deux minutes, poser ta question à un·e psychologue.
         </p>
         <div className="mt-6 flex w-fit animate-lever flex-wrap items-center gap-x-6 gap-y-4" style={{ animationDelay: '300ms' }}>
           <Link to="/faire-le-point" className="btn btn-gold text-[1.05rem]">

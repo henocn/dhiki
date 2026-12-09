@@ -23,6 +23,7 @@ const APropos = lazy(() => import('./pages/APropos.jsx'));
 const Confidentialite = lazy(() => import('./pages/Confidentialite.jsx'));
 const MentionsLegales = lazy(() => import('./pages/MentionsLegales.jsx'));
 const NavigationSure = lazy(() => import('./pages/NavigationSure.jsx'));
+const MotDePasse = lazy(() => import('./pages/MotDePasse.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
 
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="confidentialite" element={<Confidentialite />} />
           <Route path="mentions-legales" element={<MentionsLegales />} />
           <Route path="navigation-sure" element={<NavigationSure />} />
+          <Route path="mot-de-passe" element={<MotDePasse />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

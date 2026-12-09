@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { demarrer } from '../../lib/compte.js';
 import { useRaccourciQuitter } from '../../lib/quitter.js';
+import ModaleCompte from '../compte/ModaleCompte.jsx';
 import { useTheme } from '../../lib/theme.js';
 import UrgenceModal from '../urgence/UrgenceModal.jsx';
 import BarreOnglets from './BarreOnglets.jsx';
@@ -36,6 +38,11 @@ export default function Layout() {
   useTheme();
   useRaccourciQuitter();
 
+  // Retrouve le compte de la personne (et son espace) au chargement du site.
+  useEffect(() => {
+    demarrer();
+  }, []);
+
   useEffect(() => {
     // Ouvre la recherche avec Ctrl/⌘ + K.
     const surTouche = (event) => {
@@ -64,6 +71,7 @@ export default function Layout() {
       {!immersive && <Footer />}
       <BarreOnglets />
       <UrgenceModal />
+      <ModaleCompte />
       <Recherche ouvert={recherche} onFermer={fermerRecherche} />
       {!immersive && (
         <Suspense fallback={null}>

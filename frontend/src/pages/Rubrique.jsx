@@ -368,7 +368,7 @@ function EnParler({ slug }) {
           <h2 id="parler-titre" className="text-[clamp(1.8rem,3.2vw,2.4rem)] font-semibold">
             Besoin d’en parler&nbsp;?
           </h2>
-          <p className="mt-3 max-w-[48ch] text-ink-soft">Pose ta question à un·e professionnel·le, sans donner ton nom. Tu reçois une réponse sous 48 h, que tu lis avec ton code secret.</p>
+          <p className="mt-3 max-w-[48ch] text-ink-soft">Pose ta question à un·e professionnel·le. Il ou elle ne voit pas ton nom, et te répond en général sous 48 h.</p>
           <Link to="/questions" className="btn btn-indigo mt-7">
             Poser ma question
             <ArrowRight size={18} aria-hidden="true" />

@@ -2,7 +2,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, RefreshCw
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router';
-import { basculerFavori, useEstFavori } from '../lib/local.js';
+import { exigerCompte, useCompte } from '../lib/compte.js';
+import { basculerFavori, favorisLocaux, useEstFavori } from '../lib/local.js';
 import { besoinDe, DUREES_TYPE, themeDe } from '../lib/themes.js';
 import Embleme from './illustrations/Emblemes.jsx';
 import MotifOutil from './illustrations/MotifOutil.jsx';
@@ -288,12 +289,22 @@ export function NoteEpinglee({ fond, encre, rang = 0, as: Balise = 'figure', cla
   );
 }
 
-// Bouton « Garder pour plus tard » (favori stocké sur l'appareil).
+// Bouton « Garder pour plus tard » (favori gardé dans le compte).
 export function BoutonFavori({ type, slug, titre, className = '' }) {
-  const actif = useEstFavori(type, slug);
+  const { compte } = useCompte();
+  const actif = useEstFavori(type, slug) && Boolean(compte);
   const Icone = actif ? BookmarkCheck : Bookmark;
+
+  // Ajoute ou retire le favori ; sans compte, propose d'en créer un puis l'ajoute.
+  function basculer() {
+    if (compte) return basculerFavori({ type, slug, titre });
+    return exigerCompte('Pour garder cette page et la retrouver plus tard.', () => {
+      if (!favorisLocaux.lire().some((f) => f.type === type && f.slug === slug)) basculerFavori({ type, slug, titre });
+    });
+  }
+
   return (
-    <button type="button" className={`btn btn-contour btn-sm ${className}`} aria-pressed={actif} onClick={() => basculerFavori({ type, slug, titre })}>
+    <button type="button" className={`btn btn-contour btn-sm ${className}`} aria-pressed={actif} onClick={basculer}>
       <Icone size={17} aria-hidden="true" className={actif ? 'text-palm' : ''} />
       {actif ? 'Gardé dans Mon espace' : 'Garder pour plus tard'}
     </button>

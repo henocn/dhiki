@@ -12,14 +12,19 @@ export class ApiError extends Error {
   }
 }
 
-// Appelle l'API Dhiki et renvoie le champ data, ou lève une ApiError.
-export async function api(path, { method = 'GET', body, signal } = {}) {
+// Appelle l'API Dhiki et renvoie le champ data, ou lève une ApiError (cookie de compte inclus).
+export async function api(path, { method = 'GET', body, signal, keepalive } = {}) {
   let response;
+  const headers = {};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (method !== 'GET') headers['X-Requested-With'] = 'dhiki';
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       signal,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      keepalive,
+      credentials: 'include',
+      headers,
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch (error) {

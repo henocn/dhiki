@@ -1,18 +1,6 @@
 import crypto from 'node:crypto';
 import { query } from '../db/pool.js';
 
-const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const CODE_LENGTH = 16;
-
-// Génère un code de suivi lisible (sans caractères ambigus) au format XXXX-XXXX-XXXX-XXXX.
-function generateCodeSuivi() {
-  let code = '';
-  for (let i = 0; i < CODE_LENGTH; i++) {
-    code += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
-  }
-  return code.match(/.{4}/g).join('-');
-}
-
 // Calcule l'empreinte stockée en base d'un code de suivi, indépendamment des tirets et de la casse.
 function hashCodeSuivi(code) {
   const normalized = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -43,25 +31,31 @@ export async function createQuestionPublique({ contenu, pseudo }) {
   return rows[0];
 }
 
-// Enregistre une question confidentielle et renvoie le code de suivi en clair, une seule fois.
-export async function createQuestionConfidentielle({ contenu }) {
-  const codeSuivi = generateCodeSuivi();
+const COLONNES_PRIVEES = `id, contenu, statut, reponse, repondu_le AS "reponduLe", cree_le AS "creeLe", expire_le AS "expireLe"`;
+
+// Enregistre une question confidentielle rattachée au compte.
+export async function createQuestionCompte(compteId, contenu) {
   const { rows } = await query(
-    `INSERT INTO questions_confidentielles (contenu, code_suivi_hash)
-     VALUES ($1, $2)
-     RETURNING statut, cree_le AS "creeLe", expire_le AS "expireLe"`,
-    [contenu, hashCodeSuivi(codeSuivi)],
+    `INSERT INTO questions_confidentielles (contenu, compte_id) VALUES ($1, $2) RETURNING ${COLONNES_PRIVEES}`,
+    [contenu, compteId],
   );
-  return { ...rows[0], codeSuivi };
+  return rows[0];
 }
 
-// Retrouve une question confidentielle non expirée à partir de son code de suivi, ou null.
-export async function getQuestionConfidentielleParCode(code) {
+// Liste les questions confidentielles du compte, les plus récentes d'abord.
+export async function listQuestionsCompte(compteId) {
   const { rows } = await query(
-    `SELECT contenu, statut, reponse, repondu_le AS "reponduLe", cree_le AS "creeLe", expire_le AS "expireLe"
-     FROM questions_confidentielles
-     WHERE code_suivi_hash = $1 AND expire_le > now()`,
-    [hashCodeSuivi(code)],
+    `SELECT ${COLONNES_PRIVEES} FROM questions_confidentielles WHERE compte_id = $1 AND expire_le > now() ORDER BY cree_le DESC`,
+    [compteId],
   );
-  return rows[0] ?? null;
+  return rows;
+}
+
+// Rattache au compte les questions envoyées avant les comptes (codes gardés sur le téléphone).
+export async function rattacherCodes(compteId, codes) {
+  const { rowCount } = await query(
+    `UPDATE questions_confidentielles SET compte_id = $1 WHERE compte_id IS NULL AND expire_le > now() AND code_suivi_hash = ANY($2)`,
+    [compteId, codes.map(hashCodeSuivi)],
+  );
+  return rowCount;
 }

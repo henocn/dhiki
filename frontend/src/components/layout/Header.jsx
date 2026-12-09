@@ -1,6 +1,7 @@
-import { LifeBuoy, Moon, Search, Sun } from 'lucide-react';
+import { LifeBuoy, Moon, Search, Sun, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
+import { ouvrirCompte, useCompte } from '../../lib/compte.js';
 import { useTheme } from '../../lib/theme.js';
 import { useUrgence } from '../urgence/UrgenceContext.jsx';
 import Logo from './Logo.jsx';
@@ -16,6 +17,7 @@ import { NAV_PRINCIPALE } from './navigation.js';
 export default function Header({ onRecherche, surSombre = false }) {
   const { ouvrirUrgence } = useUrgence();
   const { theme, basculer } = useTheme();
+  const { compte } = useCompte();
   const [defile, setDefile] = useState(false);
 
   useEffect(() => {
@@ -79,6 +81,15 @@ export default function Header({ onRecherche, surSombre = false }) {
           <button type="button" className={`btn-icone hidden sm:inline-flex ${bouton}`} onClick={basculer} aria-label={theme === 'nuit' ? 'Passer en mode jour' : 'Passer en mode nuit'}>
             {theme === 'nuit' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
           </button>
+          {compte ? (
+            <Link to="/mon-espace" className="ml-1 flex size-9 items-center justify-center rounded-full bg-gold font-display font-bold text-[#161a2e] uppercase" aria-label={`Mon espace (${compte.pseudo})`}>
+              {compte.pseudo.slice(0, 1)}
+            </Link>
+          ) : (
+            <button type="button" className={`btn-icone ${bouton}`} onClick={() => ouvrirCompte('connexion')} aria-label="Se connecter">
+              <UserRound size={20} aria-hidden="true" />
+            </button>
+          )}
           <button type="button" onClick={ouvrirUrgence} className="btn btn-clay btn-sm ml-2 gap-1.5 px-3 sm:px-4">
             <LifeBuoy size={17} aria-hidden="true" />
             <span className="sm:hidden">Aide</span>

@@ -48,6 +48,9 @@ const envSchema = z.object({
   ALERTE_EMAIL: texteOptionnel,
   ALERTE_WEBHOOK_URL: urlOptionnelle,
 
+  // Bouton « Continuer avec Google » (ID client OAuth) : vide = bouton masqué.
+  GOOGLE_CLIENT_ID: texteOptionnel,
+
   ANTHROPIC_API_KEY: texteOptionnel,
   ASSISTANT_MODEL: texteOptionnel.transform((v) => v ?? 'claude-opus-5-5'),
 });

@@ -167,9 +167,9 @@ function Voix() {
 }
 
 const ETAPES = [
-  { titre: 'Tu écris, sans ton nom', texte: 'Pas de compte, pas d’e-mail, pas de numéro.' },
-  { titre: 'Tu gardes ton code secret', texte: 'Il te donne accès à la réponse. Toi seul·e le connais.' },
+  { titre: 'Tu écris avec tes mots', texte: 'Le ou la pro ne voit pas ton nom.' },
   { titre: 'Un·e psychologue te répond', texte: 'Des professionnel·les formé·es, en général sous 48 h.' },
+  { titre: 'Tu lis la réponse', texte: 'Dans Mon espace, ou ici si ta question est publique.' },
 ];
 
 // « Une question que tu n'oses poser à personne ? » : le parcours montré tel qu'il se passe vraiment.
@@ -209,12 +209,9 @@ function QuestionsPro() {
               {exemple ? exemple.contenu : 'Est-ce que c’est normal de pleurer sans raison avant les examens ?'}
             </p>
           </article>
-          <div className="relative z-20 mx-6 -my-2 flex rotate-[0.6deg] items-stretch overflow-hidden rounded-2xl bg-indigo-deep text-white shadow-soft sm:mx-14">
-            <div className="flex-1 px-5 py-2.5">
-              <p className="text-[0.78rem] text-white/60">Ton code secret</p>
-              <p className="font-mono text-[1.05rem] font-semibold tracking-[0.12em]">K7Q2-MANGUE</p>
-            </div>
-            <div className="flex items-center border-l-2 border-dashed border-white/25 px-5 text-[0.82rem] text-white/70">toi seul·e</div>
+<div className="relative z-20 mx-6 -my-2 flex rotate-[0.6deg] items-center gap-3 rounded-2xl bg-indigo-deep px-5 py-3 text-white shadow-soft sm:mx-14">
+            <span className="size-2.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+            <p className="text-[0.95rem] font-semibold">Réponse arrivée dans Mon espace</p>
           </div>
           <article className="relative z-10 rotate-[0.8deg] rounded-2xl bg-surface px-5 py-4 shadow-soft sm:ml-10">
             <p className="text-[0.82rem] font-semibold text-palm">Réponse d’un·e psychologue Dhiki</p>
@@ -224,7 +221,7 @@ function QuestionsPro() {
                 : 'Oui, c’est fréquent. Le stress s’accumule et les larmes sont une façon pour le corps de relâcher la pression. Ce que tu peux essayer…'}
             </p>
           </article>
-          {!exemple && <p className="mt-3 text-center text-[0.85rem] text-ink-faint">Exemple. Le code est différent pour chaque question.</p>}
+          {!exemple && <p className="mt-3 text-center text-[0.85rem] text-ink-faint">Exemple de réponse.</p>}
         </div>
       </div>
     </section>

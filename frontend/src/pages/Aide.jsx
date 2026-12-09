@@ -124,7 +124,7 @@ function ParlerAQuelquun() {
     },
     {
       titre: 'Écrire à un·e professionnel·le',
-      texte: 'Une question confidentielle, sans ton nom. Tu lis la réponse avec ton code secret.',
+      texte: 'Une question confidentielle. Le ou la pro ne voit pas ton nom, et sa réponse arrive dans Mon espace.',
       action: (
         <Link to="/questions?type=confidentielle" className="lien inline-flex min-h-11 items-center gap-1.5">
           Écrire ma question
@@ -132,12 +132,9 @@ function ParlerAQuelquun() {
         </Link>
       ),
       apercu: (
-        <div className="flex w-full max-w-[240px] rotate-1 items-stretch overflow-hidden rounded-2xl bg-[#141a4a] text-white shadow-soft">
-          <div className="flex-1 px-4 py-3">
-            <p className="text-[0.74rem] text-white/60">Ton code secret</p>
-            <p className="font-mono text-[1.05rem] font-semibold tracking-[0.12em]">K7Q2-MANGUE</p>
-          </div>
-          <div className="flex items-center border-l-2 border-dashed border-white/25 px-3 text-[0.74rem] text-white/70">exemple</div>
+        <div className="flex w-full max-w-[240px] rotate-1 items-center gap-3 rounded-2xl bg-[#141a4a] px-4 py-3 text-white shadow-soft">
+          <span className="size-2.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+          <p className="text-[0.9rem] font-semibold">Réponse arrivée dans Mon espace</p>
         </div>
       ),
     },

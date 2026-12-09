@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
 import adminRoutes from './routes/admin/index.js';
 import assistantRoutes from './routes/assistant.routes.js';
+import compteRoutes from './routes/compte.routes.js';
 import contenusRoutes from './routes/contenus.routes.js';
 import questionsRoutes from './routes/questions.routes.js';
 import santeRoutes from './routes/sante.routes.js';
@@ -15,6 +16,7 @@ import urgenceRoutes from './routes/urgence.routes.js';
 const allowedOrigins = new Set([env.FRONTEND_ORIGIN, env.BACKOFFICE_ORIGIN, env.ADMIN_ORIGIN].filter(Boolean));
 const jsonPublic = express.json({ limit: '20kb' });
 const jsonAdmin = express.json({ limit: '300kb' });
+const jsonEspace = express.json({ limit: '1mb' });
 
 // Construit l'application Express avec la sécurité de base et les routes publiques.
 export function createApp() {
@@ -29,8 +31,8 @@ export function createApp() {
       credentials: true,
     }),
   );
-  // Corps JSON limité à 20 ko pour le public, 300 ko pour le back-office (articles en HTML).
-  app.use((req, res, next) => (req.path.startsWith('/api/admin/') ? jsonAdmin : jsonPublic)(req, res, next));
+  // Corps JSON limité à 20 ko pour le public, 300 ko pour le back-office (articles en HTML), 1 Mo pour Mon espace (écrits).
+  app.use((req, res, next) => (req.path.startsWith('/api/admin/') ? jsonAdmin : req.path.startsWith('/api/compte/donnees/') ? jsonEspace : jsonPublic)(req, res, next));
 
   if (env.NODE_ENV === 'development') {
     // Journalise méthode, chemin (sans query string) et statut, jamais le corps des requêtes.
@@ -60,6 +62,7 @@ export function createApp() {
   app.use('/api/temoignages', temoignagesRoutes);
   app.use('/api/urgence', urgenceRoutes);
   app.use('/api/assistant', assistantRoutes);
+  app.use('/api/compte', compteRoutes);
   app.use('/api/admin', adminRoutes);
 
   app.use(notFoundHandler);

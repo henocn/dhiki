@@ -8,15 +8,15 @@ import { EDITEUR } from '../content/equipe.js';
  */
 
 const RESUME = [
-  { chiffre: '0', titre: 'compte à créer', texte: 'Ni nom, ni e-mail, ni numéro de téléphone pour utiliser Dhiki.' },
-  { chiffre: '100', unite: '%', titre: 'de tes écrits restent sur ton téléphone', texte: 'Ta météo, ton journal, tes écrits et tes favoris. Nous ne les voyons jamais.' },
+  { chiffre: '0', titre: 'compte pour lire', texte: 'Lectures, exercices, aide urgente et chatbot sont ouverts à tous. Le compte sert à garder tes affaires.' },
+  { chiffre: '0', titre: 'nom montré aux pros', texte: 'Le ou la pro qui te répond voit ta question, jamais ton e-mail ni ton pseudo.' },
   { chiffre: '90', unite: 'jours', titre: 'puis tes questions confidentielles s’effacent', texte: 'Les demandes d’aide urgente, elles, disparaissent après 30 jours.' },
   { chiffre: '0', titre: 'publicité', texte: 'Pas de revente de données, pas de traceurs publicitaires.' },
 ];
 
 const SECTIONS = [
   { id: 'responsable', titre: 'Qui est responsable' },
-  { id: 'appareil', titre: 'Ce qui reste sur ton appareil' },
+  { id: 'compte', titre: 'Ton compte' },
   { id: 'questions', titre: 'Les questions' },
   { id: 'temoignages', titre: 'Les témoignages' },
   { id: 'urgence', titre: 'L’aide urgente' },
@@ -35,8 +35,8 @@ export default function Confidentialite() {
   return (
     <>
       <EnTetePage
-        titre="Ce que Dhiki sait de toi : presque rien."
-        intro="Tu peux tout lire, tout essayer et poser tes questions sans jamais dire qui tu es. Voici, en clair, ce qui est enregistré, où, et pour combien de temps."
+        titre="Ce que Dhiki sait de toi : le strict nécessaire."
+        intro="Tu peux tout lire et tout essayer sans compte. Le compte sert seulement à garder tes affaires. Voici, en clair, ce qui est enregistré et pour combien de temps."
         maj="Dernière mise à jour : décembre 2026 · Version de travail, à faire valider juridiquement avant la mise en ligne."
       />
       <CartesResume elements={RESUME} />
@@ -48,19 +48,19 @@ export default function Confidentialite() {
           </p>
         </SectionTexte>
 
-        <SectionTexte id="appareil" titre="Ce qui reste uniquement sur ton appareil">
-          <p>Ces informations sont enregistrées dans ton navigateur (le « stockage local ») et ne nous sont jamais envoyées :</p>
+        <SectionTexte id="compte" titre="Ton compte">
+          <p>Le compte est nécessaire pour garder ta météo, tes écrits, tes favoris et poser une question privée. Nous enregistrons :</p>
           <ul>
-            <li>ta météo intérieure et ton tissu (les humeurs que tu notes) ;</li>
-            <li>ton journal, tes lettres et tous tes écrits ;</li>
-            <li>les lectures et outils que tu gardes pour plus tard ;</li>
-            <li>tes réponses à « Faire le point », qui ne sont pas conservées une fois le parcours terminé ;</li>
-            <li>tes réglages d’affichage (mode nuit, taille du texte) et les lectures que tu as marquées « ça m’a aidé ».</li>
+            <li>ton e-mail et ton pseudo ;</li>
+            <li>ton mot de passe, sous une forme chiffrée que personne ne peut relire ;</li>
+            <li>si tu utilises Google : l’identifiant que Google nous transmet, avec ton e-mail et ton prénom ;</li>
+            <li>ce que tu gardes dans Mon espace : ta météo, tes écrits et tes favoris.</li>
           </ul>
           <p>
-            Tu peux tout effacer d’un geste depuis <Link to="/mon-espace">Mon espace</Link>. Attention : sur un téléphone partagé, une autre personne qui utilise le même navigateur pourrait les voir. Nos conseils
-            pour <Link to="/navigation-sure">naviguer en sécurité</Link> t’expliquent comment l’éviter.
+            L’équipe ne consulte pas Mon espace. Un cookie garde ta connexion ouverte 30 jours, il ne sert à rien d’autre. Tu peux supprimer ton compte d’un geste dans <Link to="/mon-espace">Mon espace</Link> :
+            tout est effacé tout de suite. Sur un téléphone partagé, pense à te déconnecter (<Link to="/navigation-sure">naviguer en sécurité</Link>).
           </p>
+          <p>Faire le point, tes réglages d’affichage et les lectures marquées « ça m’a aidé » restent seulement dans ton navigateur.</p>
         </SectionTexte>
 
         <SectionTexte id="questions" titre="Les questions que tu nous envoies">
@@ -69,8 +69,8 @@ export default function Confidentialite() {
             la réponse du ou de la professionnel·le. N’y mets aucune information qui permettrait de te reconnaître.
           </p>
           <p>
-            <strong>Question confidentielle.</strong> Seuls ton texte et la date sont enregistrés. Elle n’est lue que par le ou la professionnel·le chargé·e de te répondre. Tu reçois un code de suivi : nous n’en gardons
-            qu’une empreinte chiffrée, nous ne pouvons donc pas le retrouver si tu le perds. La question et sa réponse sont supprimées automatiquement 90 jours après l’envoi.
+            <strong>Question privée.</strong> Elle est rattachée à ton compte pour que tu lises la réponse dans Mon espace. Le ou la professionnel·le qui te répond voit seulement ton texte et la date, jamais ton
+            e-mail ni ton pseudo. La question et sa réponse sont supprimées automatiquement 90 jours après l’envoi.
           </p>
         </SectionTexte>
 
@@ -127,7 +127,7 @@ export default function Confidentialite() {
 
         <SectionTexte id="mineurs" titre="Si tu es mineur·e">
           <p>
-            Dhiki est pensé pour les jeunes dès 12 ans et ne demande aucune donnée d’identité. Si un message laisse penser qu’une personne est en danger immédiat, l’équipe suit la procédure de protection définie avec
+            Dhiki est pensé pour les jeunes dès 12 ans. Seul le compte demande un e-mail, et jamais ton nom. Si un message laisse penser qu’une personne est en danger immédiat, l’équipe suit la procédure de protection définie avec
             ses professionnel·les. Cette procédure sera détaillée ici avant la mise en ligne.
           </p>
         </SectionTexte>
@@ -135,14 +135,14 @@ export default function Confidentialite() {
         <SectionTexte id="droits" titre="Tes droits">
           <p>
             Conformément à la loi togolaise n° 2019-014 du 29 octobre 2019 relative à la protection des données à caractère personnel, tu peux demander l’accès, la rectification ou la suppression des informations te
-            concernant en écrivant à {mail}. Pour une question confidentielle, indique ton code de suivi : c’est le seul moyen de la retrouver.
+            concernant en écrivant à {mail}. Tu peux aussi supprimer toi-même ton compte et tout son contenu depuis Mon espace.
           </p>
         </SectionTexte>
 
         <SectionTexte id="securite" titre="Sécurité">
           <p>
-            Les échanges avec le site sont chiffrés (HTTPS). L’accès aux questions est limité aux personnes habilitées selon leur rôle, et les accès sensibles sont tracés, sans jamais enregistrer le contenu des
-            questions confidentielles.
+            Les échanges avec le site sont chiffrés (HTTPS). Les mots de passe sont chiffrés. L’accès aux questions est limité aux personnes habilitées selon leur rôle, et les accès sensibles sont tracés, sans jamais
+            enregistrer le contenu des questions privées.
           </p>
         </SectionTexte>
       </CorpsAvecSommaire>
