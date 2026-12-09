@@ -14,6 +14,7 @@ import { exigerCompte } from '../../lib/compte.js';
 import { meteoLocale, noterMeteo } from '../../lib/local.js';
 import { humeurDe } from '../../lib/meteo.js';
 import { accuseIntensite, ACCUSES, CONTEXTES, ETAPES, HUMEURS_LOURDES, MESSAGES, motIntensite, OUTIL_SUGGERE, REPONSES_AIDE } from './data.js';
+import { lienOutil } from '../../lib/outils.js';
 
 const INITIAL = {
   humeur: null,
@@ -347,7 +348,9 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
   const contextes = CONTEXTES.filter((c) => rep.contextes.includes(c.id));
   const slugsThemes = [...new Set([...humeur.rubriques, ...contextes.flatMap((c) => c.rubriques)])].slice(0, 2);
   const themes = slugsThemes.map((s) => (rubriques ?? []).find((r) => r.slug === s)).filter(Boolean);
-  const outil = (exercices ?? []).find((e) => e.slug === OUTIL_SUGGERE[humeur.id]);
+  const [slugOutil, choixOutil] = OUTIL_SUGGERE[humeur.id];
+  const trouve = (exercices ?? []).find((e) => e.slug === slugOutil);
+  const outil = trouve && { ...trouve, choix: choixOutil };
   const date = new Date().toLocaleDateString('fr-FR', {
     weekday: 'long',
     day: 'numeric',
@@ -475,7 +478,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
           {outil ? (
             <CarteOutil exercice={outil} className="min-h-[230px]" />
           ) : (
-            <Link to={`/exercices/${OUTIL_SUGGERE[humeur.id]}`} className="carte-interactive flex min-h-[230px] flex-col justify-end p-6 font-semibold">
+            <Link to={lienOutil(slugOutil, choixOutil)} className="carte-interactive flex min-h-[230px] flex-col justify-end p-6 font-semibold">
               Essayer l’outil conseillé
             </Link>
           )}

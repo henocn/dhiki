@@ -7,7 +7,7 @@ import { ListeReponses, NavEtapes, texteDepuis, TitreEtape } from './commun.jsx'
  * Journal guidé (gratitude, émotions, relations) : une question par écran (config.questions).
  * Rien n'est enregistré sans le geste de la personne, à la fin.
  */
-export default function Journal({ exercice, onTerminer }) {
+export default function Journal({ exercice, selecteur, onTerminer }) {
   const questions = exercice.config?.questions ?? [];
   const [etape, setEtape] = useState(0);
   const [reponses, setReponses] = useState(() => questions.map(() => ''));
@@ -23,7 +23,7 @@ export default function Journal({ exercice, onTerminer }) {
           ? 'Mettre des mots sur ce qu’on vit, c’est déjà commencer à y voir plus clair. Prends un instant pour remarquer comment tu te sens maintenant.'
           : 'Même sans rien écrire, tu t’es posé ces questions. C’est déjà un vrai geste pour toi.',
         details: <ListeReponses elements={elements} />,
-        ecrit: nbEcrites ? { label: exercice.titre, contenu: texteDepuis(elements) } : null,
+        ecrit: nbEcrites ? { label: exercice.config?.titre ?? exercice.titre, contenu: texteDepuis(elements) } : null,
       });
       return;
     }
@@ -34,8 +34,11 @@ export default function Journal({ exercice, onTerminer }) {
 
   const q = questions[etape];
   const idChamp = `journal-${etape}`;
+  // Le thème se choisit avant d'écrire : ensuite on ne le change plus, pour ne rien perdre.
+  const vierge = etape === 0 && reponses.every((r) => !r.trim());
   return (
     <div className="grid gap-8">
+      {selecteur && vierge && <div className="[&>div]:justify-start">{selecteur}</div>}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <BandeTissee total={questions.length} courant={etape} className="w-full max-w-[220px]" libelle="Questions du journal" />
         <p className="text-[0.95rem] font-semibold text-ink-soft">
@@ -57,7 +60,7 @@ export default function Journal({ exercice, onTerminer }) {
         />
         <p className="flex items-center gap-2 text-[0.92rem] text-ink-soft">
           <Lock size={15} aria-hidden="true" />
-          Ce que tu écris ne quitte pas ton téléphone. Tu peux laisser vide.
+          Rien n’est gardé sans ton accord. Tu peux laisser vide.
         </p>
       </div>
 

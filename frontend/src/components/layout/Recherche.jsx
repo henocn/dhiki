@@ -3,10 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { api } from '../../lib/api.js';
+import { RESPIRER_CALME } from '../../lib/outils.js';
 
 const RACCOURCIS = [
   { libelle: 'Faire le point (2 min)', to: '/faire-le-point', icone: Compass },
-  { libelle: 'Respirer pour me calmer', to: '/exercices/respiration-4-7-8', icone: Wind },
+  { libelle: 'Respirer pour me calmer', to: RESPIRER_CALME, icone: Wind },
   { libelle: 'Poser une question confidentielle', to: '/questions', icone: BookOpen },
   { libelle: 'Trouver de l’aide', to: '/aide', icone: Compass },
 ];

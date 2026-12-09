@@ -4,16 +4,13 @@ import { CarteOutil, EtatErreur, EtatVide, FilKente } from '../components/ui.jsx
 import { useApi } from '../lib/api.js';
 import { BESOINS, besoinDe } from '../lib/themes.js';
 
-// Exercice réservé aux moments de crise : proposé à part, jamais mélangé à la liste.
-const SLUG_URGENCE = 'respiration-urgence';
-
 // Page « Outils » : tous les exercices rangés par besoin, avec un filtre.
 export default function Outils() {
   const [params, setParams] = useSearchParams();
   const { data: exercices, error, loading, reload } = useApi('/exercices');
   const filtre = BESOINS.some((b) => b.id === params.get('besoin')) ? params.get('besoin') : null;
 
-  const groupes = BESOINS.map((b) => ({ ...b, exercices: (exercices ?? []).filter((e) => e.slug !== SLUG_URGENCE && besoinDe(e.type).id === b.id) })).filter((g) => g.exercices.length > 0);
+  const groupes = BESOINS.map((b) => ({ ...b, exercices: (exercices ?? []).filter((e) => besoinDe(e.type).id === b.id) })).filter((g) => g.exercices.length > 0);
   const visibles = filtre ? groupes.filter((g) => g.id === filtre) : groupes;
 
   // Applique (ou retire) un filtre par besoin, gardé dans l'URL.

@@ -8,6 +8,7 @@ import { besoinDe, DUREES_TYPE, themeDe } from '../lib/themes.js';
 import Embleme from './illustrations/Emblemes.jsx';
 import MotifOutil from './illustrations/MotifOutil.jsx';
 import { Motif } from './illustrations/Tissage.jsx';
+import { lienOutil } from '../lib/outils.js';
 
 /* ───────────── États ───────────── */
 
@@ -245,7 +246,7 @@ export function CarteOutil({ exercice, detail, className = '' }) {
   const t = themeDe(exercice.rubrique?.slug);
   return (
     <Link
-      to={`/exercices/${exercice.slug}`}
+      to={lienOutil(exercice.slug, exercice.choix)}
       className={`group flex h-full min-h-[17rem] flex-col rounded-(--radius-panel) p-6 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1.5 active:scale-[0.985] ${className}`}
       style={{ background: t.teinte, color: t.encre }}
     >

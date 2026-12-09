@@ -6,6 +6,7 @@ import { Chargement, EtatErreur } from '../components/ui.jsx';
 import { ECOUTE, lienWhatsApp, SECOURS } from '../content/aide.js';
 import { useApi } from '../lib/api.js';
 import { quitterLeSite } from '../lib/quitter.js';
+import { RESPIRER_CALME } from '../lib/outils.js';
 
 /*
  * Page « Trouver de l'aide » : écran sourd (indigo profond, peu de couleur), les secours d'abord.
@@ -142,7 +143,7 @@ function ParlerAQuelquun() {
       titre: 'Respirer 2 minutes',
       texte: 'Pour faire redescendre la vague, là, tout de suite. Un guide à suivre des yeux.',
       action: (
-        <Link to="/exercices/respiration-urgence" className="lien inline-flex min-h-11 items-center gap-1.5">
+        <Link to={RESPIRER_CALME} className="lien inline-flex min-h-11 items-center gap-1.5">
           Commencer
           <ArrowRight size={17} aria-hidden="true" />
         </Link>

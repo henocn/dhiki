@@ -91,8 +91,8 @@ function SonAmbiance({ enCours }) {
  * de la phase en cours, et chaque cycle terminé tisse un carré.
  * Le compte à rebours reste lisible en texte quand les animations sont réduites.
  */
-export default function Respiration({ exercice, onTerminer }) {
-  const { phases = [], cycles = 4, sousTitre } = exercice.config ?? {};
+export default function Respiration({ exercice, selecteur, onTerminer }) {
+  const { phases = [], cycles = 4, libelle } = exercice.config ?? {};
   // La scène s'affiche tout de suite ; la séance ne part qu'après « Commencer ».
   const [demarre, setDemarre] = useState(false);
   const [actif, setActif] = useState(false);
@@ -107,7 +107,7 @@ export default function Respiration({ exercice, onTerminer }) {
     setActif(false);
     onTerminer({
       titre: 'Ton souffle a ralenti.',
-      texte: `Tu as respiré ${cycles} cycle${cycles > 1 ? 's' : ''} complets. Ton corps a reçu le signal qu’il peut se calmer.`,
+      texte: `Tu as respiré ${cycles} cycles. Remarque comment tu te sens maintenant.`,
     });
   }, [etat.fini, cycles, onTerminer]);
 
@@ -136,7 +136,7 @@ export default function Respiration({ exercice, onTerminer }) {
     <div className="grid justify-items-center gap-8 text-center">
       <div className="grid gap-2">
         <h2 className="text-[clamp(1.5rem,3.4vw,2.1rem)] font-bold text-white">{exercice.titre}</h2>
-        {sousTitre && <p className="text-white/65">{sousTitre}</p>}
+        {!demarre && selecteur ? <div className="mt-2">{selecteur}</div> : libelle && <p className="text-white/65">{libelle}</p>}
       </div>
 
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)] sm:aspect-[16/9] lg:aspect-[2.3/1]">

@@ -56,17 +56,17 @@ export function motIntensite(valeur) {
   return 'Énormément';
 }
 
-// Outil suggéré pour chaque météo (slug d'exercice).
+// Outil suggéré pour chaque météo : [slug d'exercice, choix éventuel].
 export const OUTIL_SUGGERE = {
-  rayonnant: 'gratitude',
-  serein: 'gratitude',
-  mitige: 'journal-emotions',
-  fatigue: 'respiration-sommeil',
-  anxieux: 'respiration-4-7-8',
-  perdu: 'valeurs',
-  triste: 'journal-emotions',
-  colere: 'respiration-colere',
-  sansEspoir: 'respiration-urgence',
+  rayonnant: ['journal', 'gratitude'],
+  serein: ['journal', 'gratitude'],
+  mitige: ['journal', 'emotions'],
+  fatigue: ['respirer', 'calme'],
+  anxieux: ['respirer', 'calme'],
+  perdu: ['valeurs'],
+  triste: ['journal', 'emotions'],
+  colere: ['respirer', 'colere'],
+  sansEspoir: ['respirer', 'calme'],
 };
 
 /* Trois niveaux par humeur : faible (1-3), modéré (4-6), fort (7-10). À faire valider par un·e professionnel·le. */

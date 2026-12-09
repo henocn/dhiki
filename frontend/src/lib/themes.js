@@ -40,9 +40,9 @@ export function besoinDe(type) {
 
 // Durée lisible d'un exercice à partir de sa méta (« 3 min ») ou de son type.
 export const DUREES_TYPE = {
-  respiration: '2-3 min',
+  respiration: '2 min',
   ancrage: '3 min',
-  scan: '4 min',
+  scan: '3 min',
   journal: '5 min',
   ecriture: '10 min',
   valeurs: '5 min',

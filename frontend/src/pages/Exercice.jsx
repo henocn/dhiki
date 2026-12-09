@@ -1,9 +1,10 @@
 import { ArrowRight, Clock, TriangleAlert, X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import FinExercice from '../components/parcours/FinExercice.jsx';
 import { EtatErreur, Modale } from '../components/ui.jsx';
 import Ancrage from '../exercices/Ancrage.jsx';
+import { ChoixOutil } from '../exercices/commun.jsx';
 import { AVERTISSEMENTS, INTROS } from '../exercices/data.js';
 import Ecriture from '../exercices/Ecriture.jsx';
 import Journal from '../exercices/Journal.jsx';
@@ -13,6 +14,7 @@ import Respiration from '../exercices/Respiration.jsx';
 import Scan from '../exercices/Scan.jsx';
 import Valeurs from '../exercices/Valeurs.jsx';
 import { useApi } from '../lib/api.js';
+import { FUSIONS, lienOutil } from '../lib/outils.js';
 import { besoinDe, DUREES_TYPE } from '../lib/themes.js';
 
 const COMPOSANTS = {
@@ -103,14 +105,23 @@ function Explications({ exercice, sombre }) {
 /*
  * Lecteur d'un outil : on arrive directement sur l'exercice (le bouton « ? » l'explique au besoin) → fin.
  * Les outils minutés (respiration, scan, minuteur) se font dans un écran tamisé.
+ * Un outil regroupé (config.choix) reçoit le choix de l'adresse (?choix=…) fondu dans sa config, et un sélecteur.
  */
-function Lecteur({ exercice }) {
+function Lecteur({ exercice: base }) {
+  const [params, setParams] = useSearchParams();
+  const options = base.config?.choix ?? [];
+  const choix = options.find((c) => c.id === params.get('choix')) ?? options[0] ?? null;
+  const exercice = useMemo(() => (choix ? { ...base, config: { ...base.config, ...choix } } : base), [base, choix]);
   const [phase, setPhase] = useState('en-cours');
   const [resume, setResume] = useState(null);
   const [session, setSession] = useState(0);
   const Composant = COMPOSANTS[exercice.type];
   const sombre = Boolean(INTROS[exercice.type]?.sombre) && phase !== 'fin';
   const fallback = exercice.rubrique ? `/rubriques/${exercice.rubrique.slug}` : '/outils';
+  const selecteur =
+    options.length > 1 ? (
+      <ChoixOutil options={options} valeur={choix.id} onChoisir={(id) => setParams({ choix: id }, { replace: true })} libelle="Choisir" sombre={sombre} />
+    ) : null;
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -147,7 +158,7 @@ function Lecteur({ exercice }) {
         {phase === 'en-cours' && (
           <div className="animate-fondu pb-6">
             <h1 className="sr-only">{exercice.titre}</h1>
-            <Composant key={session} exercice={exercice} sombre={sombre} onTerminer={terminer} />
+            <Composant key={`${session}-${choix?.id}`} exercice={exercice} sombre={sombre} selecteur={selecteur} onTerminer={terminer} />
           </div>
         )}
         {phase === 'fin' && resume && <FinExercice exercice={exercice} resume={resume} onRecommencer={recommencer} />}
@@ -159,7 +170,11 @@ function Lecteur({ exercice }) {
 // Page d'un outil : charge sa définition depuis l'API puis lance le lecteur.
 export default function Exercice() {
   const { slug } = useParams();
-  const { data: exercice, error, loading, reload } = useApi(`/exercices/${encodeURIComponent(slug)}`);
+  const fusion = FUSIONS[slug];
+  const { data: exercice, error, loading, reload } = useApi(fusion ? null : `/exercices/${encodeURIComponent(slug)}`);
+
+  // Ancienne adresse d'un outil regroupé : on ouvre la page commune sur le bon choix.
+  if (fusion) return <Navigate to={lienOutil(slug)} replace />;
 
   if (loading || (!exercice && !error)) {
     return (

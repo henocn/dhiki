@@ -8,6 +8,7 @@ import { useUrgence } from '../components/urgence/UrgenceContext.jsx';
 import { CarteOutil, dureeDe, EtatErreur, EtatVide, FilKente, LigneArticle, NoteEpinglee } from '../components/ui.jsx';
 import { useApi } from '../lib/api.js';
 import { themeDe } from '../lib/themes.js';
+import { lienOutil, RESPIRER_CALME } from '../lib/outils.js';
 
 // Thèmes qui demandent une note d'avertissement avant le contenu.
 const NOTES_SENSIBLES = {
@@ -138,7 +139,7 @@ function NoteSensible({ note }) {
         <div className="grid gap-4 border-t border-line px-5 py-5 sm:px-6">
           <p className="max-w-[65ch] text-ink-soft">{note.texte}</p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/exercices/respiration-urgence" className="btn btn-contour btn-sm">
+            <Link to={RESPIRER_CALME} className="btn btn-contour btn-sm">
               <Wind size={16} aria-hidden="true" />
               Respirer 2 minutes
             </Link>
@@ -157,7 +158,7 @@ function PourCommencer({ article, exercice }) {
   if (!article && !exercice) return null;
   const etapes = [
     article && { to: `/articles/${article.slug}`, verbe: 'Lire', titre: article.titre, detail: article.dureeLectureMin ? `${article.dureeLectureMin} min` : 'Lecture courte' },
-    exercice && { to: `/exercices/${exercice.slug}`, verbe: 'Essayer', titre: exercice.titre, detail: `${dureeDe(exercice)} min` },
+    exercice && { to: lienOutil(exercice.slug, exercice.choix), verbe: 'Essayer', titre: exercice.titre, detail: `${dureeDe(exercice)} min` },
   ].filter(Boolean);
   return (
     <section className="conteneur pt-14 sm:pt-20" aria-labelledby="commencer-titre">

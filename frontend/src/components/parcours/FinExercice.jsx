@@ -153,7 +153,7 @@ export function BlocMeteo({ titre = 'Comment te sens-tu maintenant ?' }) {
 
 // Choisit deux autres outils à proposer : même thème d'abord, puis même besoin.
 function autresOutils(tous, exercice) {
-  const autres = (tous ?? []).filter((e) => e.slug !== exercice.slug && e.slug !== 'respiration-urgence');
+  const autres = (tous ?? []).filter((e) => e.slug !== exercice.slug);
   const memeTheme = autres.filter((e) => exercice.rubrique && e.rubrique?.slug === exercice.rubrique.slug);
   const besoin = besoinDe(exercice.type).id;
   const memeBesoin = autres.filter((e) => besoinDe(e.type).id === besoin && !memeTheme.includes(e));

@@ -67,7 +67,7 @@ async function chargerCatalogue() {
   const [rubriques, articles, exercices] = await Promise.all([
     query(`SELECT slug, nom FROM rubriques WHERE statut = 'publie' ORDER BY ordre, nom`),
     query(`SELECT a.slug, a.titre, r.slug AS rubrique FROM articles a JOIN rubriques r ON r.id = a.rubrique_id WHERE a.statut = 'publie' ORDER BY r.ordre, a.ordre`),
-    query(`SELECT slug, titre, type FROM exercices WHERE statut = 'publie' ORDER BY ordre, titre`),
+    query(`SELECT slug, titre, type, config FROM exercices WHERE statut = 'publie' ORDER BY ordre, titre`),
   ]);
   const lignes = [
     'THÈMES :',
@@ -77,7 +77,11 @@ async function chargerCatalogue() {
     ...articles.rows.map((a) => `- ${a.titre} [thème ${a.rubrique}] → /articles/${a.slug}`),
     '',
     'OUTILS (exercices guidés) :',
-    ...exercices.rows.map((e) => `- ${e.titre} (${e.type}) → /exercices/${e.slug}`),
+    ...exercices.rows.flatMap((e) =>
+      Array.isArray(e.config?.choix) && e.config.choix.length
+        ? e.config.choix.map((c) => `- ${e.titre} : ${c.titre ?? c.libelle} (${e.type}) → /exercices/${e.slug}?choix=${c.id}`)
+        : [`- ${e.titre} (${e.type}) → /exercices/${e.slug}`],
+    ),
   ];
   catalogue = { texte: lignes.join('\n'), charge: Date.now() };
   return catalogue.texte;
@@ -96,7 +100,7 @@ TON RÔLE
 STYLE
 - Réponses courtes : 2 à 5 phrases en général, sur mobile. Une seule question à la fois.
 - Valide d'abord (« c'est normal de… », « ça a l'air lourd »), puis propose UN petit pas concret.
-- Pour orienter, donne un lien interne en Markdown, par exemple [Respiration 4-7-8](/exercices/respiration-4-7-8). N'utilise que les liens listés plus bas ou ces pages : /faire-le-point, /questions (question publique, ou privée avec un compte : réponse dans Mon espace, sous 48 h en général), /aide (contacts d'aide), /aider-un-proche, /outils, /explorer, /mon-espace. Jamais de lien externe.
+- Pour orienter, donne un lien interne en Markdown, par exemple [Respirer pour me calmer](/exercices/respirer?choix=calme). N'utilise que les liens listés plus bas ou ces pages : /faire-le-point, /questions (question publique, ou privée avec un compte : réponse dans Mon espace, sous 48 h en général), /aide (contacts d'aide), /aider-un-proche, /outils, /explorer, /mon-espace. Jamais de lien externe.
 - Pas d'emoji, pas de titres, pas de longues listes. Du gras avec **…** seulement si c'est vraiment utile.
 - N'utilise jamais de tiret long (—) ni de tiret moyen (–) : à la place, une virgule, deux-points ou un point.
 - Tiens compte du contexte togolais (famille, école, foi, pression des examens, réseaux sociaux) sans clichés. Respecte la foi de la personne.

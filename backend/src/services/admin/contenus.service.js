@@ -34,7 +34,7 @@ export async function listRubriquesAdmin() {
     SELECT r.id, r.slug, r.nom, r.statut, r.ordre, r.couleur_fond AS "couleurFond", r.couleur_trait AS "couleurTrait",
            (SELECT count(*) FROM articles a WHERE a.rubrique_id = r.id AND a.statut <> 'archive')::int AS "nbArticles",
            (SELECT count(*) FROM articles a WHERE a.rubrique_id = r.id AND a.statut = 'publie')::int AS "nbArticlesPublies",
-           (SELECT count(*) FROM exercices e WHERE e.rubrique_id = r.id AND e.statut = 'publie')::int AS "nbExercices",
+           (SELECT count(*) FROM exercices e WHERE e.statut = 'publie' AND (e.rubrique_id = r.id OR e.config->'choix' @> jsonb_build_array(jsonb_build_object('rubrique', r.slug::text))))::int AS "nbExercices",
            (SELECT count(*) FROM temoignages t WHERE t.rubrique_id = r.id AND t.statut = 'publie')::int AS "nbTemoignages"
     FROM rubriques r
     ORDER BY r.ordre, r.nom

@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import Tissage, { aleatoire } from '../../components/illustrations/Tissage.jsx';
+import { lienOutil } from '../../lib/outils.js';
 
 /*
  * Ouverture de l'accueil : le ciel de Lomé au-dessus de la lagune, à l'heure où la personne arrive.
@@ -271,7 +272,7 @@ export default function Ouverture() {
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
           {moment === 'nuit' ? (
-            <Link to="/exercices/respiration-sommeil" className="lien-clair">
+            <Link to={lienOutil('respirer', 'sommeil')} className="lien-clair">
               Un exercice pour t’endormir
             </Link>
           ) : null}

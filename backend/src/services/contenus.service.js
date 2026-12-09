@@ -13,7 +13,7 @@ export async function listRubriques() {
     SELECT r.slug, r.nom, r.introduction, r.accroche, r.image_url AS "imageUrl",
            r.couleur_fond AS "couleurFond", r.couleur_trait AS "couleurTrait", r.icone_svg AS "iconeSvg",
            (SELECT count(*) FROM articles a WHERE a.rubrique_id = r.id AND a.statut = 'publie')::int AS "nbArticles",
-           (SELECT count(*) FROM exercices e WHERE e.rubrique_id = r.id AND e.statut = 'publie')::int AS "nbExercices"
+           (SELECT count(*) FROM exercices e WHERE e.statut = 'publie' AND (e.rubrique_id = r.id OR e.config->'choix' @> jsonb_build_array(jsonb_build_object('rubrique', r.slug::text))))::int AS "nbExercices"
     FROM rubriques r
     WHERE r.statut = 'publie'
     ORDER BY r.ordre, r.nom
@@ -45,10 +45,14 @@ export async function getRubrique(slug) {
        ORDER BY a.ordre, a.titre`,
       [rubrique.id],
     ),
+    // Un outil à choix (Respirer, Journal) apparaît aussi dans les thèmes de ses choix, ouvert sur le bon.
     query(
-      `SELECT slug, type, titre, meta, description
-       FROM exercices WHERE rubrique_id = $1 AND statut = 'publie' ORDER BY ordre, titre`,
-      [rubrique.id],
+      `SELECT e.slug, e.type, e.titre, e.meta, e.description,
+              (SELECT c->>'id' FROM jsonb_array_elements(COALESCE(e.config->'choix', '[]'::jsonb)) c WHERE c->>'rubrique' = $2 LIMIT 1) AS choix
+       FROM exercices e
+       WHERE e.statut = 'publie' AND (e.rubrique_id = $1 OR e.config->'choix' @> jsonb_build_array(jsonb_build_object('rubrique', $2::text)))
+       ORDER BY e.ordre, e.titre`,
+      [rubrique.id, rubrique.slug],
     ),
     query(
       `SELECT citation, auteur_libelle AS "auteurLibelle"

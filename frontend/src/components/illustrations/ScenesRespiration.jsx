@@ -13,19 +13,11 @@ import { aleatoire } from './Tissage.jsx';
  * Le dessin vit dans un cadre 800 × 450 ; l'essentiel reste au centre, lisible même recadré sur mobile.
  */
 
-export const SCENE_PAR_EXERCICE = {
-  'respiration-4-7-8': 'lagune',
-  'respiration-sommeil': 'nuit',
-  'respiration-concentration': 'collines',
-  'respiration-colere': 'baobab',
-  'respiration-urgence': 'vagues',
-};
 const ORDRE = ['lagune', 'vagues', 'collines', 'baobab', 'nuit'];
 
-// Scène d'un exercice : celle prévue, sinon une scène stable tirée de son slug.
+// Scène d'un exercice : celle prévue dans sa config (choix du rythme), sinon une scène stable tirée de son slug.
 export function sceneDe(exercice) {
   if (exercice?.config?.scene && ORDRE.includes(exercice.config.scene)) return exercice.config.scene;
-  if (SCENE_PAR_EXERCICE[exercice?.slug]) return SCENE_PAR_EXERCICE[exercice.slug];
   const h = [...(exercice?.slug ?? '')].reduce((s, c) => s + c.charCodeAt(0), 0);
   return ORDRE[h % ORDRE.length];
 }

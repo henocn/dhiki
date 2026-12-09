@@ -5,10 +5,10 @@
  * sombre = écran tamisé (indigo profond) pour les outils minutés ; sinon fond papier pour écrire.
  */
 export const INTROS = {
-  respiration: { sombre: true, deroule: 'Laisse-toi guider par la scène : le soleil, la vague ou le cerf-volant monte quand tu inspires, reste en suspens quand tu retiens, redescend quand tu expires. Le compte à rebours s’affiche aussi en texte.' },
+  respiration: { sombre: true, deroule: 'Choisis ton rythme, puis laisse-toi guider par la scène : le soleil, la vague ou le cerf-volant monte quand tu inspires, reste en suspens quand tu retiens, redescend quand tu expires. Le compte à rebours s’affiche aussi en texte.' },
   ancrage: { sombre: false, deroule: 'Cinq sens, cinq petits écrans. Tu nommes ce que tu remarques autour de toi, sans chercher la bonne réponse.' },
   scan: { sombre: true, deroule: 'On parcourt ton corps zone par zone, une trentaine de secondes chacune. Installe-toi assis·e ou allongé·e.' },
-  journal: { sombre: false, deroule: 'Quelques questions, une à la fois. Écris autant ou aussi peu que tu veux : chaque réponse est facultative.' },
+  journal: { sombre: false, deroule: 'Choisis un thème, puis trois questions, une à la fois. Écris autant ou aussi peu que tu veux : chaque réponse est facultative.' },
   ecriture: { sombre: false, deroule: 'Une lettre à quelqu’un qui te manque. Pas besoin de bien écrire. À la fin, tu choisis de la garder ou de la laisser partir.' },
   valeurs: { sombre: false, deroule: 'Choisis cinq valeurs, range-les par importance, puis pense à un petit pas qui leur ressemble.' },
   ecoute: { sombre: false, deroule: 'Trois situations du quotidien. Tu choisis ta réponse, on t’explique pourquoi elle aide (ou moins). Ce n’est pas un examen.' },

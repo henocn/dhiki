@@ -5,6 +5,7 @@ import { api } from '../../lib/api.js';
 import { SECOURS } from '../../content/aide.js';
 import { useUrgence } from '../urgence/UrgenceContext.jsx';
 import { DhikiEnPied, DhikiTete } from './Mascotte.jsx';
+import { RESPIRER_CALME } from '../../lib/outils.js';
 
 const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 const MAX_HISTORIQUE = 28; // + le nouveau message = 29 (le serveur en accepte 30)
@@ -19,7 +20,7 @@ const SUGGESTIONS = [
 // Orientation proposée quand l'IA n'est pas disponible (mode guidé, sans saisie libre).
 const PISTES = [
   { to: '/faire-le-point', libelle: 'Faire le point sur ce que je ressens', detail: '2 minutes, quelques questions', icone: Compass },
-  { to: '/exercices/respiration-urgence', libelle: 'Me calmer tout de suite', detail: 'Une respiration guidée', icone: Wind },
+  { to: RESPIRER_CALME, libelle: 'Me calmer tout de suite', detail: 'Une respiration guidée', icone: Wind },
   { to: '/questions', libelle: 'Poser ma question à un·e pro', detail: 'Anonyme et gratuit', icone: MessagesSquare },
   { to: '/aider-un-proche', libelle: 'Aider quelqu’un qui va mal', detail: 'Quoi dire, quoi éviter', icone: HeartHandshake },
 ];

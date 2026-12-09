@@ -267,7 +267,7 @@ function Ecrits() {
       {visibles.length === 0 ? (
         <p className="text-ink-soft">
           Rien d’écrit pour l’instant.{' '}
-          <Link to="/exercices/journal-emotions" className={petitLien}>
+          <Link to="/exercices/journal" className={petitLien}>
             Écrire dans le journal
           </Link>
         </p>

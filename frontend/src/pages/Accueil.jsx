@@ -108,7 +108,7 @@ function OutilsExpress() {
       ) : (
         <ul className="masquer-defilement flex snap-x snap-mandatory scroll-px-[max(1.25rem,calc((100%-1240px)/2+2rem))] gap-4 overflow-x-auto px-[max(1.25rem,calc((100%-1240px)/2+2rem))] pt-2 pb-6">
           {exercices
-            .filter((e) => e.rubrique && e.slug !== 'respiration-urgence')
+            .filter((e) => e.rubrique)
             .slice(0, 10)
             .map((e) => (
               <li key={e.slug} className="w-[72vw] max-w-[270px] shrink-0 snap-start">

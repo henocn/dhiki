@@ -7,6 +7,30 @@ import { useEffect, useRef } from 'react';
  * resume = { titre, texte, details?: ReactNode, ecrit?: { label, contenu } }.
  */
 
+// Choix d'un outil regroupé (rythme de respiration, thème du journal) : une rangée de puces.
+export function ChoixOutil({ options, valeur, onChoisir, libelle, sombre = false }) {
+  return (
+    <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={libelle}>
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={valeur === o.id}
+          onClick={() => onChoisir(o.id)}
+          className={
+            sombre
+              ? `min-h-11 rounded-full px-4 text-[0.95rem] font-semibold transition-colors ${valeur === o.id ? "bg-white text-indigo-deep" : "bg-white/10 text-white/80 hover:bg-white/18"}`
+              : "puce"
+          }
+        >
+          {o.libelle}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // Titre d'une étape : reçoit le focus à chaque changement pour les lecteurs d'écran.
 export function TitreEtape({ children, sousTitre, sombre = false, cle, className = '' }) {
   const ref = useRef(null);

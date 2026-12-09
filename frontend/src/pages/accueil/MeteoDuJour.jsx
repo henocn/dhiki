@@ -8,18 +8,19 @@ import { exigerCompte, useCompte } from '../../lib/compte.js';
 import { meteoLocale, noterMeteo } from '../../lib/local.js';
 import { ACCUEILS, HUMEURS } from '../../lib/meteo.js';
 import { themeDe } from '../../lib/themes.js';
+import { lienOutil, RESPIRER_CALME } from '../../lib/outils.js';
 
 // Un geste concret proposé pour chaque météo.
 const GESTES = {
-  rayonnant: { titre: 'Note trois choses qui t’ont fait du bien', to: '/exercices/gratitude', icone: PenLine },
-  serein: { titre: 'Garde une trace de ce moment', to: '/exercices/gratitude', icone: PenLine },
-  mitige: { titre: 'Mettre des mots sur ce que tu ressens', to: '/exercices/journal-emotions', icone: PenLine },
-  fatigue: { titre: 'Respiration douce pour récupérer', to: '/exercices/respiration-sommeil', icone: Wind },
-  anxieux: { titre: 'Respiration 4-7-8, 2 minutes', to: '/exercices/respiration-4-7-8', icone: Wind },
+  rayonnant: { titre: 'Note trois choses qui t’ont fait du bien', to: lienOutil('journal', 'gratitude'), icone: PenLine },
+  serein: { titre: 'Garde une trace de ce moment', to: lienOutil('journal', 'gratitude'), icone: PenLine },
+  mitige: { titre: 'Mettre des mots sur ce que tu ressens', to: lienOutil('journal', 'emotions'), icone: PenLine },
+  fatigue: { titre: 'Respirer doucement, 2 minutes', to: RESPIRER_CALME, icone: Wind },
+  anxieux: { titre: 'Respirer pour te calmer, 2 minutes', to: RESPIRER_CALME, icone: Wind },
   perdu: { titre: 'Retrouver ce qui compte pour toi', to: '/exercices/valeurs', icone: Sparkles },
-  triste: { titre: 'Écrire ce qui pèse, pour toi seul·e', to: '/exercices/journal-emotions', icone: PenLine },
-  colere: { titre: 'Faire redescendre la colère en 3 minutes', to: '/exercices/respiration-colere', icone: Wind },
-  sansEspoir: { titre: 'Respirer, juste maintenant', to: '/exercices/respiration-urgence', icone: Wind },
+  triste: { titre: 'Écrire ce qui pèse, pour toi seul·e', to: lienOutil('journal', 'emotions'), icone: PenLine },
+  colere: { titre: 'Faire redescendre la colère, 2 minutes', to: lienOutil('respirer', 'colere'), icone: Wind },
+  sansEspoir: { titre: 'Respirer, juste maintenant', to: RESPIRER_CALME, icone: Wind },
 };
 
 const NOMS_THEMES = {

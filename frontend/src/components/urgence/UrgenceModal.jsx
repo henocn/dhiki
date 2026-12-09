@@ -5,6 +5,7 @@ import { ECOUTE, LIENS_PROCHE, lienWhatsApp, SECOURS } from '../../content/aide.
 import { api } from '../../lib/api.js';
 import { Modale } from '../ui.jsx';
 import { useUrgence } from './UrgenceContext.jsx';
+import { RESPIRER_CALME } from '../../lib/outils.js';
 
 const VIDE = { prenom: '', procheNom: '', procheLien: '', procheTelephone: '', message: '', consentement: false };
 
@@ -57,7 +58,7 @@ export default function UrgenceModal() {
           <div className="mt-5 grid gap-3">
             <Option icone={Users} titre="Quelqu’un que je connais" texte="On appelle la personne de ton choix pour qu’elle vienne vers toi, avec tact." onClick={() => setEtape('proche')} />
             <Option icone={Ear} titre="Quelqu’un que je ne connais pas" texte="Un·e professionnel·le t’écoute, sans jugement et sans ton nom." onClick={choisirPro} />
-            <Link to="/exercices/respiration-urgence" onClick={fermerUrgence} className="group flex items-center gap-4 rounded-2xl bg-white/6 p-4 text-left ring-1 ring-white/10 transition-colors hover:bg-white/10">
+            <Link to={RESPIRER_CALME} onClick={fermerUrgence} className="group flex items-center gap-4 rounded-2xl bg-white/6 p-4 text-left ring-1 ring-white/10 transition-colors hover:bg-white/10">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-lagoon/20 text-lagoon">
                 <Wind size={22} aria-hidden="true" />
               </span>
@@ -80,7 +81,7 @@ export default function UrgenceModal() {
             Quelqu’un de l’équipe va appeler cette personne dès que possible. En attendant, reste dans un endroit où tu te sens en sécurité.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link to="/exercices/respiration-urgence" onClick={fermerUrgence} className="btn btn-gold">
+            <Link to={RESPIRER_CALME} onClick={fermerUrgence} className="btn btn-gold">
               <Wind size={18} aria-hidden="true" />
               Respirer en attendant
             </Link>

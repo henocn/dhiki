@@ -1,0 +1,21 @@
+-- Une seule page par technique : les 5 respirations deviennent « Respirer » (un rythme au choix),
+-- les 3 journaux deviennent « Journal » (un thème au choix). Les anciens liens sont redirigés par le site.
+
+DELETE FROM exercices WHERE slug IN ('respiration-4-7-8', 'respiration-sommeil', 'respiration-concentration', 'respiration-colere', 'respiration-urgence', 'journal-emotions', 'gratitude', 'journal-relations');
+
+INSERT INTO exercices (slug, rubrique_id, type, titre, meta, description, config, ordre, statut)
+VALUES ('respirer', (SELECT id FROM rubriques WHERE slug = 'anxiete'), 'respiration', 'Respirer', 'Exercice guidé · 2 min',
+        'Choisis ce dont tu as besoin, puis laisse la scène guider ton souffle pendant deux minutes.',
+        '{"choix":[{"id":"calme","libelle":"Me calmer","rubrique":"anxiete","scene":"vagues","cycles":12,"phases":[{"dur":4,"label":"Inspire"},{"dur":6,"label":"Expire"}]},{"id":"colere","libelle":"Quand la colère monte","rubrique":"emotions","scene":"baobab","cycles":9,"phases":[{"dur":4,"label":"Inspire"},{"dur":1,"label":"Retiens"},{"dur":8,"label":"Expire"}]},{"id":"sommeil","libelle":"M’endormir (4-7-8)","rubrique":"sommeil","scene":"nuit","cycles":6,"phases":[{"dur":4,"label":"Inspire"},{"dur":7,"label":"Retiens"},{"dur":8,"label":"Expire"}]},{"id":"recentrer","libelle":"Me recentrer","rubrique":"concentration","scene":"collines","cycles":7,"phases":[{"dur":4,"label":"Inspire"},{"dur":4,"label":"Retiens"},{"dur":4,"label":"Expire"},{"dur":4,"label":"Pause"}]}]}'::jsonb, 0, 'publie')
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO exercices (slug, rubrique_id, type, titre, meta, description, config, ordre, statut)
+VALUES ('journal', (SELECT id FROM rubriques WHERE slug = 'emotions'), 'journal', 'Journal', 'Exercice · 5 min',
+        'Trois questions, une à la fois, pour mettre des mots sur ce que tu vis.',
+        '{"choix":[{"id":"emotions","libelle":"Mes émotions","titre":"Journal des émotions","rubrique":"emotions","questions":[{"question":"Comment tu te sens en ce moment ? Essaie de nommer l''émotion (pas seulement \"bien\" ou \"mal\").","indication":"Je ressens de la… (joie, tristesse, colère, inquiétude, vide, confusion…)"},{"question":"Qu''est-ce qui a le plus influencé ton état aujourd''hui, un événement, une pensée, une personne ?","indication":"Ce qui a marqué ma journée…"},{"question":"Qu''est-ce dont tu as besoin là, maintenant ? Du repos, du contact, de la solitude, de te bouger ?","indication":"Ce dont j''ai besoin…"}]},{"id":"gratitude","libelle":"Ce qui m’a fait du bien","titre":"Journal de gratitude","rubrique":"confiance","questions":[{"question":"Qu''est-ce qui s''est passé de bien aujourd''hui, même quelque chose de tout petit ?","indication":"Même une tasse de thé chaud, un sourire reçu, un moment calme…"},{"question":"Quelle qualité as-tu utilisée aujourd''hui, ta patience, ta générosité, ta persévérance ?","indication":"Aujourd''hui j''ai été…"},{"question":"Pour quelle personne ou quelle chose es-tu reconnaissant·e aujourd''hui ?","indication":"Je suis reconnaissant·e pour…"}]},{"id":"relations","libelle":"Une relation","titre":"Journal des relations","rubrique":"relations","questions":[{"question":"Pense à une personne avec qui tu vis quelque chose en ce moment, une tension, une joie, une question. Qui est-ce et qu''est-ce qui se passe entre vous ?","indication":"C''est quelqu''un avec qui je… depuis…"},{"question":"Comment te sens-tu dans cette relation en ce moment ? Est-ce que tu te sens respecté·e, entendu·e, libre d''être toi-même ?","indication":"Dans cette relation, je me sens…"},{"question":"S''il y a une chose que tu aimerais que cette relation soit différente, qu''est-ce que ce serait ? Et y a-t-il quelque chose que toi tu peux changer ?","indication":"Ce que j''aimerais, c''est…"}]}]}'::jsonb, 1, 'publie')
+ON CONFLICT (slug) DO NOTHING;
+
+-- Textes plus justes (durées réelles, sans promesse d'efficacité).
+UPDATE exercices SET description = 'Quand l’anxiété monte, tes cinq sens te ramènent au présent, un à la fois.' WHERE slug = 'ancrage-5';
+UPDATE exercices SET description = 'Apprendre à écouter sans interrompre ni juger. Trois situations tirées au hasard pour t’entraîner.' WHERE slug = 'ecoute-active';
+UPDATE exercices SET meta = 'Méditation guidée · 3 min' WHERE slug = 'scan-corporel';
