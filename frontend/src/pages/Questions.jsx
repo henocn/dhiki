@@ -1,10 +1,9 @@
-import { ArrowRight, Check, ChevronDown, Clock, Copy, LifeBuoy, Search, Send, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Clock, Copy, Search, Send, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { codesLocaux, garderCode, oublierCode, restaurerCode } from '../components/parcours/codesQuestions.js';
 import { useToasts } from '../components/Toasts.jsx';
 import { Chargement, EtatErreur, EtatVide, Modale } from '../components/ui.jsx';
-import { useUrgence } from '../components/urgence/UrgenceContext.jsx';
 import { api } from '../lib/api.js';
 import { themeDe } from '../lib/themes.js';
 import { Motif } from '../components/illustrations/Tissage.jsx';
@@ -20,7 +19,7 @@ function messageErreur(error, contexte = 'envoi') {
   if (!error) return null;
   if (error.status === 429) {
     return contexte === 'envoi'
-      ? 'Tu as déjà envoyé plusieurs questions dans l’heure. Pour que chacun·e reçoive une réponse, on limite les envois. Ton brouillon est gardé : réessaie un peu plus tard.'
+      ? 'Tu as déjà envoyé plusieurs questions dans l’heure. Pour que chacun·e reçoive une réponse, on limite les envois. Réessaie un peu plus tard.'
       : 'Beaucoup de tentatives en peu de temps. Attends quelques minutes, puis réessaie.';
   }
   if (error.status === 404 && contexte === 'suivi') return 'Aucune question ne correspond à ce code, ou elle a expiré. Vérifie les lettres, sans espace en trop.';
@@ -47,7 +46,7 @@ export default function Questions() {
     if (TYPES.includes(demande)) setType(demande);
   }, [demande]);
 
-  // Ferme le formulaire (le brouillon reste gardé) et nettoie l'adresse.
+  // Ferme le formulaire et nettoie l'adresse.
   const fermer = useCallback(() => {
     setType(null);
     if (params.get('type')) setParams({}, { replace: true });
@@ -166,75 +165,42 @@ function Choix({ theme, titre, phrase, faits, apercu, action, onClick }) {
   );
 }
 
-// Lit un brouillon gardé pour la durée de la visite (sessionStorage, effacé par « Quitter ce site »).
-function lireBrouillon(type) {
-  try {
-    return JSON.parse(sessionStorage.getItem(`dhiki_brouillon_question_${type}`)) ?? { contenu: '', pseudo: '' };
-  } catch {
-    return { contenu: '', pseudo: '' };
-  }
-}
-
-// Formulaire d'une question : compteur, brouillon auto, attentes honnêtes, erreurs douces.
+// Formulaire d'une question : un champ, un compteur, un bouton.
 function Formulaire({ type, onEnvoye, onFermer }) {
-  const [brouillon, setBrouillon] = useState(() => lireBrouillon(type));
+  const [saisie, setSaisie] = useState({ contenu: '', pseudo: '' });
   const [etat, setEtat] = useState({ envoi: false, erreur: null });
-  const { ouvrirUrgence } = useUrgence();
-  const longueur = brouillon.contenu.trim().length;
+  const longueur = saisie.contenu.trim().length;
   const publique = type === 'publique';
 
-  useEffect(() => {
-    try {
-      const cle = `dhiki_brouillon_question_${type}`;
-      if (brouillon.contenu || brouillon.pseudo) sessionStorage.setItem(cle, JSON.stringify(brouillon));
-      else sessionStorage.removeItem(cle);
-    } catch {
-      /* stockage indisponible : pas de brouillon */
-    }
-  }, [brouillon, type]);
-
-  // Envoie la question ; vide le brouillon en cas de succès.
+  // Envoie la question.
   async function envoyer(event) {
     event.preventDefault();
     if (etat.envoi || longueur < MIN) return;
     setEtat({ envoi: true, erreur: null });
     try {
-      const contenu = brouillon.contenu.trim();
-      const body = publique ? { contenu, pseudo: brouillon.pseudo.trim() || undefined } : { contenu };
+      const contenu = saisie.contenu.trim();
+      const body = publique ? { contenu, pseudo: saisie.pseudo.trim() || undefined } : { contenu };
       const data = await api(`/questions/${publique ? 'publiques' : 'confidentielles'}`, { method: 'POST', body });
-      try {
-        sessionStorage.removeItem(`dhiki_brouillon_question_${type}`);
-      } catch {
-        /* ignoré */
-      }
       onEnvoye({ type, extrait: contenu, ...data });
     } catch (error) {
       setEtat({ envoi: false, erreur: error });
     }
   }
 
-  // Ferme la fenêtre puis ouvre l'aide immédiate (le brouillon reste gardé).
-  function aideImmediate() {
-    onFermer();
-    ouvrirUrgence();
-  }
-
   return (
     <form onSubmit={envoyer} noValidate className="grid gap-5">
-      <p className="-mt-2 flex items-start gap-2.5 rounded-2xl bg-gold-tint p-4 text-[0.98rem]">
-        <ShieldCheck size={19} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>
-          {publique ? 'Elle sera lue par l’équipe avant d’être publiée. ' : 'Seul·e un·e professionnel·le la lira. '}
-          N’écris pas ton nom, ton école ni ton numéro.
-        </span>
+      <p className="-mt-2 text-[0.98rem] text-ink-soft">
+        {publique
+          ? 'Un·e professionnel·le la relit et y répond en général sous 48 h.'
+          : 'Seul·e un·e professionnel·le la lira, et te répondra en général sous 48 h. Garde bien le code secret que tu recevras : sans lui, impossible de lire la réponse.'}
       </p>
 
       {publique && (
         <label className="champ">
           <span>
-            Pseudo <span className="font-normal text-ink-soft">(facultatif)</span>
+            Pseudo
           </span>
-          <input type="text" className="saisie" value={brouillon.pseudo} maxLength={40} onChange={(e) => setBrouillon((b) => ({ ...b, pseudo: e.target.value }))} placeholder="Ex. : Étoile du matin" autoComplete="off" />
+          <input type="text" className="saisie" value={saisie.pseudo} maxLength={40} onChange={(e) => setSaisie((b) => ({ ...b, pseudo: e.target.value }))} placeholder="Jean" autoComplete="off" />
         </label>
       )}
 
@@ -242,30 +208,21 @@ function Formulaire({ type, onEnvoye, onFermer }) {
         <span>Ta question</span>
         <textarea
           autoFocus
-          className="saisie min-h-[180px] resize-y text-[1.05rem] leading-relaxed"
-          value={brouillon.contenu}
+          rows={4}
+          className="saisie min-h-[110px] resize-y text-[1.05rem] leading-relaxed"
+          value={saisie.contenu}
           maxLength={MAX}
-          onChange={(e) => setBrouillon((b) => ({ ...b, contenu: e.target.value }))}
+          onChange={(e) => setSaisie((b) => ({ ...b, contenu: e.target.value }))}
           placeholder="Écris-la comme elle te vient, avec tes mots…"
           aria-describedby="question-compteur"
         />
         <span id="question-compteur" className="flex justify-between gap-4 text-[0.9rem] font-normal text-ink-soft">
-          <span>{longueur > 0 && longueur < MIN ? `Encore ${MIN - longueur} caractère${MIN - longueur > 1 ? 's' : ''} au minimum.` : 'Brouillon gardé le temps de ta visite.'}</span>
+          <span>{longueur > 0 && longueur < MIN ? `Encore ${MIN - longueur} caractère${MIN - longueur > 1 ? 's' : ''} au minimum.` : ''}</span>
           <span className="tabular-nums">
-            {brouillon.contenu.length} / {MAX}
+            {saisie.contenu.length} / {MAX}
           </span>
         </span>
       </label>
-
-      <p className="text-[0.95rem] text-ink-soft">
-        Un·e pro te répond en général sous 48 h.{' '}
-        {!publique && 'Tu recevras un code secret à noter : sans lui, impossible de lire la réponse.'} Si tu es en danger maintenant, n’attends pas&nbsp;:{' '}
-        <button type="button" className="lien inline-flex items-center gap-1" onClick={aideImmediate}>
-          <LifeBuoy size={15} aria-hidden="true" />
-          trouver de l’aide tout de suite
-        </button>
-        .
-      </p>
 
       {etat.erreur && (
         <p role="alert" className="rounded-2xl bg-surface-2 p-4 font-medium">
@@ -273,13 +230,13 @@ function Formulaire({ type, onEnvoye, onFermer }) {
         </p>
       )}
 
-      <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
+      <div className="flex flex-wrap justify-end gap-3 pt-1">
         <button type="button" className="btn btn-discret" onClick={onFermer}>
-          Plus tard
+          Annuler
         </button>
         <button type="submit" className="btn btn-indigo" disabled={etat.envoi || longueur < MIN}>
           <Send size={17} aria-hidden="true" />
-          {etat.envoi ? 'Envoi…' : 'Envoyer ma question'}
+          {etat.envoi ? 'Envoi…' : 'Envoyer'}
         </button>
       </div>
     </form>

@@ -6,7 +6,7 @@ import { useEffect } from 'react';
  */
 export const SITE_NEUTRE = 'https://www.google.com/search?q=m%C3%A9t%C3%A9o+lom%C3%A9';
 
-// Quitte le site sur-le-champ : voile immédiat, brouillons de session effacés, redirection sans référent.
+// Quitte le site sur-le-champ : voile immédiat, données de session effacées, redirection sans référent.
 export function quitterLeSite() {
   try {
     sessionStorage.clear();
