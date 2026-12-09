@@ -204,29 +204,25 @@ export function CarteArticle({ article, rubrique, grande = false, className = ''
   );
 }
 
-// Lecture en ligne éditoriale (à placer dans un <li>) : durée en grand chiffre, titre, début du texte.
-export function LigneArticle({ article, rubrique, avecTheme = false }) {
+// Lecture en ligne éditoriale (à placer dans un <li>) : numéro en grand (si donné), durée en pastille aux couleurs du thème, titre, début du texte.
+export function LigneArticle({ article, rubrique, numero, avecTheme = false }) {
   const r = article.rubrique ?? rubrique;
   const t = themeDe(r?.slug);
+  const colonnes = numero ? 'grid-cols-[2.75rem_1fr] sm:grid-cols-[4rem_1fr_auto]' : 'grid-cols-[1fr] sm:grid-cols-[1fr_auto]';
   return (
-    <Link to={`/articles/${article.slug}`} className="group grid grid-cols-[3.75rem_1fr] items-baseline gap-x-5 border-t border-line py-6 sm:grid-cols-[5.5rem_1fr_auto] sm:gap-x-8 sm:py-7">
-      <span className="font-display leading-none font-semibold text-ink">
-        {article.dureeLectureMin ? (
-          <>
-            <span className="text-[2.5rem] sm:text-[3.1rem]">{article.dureeLectureMin}</span>
-            <span className="ml-1 text-[0.95rem] text-ink-soft">min</span>
-          </>
-        ) : (
-          <span className="text-[1rem] text-ink-soft">court</span>
-        )}
-      </span>
+    <Link to={`/articles/${article.slug}`} className={`group grid items-start gap-x-4 border-t border-line py-6 sm:gap-x-8 sm:py-7 ${colonnes}`}>
+      {numero && (
+        <span className="font-quote text-[3rem] leading-[0.8] text-ink sm:text-[4rem]" aria-hidden="true">
+          {numero}
+        </span>
+      )}
       <span className="grid gap-1.5">
-        {avecTheme && r && (
-          <span className="flex items-center gap-2 text-[0.88rem] font-semibold text-ink-soft">
-            <span className="size-3 rounded-[3px]" style={{ background: t.teinte, boxShadow: `inset 0 0 0 1.5px ${t.accent}` }} aria-hidden="true" />
-            {r.nom}
+        <span className="flex flex-wrap items-center gap-2 text-[0.85rem] font-semibold">
+          <span className="rounded-full px-2.5 py-0.5" style={{ background: t.teinte, color: t.accent === t.encre ? t.clair : t.accent }}>
+            {article.dureeLectureMin ? `${article.dureeLectureMin} min` : 'Court'}
           </span>
-        )}
+          {avecTheme && r && <span className="text-ink-soft">{r.nom}</span>}
+        </span>
         <span className="font-display text-[1.25rem] leading-snug font-semibold text-ink transition-colors group-hover:text-indigo sm:text-[1.45rem]">{article.titre}</span>
         {article.description && <span className="line-clamp-2 max-w-[64ch] text-ink-soft">{article.description}</span>}
       </span>
@@ -242,23 +238,24 @@ export function dureeDe(exercice) {
 }
 
 // Tuile d'outil : le papier du thème, une petite animation de ce qu'on va faire, la durée en grand.
-export function CarteOutil({ exercice, detail, className = '' }) {
+// petite : version réduite (pages de thème, bas des articles).
+export function CarteOutil({ exercice, detail, petite = false, className = '' }) {
   const t = themeDe(exercice.rubrique?.slug);
   return (
     <Link
       to={lienOutil(exercice.slug, exercice.choix)}
-      className={`group flex h-full min-h-[17rem] flex-col rounded-(--radius-panel) p-6 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1.5 active:scale-[0.985] ${className}`}
+      className={`group flex h-full flex-col transition-transform ${petite ? 'min-h-[11.5rem] rounded-(--radius-card) p-4' : 'min-h-[17rem] rounded-(--radius-panel) p-6'} duration-300 ease-(--ease-out) hover:-translate-y-1.5 active:scale-[0.985] ${className}`}
       style={{ background: t.teinte, color: t.encre }}
     >
-      <MotifOutil type={exercice.type} couleur={t.encre} accent={t.accent === t.encre ? '#f2b33d' : t.accent} className="h-24 w-36" />
+      <MotifOutil type={exercice.type} couleur={t.encre} accent={t.accent === t.encre ? '#f2b33d' : t.accent} className={petite ? 'h-12 w-20' : 'h-24 w-36'} />
       <p className="mt-auto font-display leading-none font-semibold">
-        <span className="text-[3.4rem] tracking-tight">{dureeDe(exercice)}</span>
-        <span className="ml-1 text-[1.1rem] opacity-70">min</span>
+        <span className={`tracking-tight ${petite ? 'text-[2.2rem]' : 'text-[3.4rem]'}`}>{dureeDe(exercice)}</span>
+        <span className={`ml-1 opacity-70 ${petite ? 'text-[0.95rem]' : 'text-[1.1rem]'}`}>min</span>
       </p>
-      <h3 className="mt-3 text-[1.18rem] leading-tight font-semibold" style={{ color: t.encre }}>
+      <h3 className={`leading-tight font-semibold ${petite ? 'mt-2 text-[1rem]' : 'mt-3 text-[1.18rem]'}`} style={{ color: t.encre }}>
         {exercice.titre}
       </h3>
-      <p className="mt-1.5 text-[0.88rem] font-medium opacity-70">{detail ?? besoinDe(exercice.type).libelle}</p>
+      <p className={`font-medium opacity-70 ${petite ? 'mt-1 text-[0.82rem]' : 'mt-1.5 text-[0.88rem]'}`}>{detail ?? besoinDe(exercice.type).libelle}</p>
     </Link>
   );
 }

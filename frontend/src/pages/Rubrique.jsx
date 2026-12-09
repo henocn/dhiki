@@ -1,14 +1,14 @@
 import { ArrowLeft, ArrowRight, ChevronDown, HeartHandshake, Wind } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import TemoignageForm from '../components/contenus/TemoignageForm.jsx';
 import Embleme from '../components/illustrations/Emblemes.jsx';
 import Tissage from '../components/illustrations/Tissage.jsx';
 import { useUrgence } from '../components/urgence/UrgenceContext.jsx';
-import { CarteOutil, dureeDe, EtatErreur, EtatVide, FilKente, LigneArticle, NoteEpinglee } from '../components/ui.jsx';
+import { CarteOutil, EtatErreur, EtatVide, LigneArticle, NoteEpinglee } from '../components/ui.jsx';
 import { useApi } from '../lib/api.js';
 import { themeDe } from '../lib/themes.js';
-import { lienOutil, RESPIRER_CALME } from '../lib/outils.js';
+import { RESPIRER_CALME } from '../lib/outils.js';
 
 // Thèmes qui demandent une note d'avertissement avant le contenu.
 const NOTES_SENSIBLES = {
@@ -18,26 +18,15 @@ const NOTES_SENSIBLES = {
   },
 };
 
-const SECTIONS = [
-  { id: 'comprendre', libelle: 'Comprendre' },
-  { id: 'exercices', libelle: 'S’exercer' },
-  { id: 'temoignages', libelle: 'Témoignages' },
-];
-
-// Pluriel simple : « 1 lecture », « 3 lectures ».
-function compte(n, mot) {
-  return `${n} ${mot}${n > 1 ? 's' : ''}`;
-}
-
 // Page d'un thème : repart de zéro quand on passe d'un thème à l'autre.
 export default function Rubrique() {
   const { slug } = useParams();
   return <PageRubrique key={slug} slug={slug} />;
 }
 
-// Contenu de la page : affiche immersive, chemin de départ, sections Comprendre / S'exercer / Témoignages.
+// Contenu de la page : affiche du thème, puis lectures, outils et témoignages, chacun une seule fois.
 function PageRubrique({ slug }) {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const { data: rubrique, error, loading, reload } = useApi(`/rubriques/${encodeURIComponent(slug)}`);
   const t = themeDe(slug);
   const dejaPositionne = useRef(null);
@@ -70,12 +59,9 @@ function PageRubrique({ slug }) {
       {rubrique && (
         <>
           {note && <NoteSensible note={note} />}
-          <PourCommencer article={rubrique.articles[0]} exercice={exercices[0]} />
-          <NavSections rubrique={rubrique} onChoisir={(id) => setParams(id === 'comprendre' ? {} : { onglet: id }, { replace: true, preventScrollReset: true })} />
           <Comprendre rubrique={rubrique} />
           <Exercer exercices={exercices} />
           <Temoignages rubrique={rubrique} t={t} />
-          <EnParler slug={slug} />
         </>
       )}
     </>
@@ -106,11 +92,6 @@ function Affiche({ rubrique, slug, t, loading }) {
                 </h1>
                 {rubrique.accroche && <p className="mt-5 max-w-[30ch] font-quote text-[clamp(1.6rem,2.8vw,2.1rem)] leading-[1.2]">{rubrique.accroche}</p>}
                 {rubrique.introduction && <p className="mt-4 max-w-[58ch] text-[1.08rem] leading-relaxed opacity-85">{rubrique.introduction}</p>}
-                <p className="mt-6 text-[0.95rem] font-semibold opacity-80">
-                  {[compte(rubrique.articles.length, 'lecture'), compte(rubrique.exercices.length, 'outil'), rubrique.temoignages.length ? compte(rubrique.temoignages.length, 'témoignage') : null]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
               </>
             )
           )}
@@ -153,100 +134,10 @@ function NoteSensible({ note }) {
   );
 }
 
-// « Par où commencer » : une lecture, puis un outil (vraie séquence en deux temps, numérotée en grand).
-function PourCommencer({ article, exercice }) {
-  if (!article && !exercice) return null;
-  const etapes = [
-    article && { to: `/articles/${article.slug}`, verbe: 'Lire', titre: article.titre, detail: article.dureeLectureMin ? `${article.dureeLectureMin} min` : 'Lecture courte' },
-    exercice && { to: lienOutil(exercice.slug, exercice.choix), verbe: 'Essayer', titre: exercice.titre, detail: `${dureeDe(exercice)} min` },
-  ].filter(Boolean);
-  return (
-    <section className="conteneur pt-14 sm:pt-20" aria-labelledby="commencer-titre">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-        <h2 id="commencer-titre" className="text-[clamp(1.7rem,3vw,2.3rem)] font-semibold">
-          Par où commencer&nbsp;?
-        </h2>
-        <p className="text-ink-soft">{etapes.length > 1 ? 'Deux petits pas, dans cet ordre. Une quinzaine de minutes en tout.' : 'Un premier pas, à ton rythme.'}</p>
-      </div>
-      <ol className={`mt-6 grid border-y border-line ${etapes.length > 1 ? 'md:grid-cols-2' : ''}`}>
-        {etapes.map(({ to, verbe, titre, detail }, i) => (
-          <li key={to} className={i > 0 ? 'border-t border-line md:border-t-0 md:border-l' : ''}>
-            <Link to={to} className={`group grid grid-cols-[3.5rem_1fr_auto] items-center gap-5 py-7 ${i > 0 ? 'md:pl-10' : 'md:pr-10'}`}>
-              <span className="font-quote text-[4.6rem] leading-[0.8] text-ink" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="grid gap-1">
-                <span className="text-[0.92rem] font-semibold text-ink-soft">
-                  {verbe} · {detail}
-                </span>
-                <span className="font-display text-[1.25rem] leading-snug font-semibold transition-colors group-hover:text-indigo sm:text-[1.35rem]">{titre}</span>
-              </span>
-              <ArrowRight size={20} className="text-ink-faint transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-// Barre de sections collante : des onglets texte, le fil kente sous la section en cours de lecture.
-function NavSections({ rubrique, onChoisir }) {
-  const [actif, setActif] = useState('comprendre');
-  const liste = useRef(null);
-  const nombres = { comprendre: rubrique.articles.length, exercices: rubrique.exercices.length, temoignages: rubrique.temoignages.length };
-
-  useEffect(() => {
-    // Met en évidence la section qui occupe le milieu de l'écran.
-    const observateur = new IntersectionObserver(
-      (entrees) => entrees.forEach((e) => e.isIntersecting && setActif(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    SECTIONS.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observateur.observe(el);
-    });
-    return () => observateur.disconnect();
-  }, []);
-
-  useEffect(() => {
-    // Sur petit écran, garde l'onglet actif visible dans la barre (défilement horizontal uniquement).
-    const bouton = liste.current?.querySelector('[aria-current="true"]');
-    if (bouton) liste.current.scrollTo({ left: bouton.parentElement.offsetLeft - 20, behavior: 'smooth' });
-  }, [actif]);
-
-  // Fait défiler jusqu'à la section et la garde dans l'URL.
-  function aller(id) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    onChoisir(id);
-  }
-
-  return (
-    <nav aria-label="Sections du thème" className="sticky top-(--hauteur-entete) z-[90] mt-14 border-y border-line bg-paper/90 backdrop-blur-xl sm:mt-20">
-      <ul ref={liste} className="masquer-defilement conteneur flex gap-8 overflow-x-auto sm:gap-10">
-        {SECTIONS.map(({ id, libelle }) => (
-          <li key={id} className="shrink-0">
-            <button
-              type="button"
-              onClick={() => aller(id)}
-              aria-current={actif === id ? 'true' : undefined}
-              className={`group relative flex min-h-14 cursor-pointer items-center gap-1.5 text-[1.02rem] font-medium whitespace-nowrap transition-colors ${actif === id ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
-            >
-              {libelle}
-              <span className="text-[0.82rem] text-ink-faint">{nombres[id]}</span>
-              <FilKente actif={actif === id} className="absolute inset-x-0 bottom-2.5" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 // Section « Comprendre » : les lectures du thème, en lignes éditoriales (durée en grand).
 function Comprendre({ rubrique }) {
   return (
-    <section id="comprendre" className="conteneur scroll-mt-12 pt-14 sm:pt-20" aria-labelledby="comprendre-titre">
+    <section id="comprendre" className="conteneur scroll-mt-24 pt-14 sm:pt-20" aria-labelledby="comprendre-titre">
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
           <h2 id="comprendre-titre" className="titre-section">
@@ -263,9 +154,9 @@ function Comprendre({ rubrique }) {
             </EtatVide>
           ) : (
             <ul className="border-b border-line">
-              {rubrique.articles.map((a) => (
+              {rubrique.articles.map((a, i) => (
                 <li key={a.slug}>
-                  <LigneArticle article={a} rubrique={rubrique} />
+                  <LigneArticle article={a} rubrique={rubrique} numero={i + 1} />
                 </li>
               ))}
             </ul>
@@ -279,7 +170,7 @@ function Comprendre({ rubrique }) {
 // Section « S'exercer » : les outils du thème, en tuiles.
 function Exercer({ exercices }) {
   return (
-    <section id="exercices" className="conteneur scroll-mt-12 pt-16 sm:pt-24" aria-labelledby="exercices-titre">
+    <section id="exercices" className="conteneur scroll-mt-24 pt-16 sm:pt-24" aria-labelledby="exercices-titre">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="exercices-titre" className="titre-section">
@@ -300,10 +191,10 @@ function Exercer({ exercices }) {
             </Link>
           </EtatVide>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {exercices.map((e) => (
               <li key={e.slug}>
-                <CarteOutil exercice={e} />
+                <CarteOutil exercice={e} petite />
               </li>
             ))}
           </ul>
@@ -320,7 +211,7 @@ const PAPIER_NEUTRE = { fond: '#fffaf0', encre: '#161a2e' };
 function Temoignages({ rubrique, t }) {
   const liste = rubrique.temoignages;
   return (
-    <section id="temoignages" className="conteneur scroll-mt-12 pt-16 sm:pt-24" aria-labelledby="temoignages-titre">
+    <section id="temoignages" className="conteneur scroll-mt-24 pt-16 sm:pt-24" aria-labelledby="temoignages-titre">
       <h2 id="temoignages-titre" className="titre-section">
         Ils et elles en parlent
       </h2>
@@ -342,43 +233,6 @@ function Temoignages({ rubrique, t }) {
       )}
       <div className="mt-12">
         <TemoignageForm rubriqueSlug={rubrique.slug} rubriqueNom={rubrique.nom} />
-      </div>
-    </section>
-  );
-}
-
-// Exemples de questions par thème, pour montrer à quoi ressemble une vraie demande (étiquetés « exemple »).
-const EXEMPLES_QUESTIONS = {
-  anxiete: 'Mon cœur s’emballe avant chaque devoir, même quand j’ai révisé. C’est normal ?',
-  sommeil: 'Je me réveille à 3 h du matin et je n’arrive plus à me rendormir. Que faire ?',
-  confiance: 'Comment arrêter de me comparer aux autres tout le temps ?',
-  relations: 'Mon meilleur ami m’ignore depuis une semaine. Est-ce que je dois lui en parler ?',
-  deuil: 'Ma grand-mère est partie il y a un an et je pleure encore. Est-ce que c’est normal ?',
-  emotions: 'Je m’énerve pour un rien avec mes petits frères. Comment me calmer ?',
-  concentration: 'Je relis mes cours mais rien ne rentre. Comment faire ?',
-  identite: 'Je ne me sens ni d’ici ni d’ailleurs. Est-ce que c’est grave ?',
-};
-
-// Fin de page : toujours une suite, vers une personne réelle, avec un exemple de question du thème.
-function EnParler({ slug }) {
-  const exemple = EXEMPLES_QUESTIONS[slug] ?? 'Est-ce que c’est normal de ressentir ça ?';
-  return (
-    <section className="conteneur pt-16 sm:pt-24" aria-labelledby="parler-titre">
-      <div className="grid items-center gap-10 rounded-(--radius-panel) bg-indigo-tint p-7 sm:p-12 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <h2 id="parler-titre" className="text-[clamp(1.8rem,3.2vw,2.4rem)] font-semibold">
-            Besoin d’en parler&nbsp;?
-          </h2>
-          <p className="mt-3 max-w-[48ch] text-ink-soft">Pose ta question à un·e professionnel·le. Il ou elle ne voit pas ton nom, et te répond en général sous 48 h.</p>
-          <Link to="/questions" className="btn btn-indigo mt-7">
-            Poser ma question
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        </div>
-        <figure className="-rotate-1 rounded-3xl bg-surface p-6 shadow-soft lg:col-span-5 lg:col-start-8">
-          <figcaption className="text-[0.82rem] font-semibold text-ink-faint">Exemple de question anonyme</figcaption>
-          <p className="mt-2 font-quote text-[1.45rem] leading-snug text-ink">« {exemple} »</p>
-        </figure>
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { useLectureVocale } from '../components/contenus/useLectureVocale.js';
 import Embleme from '../components/illustrations/Emblemes.jsx';
 import Tissage from '../components/illustrations/Tissage.jsx';
-import { BoutonFavori, CarteOutil, Chargement, EtatErreur, LigneArticle } from '../components/ui.jsx';
+import { BoutonFavori, CarteOutil, Chargement, EtatErreur } from '../components/ui.jsx';
 import { api, useApi } from '../lib/api.js';
 import { creerMagasin } from '../lib/local.js';
 import { themeDe } from '../lib/themes.js';
@@ -216,25 +216,7 @@ function usePartieActive(sommaire) {
   return active;
 }
 
-// Fond de lecture : quelques formes douces aux couleurs du thème qui dérivent très lentement dans les marges.
-function FondLecture({ theme }) {
-  return (
-    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-      <span className="fond-forme left-[-8rem] top-[6%] size-[26rem]" style={{ background: theme.teinte }} />
-      <span className="fond-forme fond-forme-2 right-[-10rem] top-[38%] size-[30rem]" style={{ background: theme.teinte }} />
-      <span className="fond-forme fond-forme-3 left-[-6rem] top-[72%] size-[22rem]" style={{ background: theme.teinte }} />
-      {[12, 30, 52, 68, 86].map((top, i) => (
-        <span
-          key={top}
-          className="fond-grain"
-          style={{ top: `${top}%`, [i % 2 ? 'right' : 'left']: `${3 + (i % 3) * 2.5}%`, background: i % 2 ? theme.accent : 'var(--gold)', animationDelay: `${-i * 3}s` }}
-        />
-      ))}
-    </div>
-  );
-}
-
-// Corps de l'article : colonne de lecture large, sommaire collant sur le côté (ordinateur), fond vivant discret.
+// Corps de l'article : colonne de lecture, sommaire collant sur le côté (ordinateur).
 function Lecture({ article, theme, corps, descriptionVisible }) {
   const intro = useMemo(() => [article.titre, descriptionVisible ? article.description : null], [article, descriptionVisible]);
   const voix = useLectureVocale(corps, intro);
@@ -243,8 +225,7 @@ function Lecture({ article, theme, corps, descriptionVisible }) {
   useApparition(corps);
 
   return (
-    <div className="relative isolate overflow-x-clip">
-      <FondLecture theme={theme} />
+    <div className="relative">
       <div className="conteneur grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16 xl:gap-24">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-end gap-4 border-b border-line py-6">
@@ -346,34 +327,23 @@ function Utile({ article }) {
   }
 
   return (
-    <section aria-label="Ton avis sur cette lecture">
-      <div className="flex flex-col items-start gap-4 rounded-(--radius-panel) bg-surface-2 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div aria-live="polite">
-          {dejaVote ? (
-            <>
-              <p className="font-display text-[1.3rem] font-semibold">Merci, c’est noté.</p>
-              <p className="mt-1 text-ink-soft">{nombre > 1 ? `Cette lecture a aidé ${nombre} personnes. Tu n’es pas seul·e.` : 'Ton retour aide l’équipe à savoir ce qui compte pour toi.'}</p>
-            </>
-          ) : (
-            <>
-              <p className="font-display text-[1.3rem] font-semibold">Cette lecture t’a aidé·e&nbsp;?</p>
-              <p className="mt-1 text-ink-soft">Un clic, anonyme. Ça nous aide à écrire les prochaines.</p>
-            </>
-          )}
-        </div>
-        <button type="button" className={`btn shrink-0 ${dejaVote ? 'btn-contour' : 'btn-indigo'}`} onClick={voter} disabled={envoi} aria-pressed={dejaVote}>
-          <HeartHandshake size={18} aria-hidden="true" className={dejaVote ? 'text-palm' : ''} />
-          {dejaVote ? 'Ça m’a aidé' : 'Oui, ça m’a aidé'}
+    <section aria-label="Ton avis sur cette lecture" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-6">
+      <p className="font-semibold" aria-live="polite">
+        {dejaVote ? (nombre > 1 ? `Merci. Cette lecture a aidé ${nombre} personnes.` : 'Merci, c’est noté.') : 'Cette lecture t’a aidé·e ?'}
+      </p>
+      {!dejaVote && (
+        <button type="button" className="btn btn-contour btn-sm" onClick={voter} disabled={envoi}>
+          <HeartHandshake size={16} aria-hidden="true" />
+          Oui
         </button>
-      </div>
+      )}
     </section>
   );
 }
 
-// La suite : passer à la pratique, puis lire autre chose dans le même thème.
+// La suite : quelques exercices du thème.
 function LaSuite({ article }) {
   const { data: rubrique, error, loading, reload } = useApi(`/rubriques/${encodeURIComponent(article.rubrique.slug)}`);
-  const autres = (rubrique?.articles ?? []).filter((a) => a.slug !== article.slug).slice(0, 3);
   const exercices = (rubrique?.exercices ?? []).slice(0, 3).map((e) => ({ ...e, rubrique: article.rubrique }));
 
   return (
@@ -383,60 +353,22 @@ function LaSuite({ article }) {
 
       {exercices.length > 0 && (
         <section aria-labelledby="pratique-titre">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 id="pratique-titre" className="text-[clamp(1.7rem,3vw,2.3rem)] font-semibold">
-                Passer à la pratique
-              </h2>
-              <p className="mt-1 text-ink-soft">Lire aide à comprendre. Essayer aide à se sentir mieux.</p>
-            </div>
-            <Link to={`/rubriques/${article.rubrique.slug}?onglet=exercices`} className="lien inline-flex min-h-11 items-center gap-1.5">
-              Tous les outils du thème
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-4">
+            <h2 id="pratique-titre" className="text-[clamp(1.3rem,2vw,1.6rem)] font-semibold">
+              Quelques exercices
+            </h2>
+            <Link to="/outils" className="lien inline-flex min-h-11 items-center gap-1.5">
+              Tous les outils
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {exercices.map((e) => (
               <li key={e.slug}>
-                <CarteOutil exercice={e} />
+                <CarteOutil exercice={e} petite />
               </li>
             ))}
           </ul>
-        </section>
-      )}
-
-      {autres.length > 0 && (
-        <section className="grid gap-6 lg:grid-cols-12 lg:gap-12" aria-labelledby="ensuite-titre">
-          <div className="lg:col-span-4">
-            <h2 id="ensuite-titre" className="text-[clamp(1.7rem,3vw,2.3rem)] font-semibold">
-              À lire ensuite
-            </h2>
-            <p className="mt-2 text-ink-soft">Dans « {article.rubrique.nom} », pour continuer sur ta lancée.</p>
-          </div>
-          <ul className="border-b border-line lg:col-span-8">
-            {autres.map((a) => (
-              <li key={a.slug}>
-                <LigneArticle article={a} rubrique={article.rubrique} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {rubrique && (
-        <section className="grid gap-6 rounded-(--radius-panel) bg-indigo-tint p-7 sm:p-10 md:grid-cols-[1fr_auto] md:items-center md:gap-10" aria-label="Besoin d’en parler">
-          <p className="max-w-[38ch] font-display text-[clamp(1.35rem,2.3vw,1.65rem)] leading-snug font-semibold text-ink">
-            Une question après cette lecture&nbsp;? Un·e professionnel·le te répond, sans ton nom.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link to="/questions" className="btn btn-indigo">
-              Poser ma question
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            <Link to="/explorer" className="lien inline-flex min-h-11 items-center">
-              Explorer d’autres thèmes
-            </Link>
-          </div>
         </section>
       )}
     </div>
