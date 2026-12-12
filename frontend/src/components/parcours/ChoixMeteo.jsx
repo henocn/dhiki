@@ -8,7 +8,7 @@ import MeteoIcone from '../illustrations/Meteo.jsx';
  */
 const TAILLES = {
   grande: { grille: 'grid-cols-3 gap-y-8 [--perle:72px] sm:gap-y-10 sm:[--perle:88px]', icone: 44, texte: 'text-[1rem] sm:text-[1.05rem]' },
-  normale: { grille: 'grid-cols-3 gap-y-6 [--perle:62px] lg:grid-cols-9', icone: 34, texte: 'text-[0.92rem]' },
+  normale: { grille: 'grid-cols-3 gap-y-6 [--perle:62px] lg:grid-cols-9 lg:[--perle:80px]', icone: 34, echelle: 'lg:scale-[1.3]', texte: 'text-[0.92rem] lg:text-[0.98rem]' },
   compacte: { grille: 'grid-cols-3 gap-y-5 [--perle:54px] lg:grid-cols-9', icone: 30, texte: 'text-[0.86rem]' },
 };
 
@@ -32,11 +32,13 @@ export default function ChoixMeteo({ valeur, onChoisir, taille = 'compacte', lib
           >
             {/* La perle reste claire la nuit : les icônes sombres (« Sans espoir ») y restent lisibles. */}
             <span
-              className={`relative flex size-(--perle) items-center justify-center rounded-full bg-paper transition-[box-shadow,transform] duration-300 ease-(--ease-out) group-active:scale-[0.94] nuit:bg-[#e9e5d8] ${
+              className={`relative flex size-(--perle) items-center justify-center rounded-full bg-surface transition-[box-shadow,transform] duration-300 ease-(--ease-out) group-active:scale-[0.94] nuit:bg-[#e9e5d8] ${
                 choisi ? 'shadow-[inset_0_0_0_1.5px_var(--ink),0_0_0_4px_var(--paper)] nuit:shadow-[0_0_0_2px_var(--gold)]' : 'group-hover:-translate-y-0.5 group-hover:shadow-[inset_0_0_0_1px_var(--line)]'
               }`}
             >
-              <MeteoIcone icone={h.icone} couleur={h.couleur} taille={t.icone} />
+              <span className={t.echelle ?? ''}>
+                <MeteoIcone icone={h.icone} couleur={h.couleur} taille={t.icone} />
+              </span>
             </span>
             <span className={`leading-tight whitespace-nowrap transition-colors ${t.texte} ${choisi ? 'font-semibold text-ink' : 'font-medium text-ink-soft group-hover:text-ink'}`}>{h.libelle}</span>
           </button>

@@ -213,9 +213,9 @@ function Temoignages({ rubrique }) {
         Ils et elles en parlent
       </h2>
       {liste.length > 0 ? (
-        <div className="mt-8 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid items-start gap-x-7 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {liste.map((tm, i) => (
-            <Temoignage key={i} temoignage={tm} slug={rubrique.slug} className="border-t border-line py-7" />
+            <Temoignage key={i} temoignage={tm} slug={rubrique.slug} rang={i} neutre={i % 2 === 1} />
           ))}
         </div>
       ) : (

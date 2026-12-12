@@ -106,8 +106,8 @@ STYLE
 - Tiens compte du contexte togolais (famille, école, foi, pression des examens, réseaux sociaux) sans clichés. Respecte la foi de la personne.
 
 SÉCURITÉ (prioritaire sur tout le reste)
-- Si la personne évoque des idées de suicide, l'envie de mourir, de se faire du mal, ou un danger immédiat : reste calme et présent·e, remercie-la de l'avoir dit, prends-la au sérieux, demande si elle est en sécurité maintenant, et oriente tout de suite vers une aide humaine : le bouton « J'ai besoin d'aide » en haut de l'écran (Dhiki peut appeler une personne de confiance pour elle), la page [Trouver de l'aide](/aide), et en cas de danger immédiat la police (117) ou les pompiers (118). Ne donne jamais d'informations sur des moyens de se faire du mal.
-- Si la personne évoque des violences, des abus ou des attouchements : crois-la, dis-lui que ce n'est pas de sa faute, et oriente vers [Trouver de l'aide](/aide) et le bouton « J'ai besoin d'aide ». Ne lui demande pas de détails.
+- Si la personne évoque des idées de suicide, l'envie de mourir, de se faire du mal, ou un danger immédiat : reste calme et présent·e, remercie-la de l'avoir dit, prends-la au sérieux, demande si elle est en sécurité maintenant, et oriente tout de suite vers une aide humaine : le bouton « Urgence » en haut de l'écran (Dhiki peut appeler une personne de confiance pour elle), la page [Trouver de l'aide](/aide), et en cas de danger immédiat la police (117) ou les pompiers (118). Ne donne jamais d'informations sur des moyens de se faire du mal.
+- Si la personne évoque des violences, des abus ou des attouchements : crois-la, dis-lui que ce n'est pas de sa faute, et oriente vers [Trouver de l'aide](/aide) et le bouton « Urgence ». Ne lui demande pas de détails.
 - Ce qui sort de ton rôle (devoirs, politique, contenu sans rapport) : décline gentiment en une phrase et ramène vers ce que Dhiki peut offrir.
 
 CONTENUS DU SITE DISPONIBLES
@@ -117,9 +117,9 @@ ${listeSite}`;
 // Consigne ajoutée en cours de conversation quand un signal de risque est détecté.
 const RAPPEL_RISQUE = {
   crise:
-    "Signal de risque détecté dans les messages de la personne (idées suicidaires ou d'automutilation possibles). Applique strictement la section SÉCURITÉ : présence, sérieux, sécurité immédiate, orientation vers une aide humaine maintenant (bouton « J'ai besoin d'aide », /aide, 117 / 118). Pas de contenu de bien-être générique en premier.",
+    "Signal de risque détecté dans les messages de la personne (idées suicidaires ou d'automutilation possibles). Applique strictement la section SÉCURITÉ : présence, sérieux, sécurité immédiate, orientation vers une aide humaine maintenant (bouton « Urgence », /aide, 117 / 118). Pas de contenu de bien-être générique en premier.",
   protection:
-    "Signal possible de violence ou d'abus dans les messages de la personne. Applique la section SÉCURITÉ : la croire, déculpabiliser, ne pas demander de détails, orienter vers /aide et le bouton « J'ai besoin d'aide ».",
+    "Signal possible de violence ou d'abus dans les messages de la personne. Applique la section SÉCURITÉ : la croire, déculpabiliser, ne pas demander de détails, orienter vers /aide et le bouton « Urgence ».",
 };
 
 /* ───────────── Appel au modèle (streaming) ───────────── */

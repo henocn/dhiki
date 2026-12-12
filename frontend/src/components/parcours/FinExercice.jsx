@@ -99,7 +99,7 @@ export function BlocMeteo({ titre = 'Comment te sens-tu maintenant ?' }) {
   }
 
   return (
-    <section className="grid gap-5 rounded-(--radius-panel) bg-surface-2 p-6 sm:p-9" aria-labelledby="fin-meteo">
+    <section className="grid gap-6 border-t border-line pt-8 sm:pt-10" aria-labelledby="fin-meteo">
       <div className="grid gap-1.5">
         <h2 id="fin-meteo" className="titre-section">
           {titre}
@@ -108,10 +108,10 @@ export function BlocMeteo({ titre = 'Comment te sens-tu maintenant ?' }) {
       </div>
       <ChoixMeteo valeur={choix} onChoisir={choisir} libelle={titre} />
       {humeur && (
-        <div key={humeur.id} className="flex animate-fondu flex-col gap-5 rounded-(--radius-card) bg-surface p-5 ring-1 ring-line sm:flex-row sm:items-center sm:p-6" aria-live="polite">
+        <div key={humeur.id} className="flex animate-fondu flex-col gap-6 pt-2 sm:flex-row sm:items-center" aria-live="polite">
           <CarreTisse humeur={humeur.id} taille={96} />
           <div className="grid grow gap-3">
-            <p className="font-display text-[1.25rem] leading-snug">{ACCUEILS[humeur.id]}</p>
+            <p className="max-w-[30ch] font-display text-[1.5rem] leading-[1.2] tracking-[-0.012em]">{ACCUEILS[humeur.id]}</p>
             <MonTissu entrees={entrees} jours={14} colonnes={14} taille={22} className="w-full max-w-[420px]" />
             <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.95rem] text-ink-soft">
               Ajouté à ton tissu.
@@ -125,7 +125,7 @@ export function BlocMeteo({ titre = 'Comment te sens-tu maintenant ?' }) {
                 <p className="font-semibold">Si tu as des pensées qui te font peur, parle à quelqu’un maintenant.</p>
                 <button type="button" onClick={ouvrirUrgence} className="btn btn-clay btn-sm mt-3">
                   <LifeBuoy size={16} aria-hidden="true" />
-                  J’ai besoin d’aide
+                  Urgence
                 </button>
               </div>
             )}
@@ -177,14 +177,14 @@ export default function FinExercice({ exercice, resume, onRecommencer }) {
 
       <BlocMeteo />
 
-      <section className="grid gap-5" aria-labelledby="fin-suite">
+      <section className="grid gap-6 border-t border-line pt-8 sm:pt-10" aria-labelledby="fin-suite">
         <h2 id="fin-suite" className="titre-section">
           Et maintenant&nbsp;?
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-          {exercice.rubrique && <CarteTheme rubrique={exercice.rubrique} />}
+        <div className="pagne grid grid-cols-2 overflow-hidden rounded-(--radius-panel) nuit:brightness-[0.9] md:grid-cols-3">
+          {exercice.rubrique && <CarteTheme rubrique={exercice.rubrique} cousue className={suggestions.length % 2 === 0 ? 'col-span-2 md:col-span-1' : ''} />}
           {suggestions.map((e) => (
-            <CarteOutil key={e.slug} exercice={e} />
+            <CarteOutil key={e.slug} exercice={e} cousue />
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3 pt-2">

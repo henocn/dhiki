@@ -19,7 +19,7 @@ export const INTROS = {
 // Note repliable affichée avant un contenu difficile (par type d'outil).
 export const AVERTISSEMENTS = {
   ecriture:
-    'Cet exercice parle de perte et de deuil. Il peut faire remonter des émotions fortes. Tu peux t’arrêter à tout moment et revenir plus tard. Si c’est trop lourd, le bouton « J’ai besoin d’aide » est en haut de la page.',
+    'Cet exercice parle de perte et de deuil. Il peut faire remonter des émotions fortes. Tu peux t’arrêter à tout moment et revenir plus tard. Si c’est trop lourd, le bouton « Urgence » est en haut de la page.',
 };
 
 // Pistes pour commencer une lettre (un appui en ajoute une au texte).

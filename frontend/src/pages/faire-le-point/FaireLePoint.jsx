@@ -329,8 +329,8 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
           </p>
         </div>
 
-        <aside className="grid content-start gap-5 self-start rounded-(--radius-panel) bg-surface p-6 shadow-soft ring-1 ring-line sm:p-8" aria-labelledby="bilan-tissu">
-          <h2 id="bilan-tissu" className="text-[1.5rem]">
+        <aside className="grid content-start gap-5 self-start border-t border-line pt-7 lg:border-t-0 lg:border-l lg:pt-1 lg:pl-10" aria-labelledby="bilan-tissu">
+          <h2 id="bilan-tissu" className="text-[1.6rem]">
             {tisse ? 'Ajouté à ton tissu.' : 'Garder une trace de ce jour ?'}
           </h2>
           <div className="flex items-center gap-5">
@@ -382,7 +382,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
               {[
                 <button key="aide" type="button" className={`btn ${lourd ? 'btn-clay' : 'btn-contour'}`} onClick={ouvrirUrgence}>
                   <LifeBuoy size={18} aria-hidden="true" />
-                  J’ai besoin d’aide
+                  Urgence
                 </button>,
                 <Link key="pro" to="/questions?type=confidentielle" className={`btn ${lourd ? 'btn-contour' : 'btn-indigo'}`}>
                   <PenLine size={18} aria-hidden="true" />
@@ -398,18 +398,18 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
         <h2 id="bilan-pistes" className="titre-section">
           Pour la suite.
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <div className="pagne grid grid-cols-2 overflow-hidden rounded-(--radius-panel) nuit:brightness-[0.9] lg:grid-cols-3">
           {outil ? (
-            <CarteOutil exercice={outil} />
+            <CarteOutil exercice={outil} cousue className="col-span-2 lg:col-span-1" />
           ) : (
-            <Link to={lienOutil(slugOutil, choixOutil)} className="carte-interactive flex min-h-[9.25rem] flex-col justify-end p-4 font-semibold sm:p-6">
+            <Link to={lienOutil(slugOutil, choixOutil)} className="col-span-2 flex min-h-[9.25rem] flex-col justify-end bg-surface-2 p-4 font-semibold sm:p-6 lg:col-span-1">
               Essayer l’outil conseillé
             </Link>
           )}
           {themes.map((r) => (
-            <CarteTheme key={r.slug} rubrique={r} />
+            <CarteTheme key={r.slug} rubrique={r} cousue />
           ))}
-          {!rubriques && <div className="squelette min-h-[9.25rem] rounded-(--radius-card)" />}
+          {!rubriques && <div className="squelette min-h-[9.25rem] !rounded-none" />}
         </div>
       </section>
 
@@ -418,7 +418,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
           <h2 id="bilan-ecrit" className="text-[1.5rem]">
             Ce que tu as écrit
           </h2>
-          <p className="max-w-[65ch] rounded-(--radius-card) bg-surface-2 p-5 text-[1.05rem] whitespace-pre-line">{rep.texte.trim()}</p>
+          <p className="max-w-[65ch] border-l-2 border-line pl-5 text-[1.05rem] whitespace-pre-line">{rep.texte.trim()}</p>
           <BlocEcrit ecrit={ecrit} />
         </section>
       )}

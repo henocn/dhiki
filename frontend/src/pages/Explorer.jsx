@@ -87,7 +87,7 @@ function Lectures() {
           <ol className="border-b border-line lg:col-span-7 lg:self-start">
             {liste.map((a, i) => (
               <li key={a.slug}>
-                <Link to={`/articles/${a.slug}`} className="group grid grid-cols-[2.25rem_1fr] items-center gap-x-4 border-t border-line py-4 sm:grid-cols-[3rem_1fr_auto] sm:py-[1.15rem]">
+                <Link to={`/articles/${a.slug}`} className="ligne group grid grid-cols-[2.25rem_1fr] items-center gap-x-4 border-t border-line py-4 sm:grid-cols-[3rem_1fr_auto] sm:py-[1.15rem]">
                   <span className="font-display text-[2.1rem] leading-none text-ink-faint transition-colors group-hover:text-ink sm:text-[2.5rem]" aria-hidden="true">
                     {i + 1}
                   </span>

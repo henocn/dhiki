@@ -10,7 +10,7 @@ import { RESPIRER_CALME } from '../../lib/outils.js';
 const VIDE = { prenom: '', procheNom: '', procheLien: '', procheTelephone: '', message: '', consentement: false };
 
 /*
- * Fenêtre « J'ai besoin d'aide » : sombre et calme.
+ * Fenêtre « Urgence » : sombre et calme.
  * 1. Les secours d'abord (danger immédiat). 2. Choisir avec qui parler. 3. Toujours une autre option.
  */
 export default function UrgenceModal() {

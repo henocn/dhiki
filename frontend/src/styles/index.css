@@ -37,6 +37,8 @@
   --shadow-lift: 0 2px 4px rgb(60 45 20 / 0.06), 0 28px 60px -22px rgb(40 30 20 / 0.3);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  /* Grain du papier : un bruit très léger, posé sur le fond de page */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   color-scheme: light;
 }
@@ -66,6 +68,7 @@
 
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 28px 60px -20px rgb(0 0 0 / 0.7);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .78 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   color-scheme: dark;
 }
@@ -237,6 +240,7 @@
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    background-image: var(--grain);
     font-size: 1.0625rem;
     line-height: 1.6;
     text-rendering: optimizeLegibility;
@@ -332,7 +336,34 @@
   .fil {
     @apply border-t border-line;
   }
-  /* Apparition au défilement (posée par useApparition) : le bloc monte doucement, une seule fois. */
+  /* Ligne d'une liste : au survol, le fil du dessus se tend (un trait d'encre le parcourt). */
+  .ligne {
+    position: relative;
+  }
+  .ligne::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: -1px;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.55s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .ligne:hover::before {
+      transform: scaleX(1);
+    }
+    /* Le pagne : la pièce survolée garde sa couleur, les autres s'effacent un peu. */
+    .pagne > a {
+      transition: filter 0.4s var(--ease-out);
+    }
+    .pagne:hover > a:not(:hover) {
+      filter: saturate(0.62) brightness(0.985);
+    }
+  }
+  /* Apparition au défilement (posée par Apparait) : le bloc monte doucement, une seule fois. */
   .apparait {
     opacity: 0;
     transform: translateY(18px);
@@ -489,6 +520,23 @@
 }
 .en-transition .page-entree {
   animation: none;
+}
+
+/* Le texte du ciel d'accueil s'efface et monte doucement quand on commence à défiler (navigateurs qui le permettent). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ciel-texte {
+      animation: ciel-texte linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 55vh;
+    }
+    @keyframes ciel-texte {
+      to {
+        opacity: 0;
+        transform: translateY(-48px);
+      }
+    }
+  }
 }
 
 /* Lien discret sur fond sombre (bandeaux, ouverture) */

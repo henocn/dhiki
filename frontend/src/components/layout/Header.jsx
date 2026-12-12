@@ -7,7 +7,7 @@ import Logo from './Logo.jsx';
 import { NAV_PRINCIPALE } from './navigation.js';
 
 /*
- * En-tête : logo, navigation (ordinateur), recherche et « J'ai besoin d'aide ».
+ * En-tête : logo, navigation (ordinateur), recherche et « Urgence ».
  * Le compte passe par « Mon espace » ; le mode nuit est dans le pied de page et Mon espace.
  * La page active est marquée d'un petit fil tissé aux couleurs du kente.
  * Sur mobile, la navigation passe dans la barre d'onglets du bas ; l'aide reste en haut.
@@ -80,16 +80,15 @@ export default function Header({ onRecherche, surSombre = false }) {
           <button
             type="button"
             onClick={quitterLeSite}
-            className={`btn btn-sm min-h-11 gap-1 px-2.5 lg:hidden ${transparent ? 'text-white hover:bg-white/10' : 'btn-discret'}`}
+            className={`btn btn-sm min-h-11 gap-1 px-2 min-[400px]:px-2.5 lg:hidden ${transparent ? 'text-white hover:bg-white/10' : 'btn-discret'}`}
             aria-label="Quitter ce site rapidement"
           >
-            <X size={18} aria-hidden="true" />
+            <X size={18} className="max-[399px]:hidden" aria-hidden="true" />
             Quitter
           </button>
-          <button type="button" onClick={ouvrirUrgence} className="btn btn-clay btn-sm ml-1 min-h-11 gap-1.5 px-3 sm:ml-2 sm:px-4">
-            <LifeBuoy size={17} aria-hidden="true" />
-            <span className="sm:hidden">Aide</span>
-            <span className="hidden sm:inline">J’ai besoin d’aide</span>
+          <button type="button" onClick={ouvrirUrgence} className="btn btn-clay btn-sm ml-0.5 min-h-11 gap-1.5 px-3 min-[400px]:ml-1 sm:ml-2 sm:px-4">
+            <LifeBuoy size={17} className="max-[399px]:hidden" aria-hidden="true" />
+            Urgence
           </button>
         </div>
       </div>

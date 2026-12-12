@@ -116,13 +116,6 @@ function ParlerAQuelquun() {
           <ArrowRight size={17} aria-hidden="true" />
         </button>
       ),
-      apercu: (
-        <div className="w-full max-w-[230px] -rotate-1 rounded-2xl bg-surface px-4 py-3 shadow-soft">
-          <p className="text-[0.78rem] font-semibold text-ink-faint">Personne de confiance</p>
-          <p className="mt-1 font-semibold text-ink">Ma grande sœur</p>
-          <p className="mt-1 font-mono text-[0.95rem] tracking-[0.08em] text-ink-soft">+228 •• •• •• ••</p>
-        </div>
-      ),
     },
     {
       titre: 'Écrire à un·e professionnel·le',
@@ -132,12 +125,6 @@ function ParlerAQuelquun() {
           Écrire ma question
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
-      ),
-      apercu: (
-        <div className="flex w-full max-w-[240px] rotate-1 items-center gap-3 rounded-2xl bg-[#141a4a] px-4 py-3 text-white shadow-soft">
-          <span className="size-2.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
-          <p className="text-[0.9rem] font-semibold">Réponse arrivée dans Mon espace</p>
-        </div>
       ),
     },
     {
@@ -149,7 +136,6 @@ function ParlerAQuelquun() {
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
       ),
-      apercu: <MotifOutil type="respiration" couleur="var(--ink)" accent="var(--lagoon)" className="h-20 w-32" />,
     },
   ];
   return (
@@ -183,17 +169,11 @@ function ParlerAQuelquun() {
         </div>
       )}
 
-      {/* Sur mobile, pas d'aperçu : le titre, une phrase et le lien, pour que les trois façons tiennent à l'écran. */}
       <ul className="mt-6 border-b border-line sm:mt-8">
-        {facons.map(({ titre, texte, action, apercu }) => (
-          <li key={titre} className="grid gap-1.5 border-t border-line py-5 md:grid-cols-12 md:items-center md:gap-8 md:py-6">
-            <div className="hidden h-24 items-center justify-center rounded-(--radius-card) bg-surface-2 px-5 md:col-span-4 md:flex lg:col-span-3" aria-hidden="true">
-              {apercu}
-            </div>
-            <div className="md:col-span-5 lg:col-span-6">
-              <h3 className="text-[1.15rem] font-semibold sm:text-[1.2rem]">{titre}</h3>
-              <p className="mt-1 max-w-[52ch] text-ink-soft">{texte}</p>
-            </div>
+        {facons.map(({ titre, texte, action }) => (
+          <li key={titre} className="grid gap-1.5 border-t border-line py-5 md:grid-cols-12 md:items-baseline md:gap-8 md:py-6">
+            <h3 className="font-display text-[1.3rem] leading-tight font-normal tracking-[-0.012em] sm:text-[1.5rem] md:col-span-4">{titre}</h3>
+            <p className="max-w-[52ch] text-ink-soft md:col-span-5">{texte}</p>
             <div className="md:col-span-3 md:justify-self-end">{action}</div>
           </li>
         ))}

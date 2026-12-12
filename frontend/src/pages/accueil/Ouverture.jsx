@@ -255,7 +255,7 @@ export default function Ouverture() {
       />
 
       {/* Texte d'accueil */}
-      <div className={`conteneur pointer-events-none relative z-30 flex flex-col justify-center *:pointer-events-auto pt-[calc(var(--hauteur-entete)+1.25rem)] pb-6 lg:absolute lg:inset-x-0 lg:top-(--hauteur-entete) lg:bottom-[calc(31px+0.58*clamp(220px,38vh,380px))] lg:pt-20 lg:pb-0`}>
+      <div className={`ciel-texte conteneur pointer-events-none relative z-30 flex flex-col justify-center *:pointer-events-auto pt-[calc(var(--hauteur-entete)+1.25rem)] pb-6 lg:absolute lg:inset-x-0 lg:top-(--hauteur-entete) lg:bottom-[calc(31px+0.58*clamp(220px,38vh,380px))] lg:pt-20 lg:pb-0`}>
         <h1
           id="ouverture-titre"
           className="titre-affiche max-w-[16ch] animate-lever text-balance text-white"

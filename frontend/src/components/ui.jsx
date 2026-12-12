@@ -205,7 +205,7 @@ export function MosaiqueThemes({ rubriques }) {
     return <div className="squelette h-[36rem] rounded-(--radius-panel) lg:h-[43.5rem]" role="status" aria-label="Chargement" />;
   }
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-(--radius-panel) bg-surface-2 nuit:brightness-[0.9] nuit:saturate-[0.92] lg:grid-cols-12">
+    <div className="pagne grid grid-cols-2 overflow-hidden rounded-(--radius-panel) bg-surface-2 nuit:brightness-[0.9] nuit:saturate-[0.92] lg:grid-cols-12">
       {rubriques.map((r, i) => (
         <CarteTheme key={r.slug} rubrique={r} cousue className={LARGEURS_THEMES[i % LARGEURS_THEMES.length]} />
       ))}
@@ -249,7 +249,7 @@ export function LigneArticle({ article, rubrique, numero, avecTheme = false }) {
   const r = article.rubrique ?? rubrique;
   const colonnes = numero ? 'grid-cols-[2.25rem_1fr] sm:grid-cols-[3.25rem_1fr_auto]' : 'grid-cols-[1fr] sm:grid-cols-[1fr_auto]';
   return (
-    <Link to={`/articles/${article.slug}`} className={`group grid items-start gap-x-4 border-t border-line py-5 sm:gap-x-7 sm:py-6 ${colonnes}`}>
+    <Link to={`/articles/${article.slug}`} className={`ligne group grid items-start gap-x-4 border-t border-line py-5 sm:gap-x-7 sm:py-6 ${colonnes}`}>
       {numero && (
         <span className="font-display text-[2.3rem] leading-[0.9] text-ink-faint transition-colors group-hover:text-ink sm:text-[2.9rem]" aria-hidden="true">
           {numero}
@@ -275,13 +275,13 @@ export function dureeDe(exercice) {
 }
 
 // Tuile d'outil : le papier du thème, une petite animation de ce qu'on va faire, la durée en grand.
-// petite : version réduite (pages de thème, bas des articles).
-export function CarteOutil({ exercice, detail, petite = false, className = '' }) {
+// petite : version réduite. cousue : pièce d'un pagne (sans arrondi ni soulèvement).
+export function CarteOutil({ exercice, detail, petite = false, cousue = false, className = '' }) {
   const t = themeDe(exercice.rubrique?.slug);
   return (
     <Link
       to={lienOutil(exercice.slug, exercice.choix)}
-      className={`group flex h-full flex-col transition-transform ${petite ? 'min-h-[11.5rem] rounded-(--radius-card) p-4' : 'min-h-[13rem] rounded-(--radius-card) p-4 sm:min-h-[15rem] sm:rounded-(--radius-panel) sm:p-5'} duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.985] ${className}`}
+      className={`group flex h-full flex-col ${petite ? 'min-h-[11.5rem] p-4' : 'min-h-[13rem] p-4 sm:min-h-[14.5rem] sm:p-6'} ${cousue ? '' : `transition-transform duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.985] ${petite ? 'rounded-(--radius-card)' : 'rounded-(--radius-card) sm:rounded-(--radius-panel)'}`} ${className}`}
       style={{ background: t.teinte, color: t.encre }}
     >
       <MotifOutil type={exercice.type} couleur={t.encre} accent={t.accent === t.encre ? '#f2b33d' : t.accent} className={petite ? 'h-12 w-20' : 'h-14 w-24 sm:h-[4.5rem] sm:w-28'} />
@@ -298,10 +298,10 @@ export function CarteOutil({ exercice, detail, petite = false, className = '' })
 }
 
 // Outil en ligne, comme sur une carte de café : ce qu'on va faire (petite animation), le nom, la durée en grand. À placer dans un <li>.
-export function LigneOutil({ exercice, detail }) {
+export function LigneOutil({ exercice, detail, ...reste }) {
   const t = themeDe(exercice.rubrique?.slug);
   return (
-    <Link to={lienOutil(exercice.slug, exercice.choix)} className="group grid grid-cols-[4.25rem_1fr_auto] items-center gap-x-4 border-t border-line py-4 sm:grid-cols-[5.5rem_1fr_auto_auto] sm:gap-x-6 sm:py-5">
+    <Link to={lienOutil(exercice.slug, exercice.choix)} {...reste} className="ligne group grid grid-cols-[4.25rem_1fr_auto] items-center gap-x-4 border-t border-line py-4 sm:grid-cols-[5.5rem_1fr_auto_auto] sm:gap-x-6 sm:py-5">
       <span className="flex h-[3.25rem] items-center justify-center rounded-[10px] transition-transform duration-500 ease-(--ease-out) group-hover:scale-[1.04] nuit:brightness-[0.9] sm:h-16" style={{ background: t.teinte }} aria-hidden="true">
         <MotifOutil type={exercice.type} couleur={t.encre} accent={t.accent === t.encre ? '#f2b33d' : t.accent} className="h-9 w-14 sm:h-11 sm:w-[4.25rem]" />
       </span>
@@ -327,22 +327,36 @@ export function NoteEpinglee({ fond, encre, as: Balise = 'figure', className = '
   );
 }
 
-// Témoignage : une phrase en italique, le prénom, et le thème marqué par un petit carré de sa couleur. Pas de boîte.
-export function Temoignage({ temoignage, slug, className = '' }) {
+const COULEURS_RUBAN = ['#f2b33d', '#16735a', '#f2b33d', '#c2412a', '#f2b33d', '#2b3990'];
+const INCLINAISONS = ['-1.4deg', '1deg', '-0.6deg', '1.6deg', '-1deg', '0.7deg'];
+const PAPIER_NEUTRE = { teinte: '#fffaf0', encre: '#161a2e' };
+
+// Témoignage : un mot épinglé au mur, sur le papier de son thème, légèrement incliné et tenu par un ruban tissé.
+// `neutre` pose la note sur un papier crème, pour alterner quand toutes les notes sont du même thème.
+export function Temoignage({ temoignage, slug, rang = 0, neutre = false, className = '' }) {
   const r = temoignage.rubrique;
-  const t = themeDe(r?.slug ?? slug);
+  const t = neutre ? PAPIER_NEUTRE : themeDe(r?.slug ?? slug);
   return (
-    <figure className={`grid content-start gap-5 ${className}`}>
-      <blockquote className="font-quote text-[clamp(1.25rem,1.85vw,1.5rem)] leading-[1.38] text-ink italic">«&nbsp;{typo(temoignage.citation)}&nbsp;»</blockquote>
-      <figcaption className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.92rem] text-ink-soft">
-        <span className="size-2.5 rounded-[2px]" style={{ background: t.accent === t.encre ? t.teinte : t.accent }} aria-hidden="true" />
-        <strong className="font-semibold text-ink">{temoignage.auteurLibelle}</strong>
-        {r && (
-          <Link to={`/rubriques/${r.slug}`} className="underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-ink">
-            {r.nom}
-          </Link>
-        )}
-      </figcaption>
+    <figure
+      className={`relative rounded-[6px] px-7 pt-10 pb-7 shadow-[0_18px_40px_-28px_rgb(20_26_74/0.6)] transition-transform duration-500 hover:rotate-0 nuit:brightness-[0.92] ${className}`}
+      style={{ background: t.teinte, color: t.encre, rotate: INCLINAISONS[rang % INCLINAISONS.length] }}
+    >
+      <span className="absolute -top-3 left-1/2 flex h-6 w-24 -translate-x-1/2 -rotate-3 overflow-hidden opacity-90" aria-hidden="true">
+        {COULEURS_RUBAN.map((c, j) => (
+          <span key={j} className="flex-1" style={{ background: c }} />
+        ))}
+      </span>
+      <blockquote className="font-quote text-[clamp(1.35rem,2vw,1.6rem)] leading-[1.25]">«&nbsp;{typo(temoignage.citation)}&nbsp;»</blockquote>
+      {(temoignage.auteurLibelle || r) && (
+        <figcaption className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.92rem] opacity-80">
+          {temoignage.auteurLibelle && <strong className="font-semibold">{temoignage.auteurLibelle}</strong>}
+          {r && (
+            <Link to={`/rubriques/${r.slug}`} className="underline underline-offset-4">
+              {r.nom}
+            </Link>
+          )}
+        </figcaption>
+      )}
     </figure>
   );
 }

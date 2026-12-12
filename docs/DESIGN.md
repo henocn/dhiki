@@ -11,6 +11,8 @@ Principe : *un seul élément audacieux par écran, tout le reste est calme*.
 - **Le ciel de Lomé** : l'ouverture de l'accueil (heure réelle, cocotiers, pirogue, soleil qui respire).
 - **Le pagne des thèmes** : `MosaiqueThemes`, huit pièces de couleur cousues bord à bord, sans espace, chacune avec son emblème (`Emblemes.jsx`).
 - **Les perles sur un fil** : `ChoixMeteo`, les neuf météos intérieures posées sur un fil (une ligne sur ordinateur, trois rangs sur mobile). `MonTissu.jsx` : chaque jour noté devient un carré.
+- **Le grain** : le fond de page porte un bruit très léger (`--grain` dans `index.css`), pour que le papier ait une matière. Rien à faire dans les pages.
+- **La nuit, une fois par page** : sur l'accueil, « Mythe ou réalité ? » reprend le ciel de nuit de l'ouverture (dégradé indigo, quelques étoiles). Bandeau bas (`py-10`/`py-12`), phrase en Fraunces romain à taille de lecture, pas d'italique géant : l'utilisateur a jugé la version en très grand trop haute.
 - **Le tissage** : la bande kente (`Tissage.jsx`) en bas du ciel, en tête de pied de page et sous l'affiche d'un thème. Nulle part ailleurs.
 
 ## Jetons (toujours via les utilitaires Tailwind, jamais de hex brut dans le JSX)
@@ -34,7 +36,7 @@ Le mode nuit (`data-theme="nuit"`) redéfinit les variables : ne codez rien en d
 - **Titres (h1, h2)** : `font-display` (Fraunces, serif variable à taille optique), graisse **400**, jamais de gras. Trois tailles seulement, par rôle : `.titre-affiche` (ciel de l'accueil, affiche d'un thème, bandeau d'Aide), `.titre-page` (le h1 de toutes les autres pages), `.titre-section` (les h2). Pas de `text-[clamp(...)]` maison sur un titre.
 - **Petits titres (h3, h4), libellés, boutons** : Figtree en 600 (`font-semibold`, jamais `font-bold`).
 - **Texte** : Figtree, 17 px de base, interligne 1.6. Une phrase d'introduction au plus sous un titre (`.intro-section`), et seulement si elle apprend quelque chose. Lecture longue : `.lecture-belle` (article) ou `.texte-long`.
-- **Voix humaines** (témoignages, questions, idées reçues) : Fraunces **en italique** (`font-quote italic`), entre guillemets français avec espaces insécables.
+- **Voix humaines** (témoignages, idées reçues) : Fraunces en romain (`font-quote`), entre guillemets français avec espaces insécables. L'italique reste pour les questions du public sur la page Questions.
 - **Chiffres** (durées, rangs d'une liste) : Fraunces 400 en grand, l'unité en Figtree petit et gris.
 - **Textes venus de la base** (titres, citations) : passer par `typo()` de `lib/utils.js` (apostrophe courbe, espace insécable avant ? ! : ;).
 - **Back-office** : pas de serif (`.espace-admin` remet Figtree partout).
@@ -49,10 +51,10 @@ Le mode nuit (`data-theme="nuit"`) redéfinit les variables : ne codez rien en d
 ## Composants partagés (`components/ui.jsx`, `Toasts.jsx`)
 
 - **Classes** : `.btn` + `.btn-indigo` | `.btn-gold` | `.btn-clay` | `.btn-contour` (bord fin, fond transparent) | `.btn-discret` | `.btn-sombre` (sur fond sombre), avec `.btn-sm` et `.btn-icone`. `.fil`, `.puce` (`aria-pressed`/`aria-checked` pour l'état), `.champ` + `.saisie`, `.lien`, `.conteneur`, `.squelette`. `.carte` reste pour les formulaires et les fenêtres, pas pour ranger du contenu.
-- **Listes** : une liste est une suite de lignes séparées par un fil (`border-t border-line`, fermée par `border-b`), jamais une grille de cartes. `LigneArticle` (rang, titre en serif, début du texte, durée), `LigneOutil` (petite animation sur le papier du thème, nom, durée en grand).
+- **Listes** : une liste est une suite de lignes séparées par un fil (`border-t border-line`, fermée par `border-b`), jamais une grille de cartes. La classe `.ligne` sur le lien fait se tendre le fil au survol (un trait d'encre le parcourt). `LigneArticle` (rang, titre en serif, début du texte, durée), `LigneOutil` (petite animation sur le papier du thème, nom, durée en grand).
 - **Section en deux colonnes** (ordinateur) : titre à gauche (4/12, collant), lignes à droite (8/12). Sur mobile, le titre passe au-dessus.
-- **Thèmes** : `MosaiqueThemes` (le pagne), `CarteTheme` seule quand il n'y en a qu'une ou deux (`cousue` enlève l'arrondi). Un thème cité dans une ligne se marque par un petit carré de sa couleur, pas par une pastille.
-- **Voix** : `Temoignage` (citation en italique, prénom, carré de couleur du thème). `NoteEpinglee` : un papier teinté posé à plat, pour ce qu'il faut retenir.
+- **Thèmes** : `MosaiqueThemes` (le pagne), `CarteTheme` seule quand il n'y en a qu'une ou deux (`cousue` enlève l'arrondi). Pour proposer une suite (fin d'exercice, bilan), coudre `CarteOutil cousue` et `CarteTheme cousue` dans un conteneur `.pagne` : au survol, la pièce visée garde sa couleur et les autres s'effacent un peu. Un thème cité dans une ligne se marque par un petit carré de sa couleur, pas par une pastille.
+- **Voix** : `Temoignage` (note épinglée : papier du thème, ruban tissé, légère inclinaison qui se redresse au survol ; choix de l'utilisateur, ne pas l'aplatir). `NoteEpinglee` : un papier teinté posé à plat, pour ce qu'il faut retenir.
 - **Autres** : `Chargement`, `EtatErreur`, `EtatVide`, `LienRetour`, `EnteteSection` (avec `lien={{ to, libelle }}`), `LienSuite` (lien souligné + flèche pour toute action secondaire), `CarteArticle` (couverture d'une lecture mise en avant), `CarteOutil` (suite d'un parcours), `BoutonFavori`, `Apparait`, et `Modale` (focus piégé, Échap, feuille venant du bas sur mobile ; `ton="sombre"` pour l'aide).
 - **Notifications** : `useToasts().notifier('Publié', { action: { libelle: 'Annuler', faire } })`, avec le même verbe que le bouton.
 - **Icônes** : `lucide-react`, toujours avec `aria-hidden="true"`. Un bouton qui n'a qu'une icône porte un `aria-label`.
@@ -93,10 +95,10 @@ La relecture a validé ce qui est **illustré, coloré et propre à Dhiki**, et 
 - titres en gras : un grand titre est en serif 400.
 
 **À privilégier :**
-- le papier nu : une section n'a pas de fond, sauf une bande sable (`bg-surface-2`) par page au plus ;
+- le papier nu : une section n'a pas de fond, sauf un bandeau (nuit ou sable) par page au plus ;
 - la couleur portée par le contenu (pagne, icônes météo, petite animation d'un outil), pas par les conteneurs ;
 - du blanc autour des titres, des colonnes de texte étroites ;
-- des aperçus concrets plutôt que des descriptions, par exemple une vraie question et sa réponse ;
+- pas de « comment ça marche » en trois étapes numérotées ni d'exemple inventé : une phrase et un bouton suffisent (bloc Questions de l'accueil, jugé « trop IA et trop de texte » par l'utilisateur dans sa version à étapes) ;
 - des détails locaux (Lomé, lagune, cocotiers, kente), sans cliché ;
 - une seule action principale par bloc. L'action secondaire prend la forme d'un lien souligné ou d'un bouton à contour, pas d'un deuxième bouton plein.
 
@@ -109,6 +111,8 @@ La relecture a validé ce qui est **illustré, coloré et propre à Dhiki**, et 
 - **Vitesse perçue** : `useApi` garde les contenus publics en mémoire et `App.jsx` précharge les pages principales pendant un temps mort. Pas de bibliothèque d'animation : tout est en CSS natif, pour rester léger en 3G.
 - Animer uniquement `transform` et `opacity`. Durées : 150 ms pour un retour au toucher, 200-300 ms pour un changement d'état. Easing `ease-(--ease-out)`.
 - **Apparition au défilement** : `Apparait` (dans `ui.jsx`) fait monter doucement un bloc quand il entre à l'écran, une seule fois. À réserver aux blocs forts d'une page (le pagne, une liste, des citations), avec `retard` pour décaler des voisins. Pas sur chaque paragraphe, pas d'effet au survol de chaque élément.
+- **Le ciel qui s'efface** : le texte de l'ouverture monte et s'efface quand on commence à défiler (`.ciel-texte`, animation liée au défilement, ignorée par les navigateurs qui ne la connaissent pas).
+- **Montrer au survol** : sur l'accueil, l'outil survolé dans la liste s'anime en grand à gauche (ordinateur seulement).
 - **Déplier plutôt que remplacer** : une réponse se déplie sous la question (« Mythe ou réalité ? »), le contenu d'en dessous descend en douceur.
 - `prefers-reduced-motion` est géré globalement. Un exercice minuté doit rester utilisable sans animation (compte à rebours en texte).
 
@@ -123,6 +127,6 @@ La relecture a validé ce qui est **illustré, coloré et propre à Dhiki**, et 
 
 ## Sécurité émotionnelle
 
-- « J'ai besoin d'aide » est toujours dans l'en-tête, « Quitter » aussi sur mobile (Maj ×3 sur ordinateur). Ne pas les dupliquer dans les pages sauf à un moment pertinent, par exemple dans un bilan.
+- « Urgence » est toujours dans l'en-tête, « Quitter » aussi sur mobile (Maj ×3 sur ordinateur). Ne pas les dupliquer dans les pages sauf à un moment pertinent, par exemple dans un bilan.
 - Contenu difficile (deuil, idées noires) : une note d'avertissement repliable avant le contenu.
 - Les écrans d'exercices et de crise sont **sourds** : fonds `indigo-deep` ou `paper`, peu de couleur, aucun son automatique.
