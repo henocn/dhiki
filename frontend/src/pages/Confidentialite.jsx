@@ -35,7 +35,7 @@ export default function Confidentialite() {
   return (
     <>
       <EnTetePage
-        titre="Ce que Dhiki sait de toi : le strict nécessaire."
+        titre={'Ce que Dhiki sait de toi : le strict nécessaire.'}
         intro="Tu peux tout lire et tout essayer sans compte. Le compte sert seulement à garder tes affaires. Voici, en clair, ce qui est enregistré et pour combien de temps."
         maj="Dernière mise à jour : décembre 2026 · Version de travail, à faire valider juridiquement avant la mise en ligne."
       />

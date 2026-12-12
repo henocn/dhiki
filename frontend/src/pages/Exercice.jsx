@@ -62,7 +62,7 @@ function Explications({ exercice, sombre }) {
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className={`flex size-11 items-center justify-center rounded-full font-display text-[1.25rem] font-bold transition-colors ${sombre ? 'bg-white/10 text-white hover:bg-white/18' : 'bg-surface-2 text-ink hover:bg-line'}`}
+        className={`flex size-11 items-center justify-center rounded-full font-display text-[1.25rem] font-semibold transition-colors ${sombre ? 'bg-white/10 text-white hover:bg-white/18' : 'bg-surface-2 text-ink hover:bg-line'}`}
         aria-label="Comment ça marche ?"
         title="Comment ça marche ?"
       >
@@ -149,9 +149,10 @@ function Lecteur({ exercice: base }) {
   }
 
   return (
-    <div className={`min-h-[calc(100dvh-var(--hauteur-entete))] pb-28 transition-colors duration-500 lg:pb-16 ${sombre ? 'bg-indigo-deep text-white' : 'bg-paper'}`}>
-      <div className="conteneur max-w-[1280px] pt-4 sm:pt-6">
-        <div className="mb-4 flex items-center justify-between gap-4 sm:mb-8">
+    <div className={`min-h-[calc(100dvh-var(--hauteur-entete))] pb-12 transition-colors duration-500 lg:pb-16 ${sombre ? 'bg-indigo-deep text-white' : 'bg-paper'}`}>
+      {/* Outils à lire et à écrire : une colonne étroite, tout reste sous les yeux. Scènes et écran de fin : pleine largeur. */}
+      <div className={`conteneur pt-3 sm:pt-6 ${sombre || phase === 'fin' ? 'max-w-[1280px]' : 'max-w-[820px]'}`}>
+        <div className="mb-3 flex items-center justify-between gap-4 sm:mb-7">
           <Quitter sombre={sombre} fallback={fallback} />
           {phase !== 'fin' && <Explications exercice={exercice} sombre={sombre} />}
         </div>

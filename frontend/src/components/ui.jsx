@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, RefreshCw, WifiOff } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, RefreshCw, WifiOff } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router';
 import { basculerFavori, useEstFavori } from '../lib/local.js';
 import { besoinDe, DUREES_TYPE, themeDe } from '../lib/themes.js';
@@ -122,53 +122,99 @@ export function FilKente({ actif = true, className = '' }) {
   );
 }
 
-// En-tête de section : titre, intro facultative et action à droite.
-export function EnteteSection({ titre, intro, action, id }) {
+// En-tête de section : titre, intro facultative, et un lien discret à droite (`lien={{ to, libelle }}`).
+export function EnteteSection({ titre, intro, action, lien, id }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 sm:mb-10">
-      <div className="grid gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 sm:mb-8">
+      <div className="grid gap-2">
         <h2 id={id} className="titre-section">
           {titre}
         </h2>
         {intro && <p className="intro-section">{intro}</p>}
       </div>
+      {lien && <LienSuite to={lien.to}>{lien.libelle}</LienSuite>}
       {action}
     </div>
   );
 }
 
+// Lien « voir la suite » : du texte souligné et une flèche, jamais un deuxième bouton.
+export function LienSuite({ to, children, className = '' }) {
+  return (
+    <Link to={to} className={`group inline-flex min-h-11 items-center gap-1.5 text-[0.98rem] font-semibold text-ink underline decoration-line decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink ${className}`}>
+      {children}
+      <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+    </Link>
+  );
+}
+
 /* ───────────── Cartes ───────────── */
 
-// Carte « affiche » d'un thème : emblème illustré, nom, phrase d'accroche.
-export function CarteTheme({ rubrique, grande = false, className = '' }) {
+/*
+ * Passage d'une affiche à la page de son thème : l'emblème glisse de la carte jusqu'à l'en-tête de la page
+ * (View Transitions). Sans prise en charge du navigateur, ou si les animations sont réduites, le lien
+ * fonctionne normalement.
+ */
+function useVersTheme(to) {
+  const navigate = useNavigate();
+  return (event) => {
+    const simple = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    if (!simple || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const embleme = event.currentTarget.querySelector('svg');
+    if (!embleme) return;
+    event.preventDefault();
+    embleme.style.viewTransitionName = 'embleme-theme';
+    document.documentElement.classList.add('en-transition');
+    const transition = document.startViewTransition(() => {
+      flushSync(() => navigate(to));
+      window.scrollTo(0, 0);
+    });
+    transition.finished.finally(() => document.documentElement.classList.remove('en-transition'));
+  };
+}
+
+// Carte « affiche » d'un thème : emblème illustré, nom, phrase d'accroche (masquée sur mobile, où deux affiches tiennent par ligne).
+export function CarteTheme({ rubrique, className = '' }) {
   const t = themeDe(rubrique.slug);
+  const versTheme = useVersTheme(`/rubriques/${rubrique.slug}`);
   return (
     <Link
       to={`/rubriques/${rubrique.slug}`}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-(--radius-panel) p-6 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1 active:scale-[0.985] sm:p-7 ${className}`}
+      onClick={versTheme}
+      className={`group flex min-h-[9.25rem] flex-col justify-between overflow-hidden rounded-(--radius-card) p-4 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.985] sm:min-h-[13rem] sm:rounded-(--radius-panel) sm:p-6 ${className}`}
       style={{ background: t.teinte, color: t.encre }}
     >
-      <Embleme
-        slug={rubrique.slug}
-        className={`pointer-events-none transition-transform duration-500 ease-(--ease-out) group-hover:scale-105 group-hover:-rotate-2 ${grande ? 'ml-auto w-[min(62%,240px)]' : 'ml-auto w-28 sm:w-32'}`}
-      />
-      <div className="mt-4 grid gap-1.5">
-        <h3 className={`font-display font-bold ${grande ? 'text-[clamp(1.8rem,3vw,2.4rem)]' : 'text-[1.45rem]'}`} style={{ color: t.encre }}>
+      <Embleme slug={rubrique.slug} className="pointer-events-none ml-auto w-[4.25rem] transition-transform duration-500 ease-(--ease-out) group-hover:scale-105 group-hover:-rotate-2 sm:w-28" />
+      <div className="mt-3 grid gap-1">
+        <h3 className="text-[1.05rem] leading-tight font-semibold sm:text-[1.35rem]" style={{ color: t.encre }}>
           {rubrique.nom}
         </h3>
-        <p className="text-[0.98rem] opacity-80">{rubrique.accroche || t.phrase}</p>
-        {(rubrique.nbArticles != null || rubrique.nbExercices != null) && (
-          <p className="mt-2 text-[0.85rem] font-semibold opacity-70">
-            {[rubrique.nbArticles ? `${rubrique.nbArticles} lecture${rubrique.nbArticles > 1 ? 's' : ''}` : null, rubrique.nbExercices ? `${rubrique.nbExercices} outil${rubrique.nbExercices > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}
-          </p>
-        )}
+        <p className="hidden text-[0.95rem] leading-snug opacity-80 sm:block">{rubrique.accroche || t.phrase}</p>
       </div>
-      <ArrowUpRight
-        className="absolute top-6 left-6 opacity-0 transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:top-7 sm:left-7"
-        size={24}
-        aria-hidden="true"
-      />
     </Link>
+  );
+}
+
+// Largeurs des affiches sur grand écran (grille de 12) : un rythme irrégulier, comme un tissage.
+const LARGEURS_THEMES = ['lg:col-span-5', 'lg:col-span-4', 'lg:col-span-3', 'lg:col-span-3', 'lg:col-span-4', 'lg:col-span-5', 'lg:col-span-6', 'lg:col-span-6'];
+
+// Mosaïque des thèmes : la même sur l'accueil et sur Explorer. Deux par ligne sur mobile.
+export function MosaiqueThemes({ rubriques }) {
+  if (!rubriques) {
+    return (
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12" role="status" aria-label="Chargement">
+        {LARGEURS_THEMES.map((l, i) => (
+          <div key={i} className={`squelette h-[9.25rem] rounded-(--radius-card) sm:h-[13rem] sm:rounded-(--radius-panel) ${l}`} />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
+      {rubriques.map((r, i) => (
+        <CarteTheme key={r.slug} rubrique={r} className={LARGEURS_THEMES[i % LARGEURS_THEMES.length]} />
+      ))}
+    </div>
   );
 }
 
@@ -179,21 +225,21 @@ export function CarteArticle({ article, rubrique, grande = false, className = ''
   return (
     <Link
       to={`/articles/${article.slug}`}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-(--radius-panel) p-6 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1 active:scale-[0.985] sm:p-8 ${className}`}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-(--radius-panel) p-6 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.985] sm:p-7 ${className}`}
       style={{ background: t.teinte, color: t.encre }}
     >
       {r && (
         <Embleme
           slug={r.slug}
-          className={`pointer-events-none shrink-0 transition-transform duration-500 ease-(--ease-out) group-hover:-rotate-3 ${grande ? 'ml-auto w-36 sm:w-52' : 'ml-auto w-24'}`}
+          className={`pointer-events-none shrink-0 transition-transform duration-500 ease-(--ease-out) group-hover:-rotate-3 ${grande ? 'ml-auto w-28 sm:w-36' : 'ml-auto w-24'}`}
         />
       )}
       <div className="mt-auto grid gap-2 pt-6">
         {r && <p className="text-[0.9rem] font-semibold opacity-75">{r.nom}</p>}
-        <h3 className={`leading-[1.1] font-bold ${grande ? 'max-w-[20ch] text-[clamp(1.8rem,3.2vw,2.5rem)]' : 'text-[1.35rem]'}`} style={{ color: t.encre }}>
+        <h3 className={`leading-[1.12] font-semibold ${grande ? 'max-w-[20ch] text-[clamp(1.5rem,2.4vw,1.9rem)]' : 'text-[1.3rem]'}`} style={{ color: t.encre }}>
           {article.titre}
         </h3>
-        {grande && article.description && <p className="mt-1 line-clamp-3 max-w-[54ch] text-[1.05rem] opacity-80">{article.description}</p>}
+        {grande && article.description && <p className="mt-1 line-clamp-2 max-w-[54ch] text-[1rem] opacity-80">{article.description}</p>}
         <p className="mt-3 flex items-center gap-3 text-[0.92rem] font-semibold">
           <span className="opacity-75">{article.dureeLectureMin ? `${article.dureeLectureMin} min de lecture` : 'Lecture courte'}</span>
           <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
@@ -207,11 +253,11 @@ export function CarteArticle({ article, rubrique, grande = false, className = ''
 export function LigneArticle({ article, rubrique, numero, avecTheme = false }) {
   const r = article.rubrique ?? rubrique;
   const t = themeDe(r?.slug);
-  const colonnes = numero ? 'grid-cols-[2.75rem_1fr] sm:grid-cols-[4rem_1fr_auto]' : 'grid-cols-[1fr] sm:grid-cols-[1fr_auto]';
+  const colonnes = numero ? 'grid-cols-[2.25rem_1fr] sm:grid-cols-[3.25rem_1fr_auto]' : 'grid-cols-[1fr] sm:grid-cols-[1fr_auto]';
   return (
-    <Link to={`/articles/${article.slug}`} className={`group grid items-start gap-x-4 border-t border-line py-6 sm:gap-x-8 sm:py-7 ${colonnes}`}>
+    <Link to={`/articles/${article.slug}`} className={`group grid items-start gap-x-4 border-t border-line py-5 sm:gap-x-7 sm:py-6 ${colonnes}`}>
       {numero && (
-        <span className="font-quote text-[3rem] leading-[0.8] text-ink sm:text-[4rem]" aria-hidden="true">
+        <span className="font-quote text-[2.5rem] leading-[0.85] text-ink-faint transition-colors group-hover:text-ink sm:text-[3.1rem]" aria-hidden="true">
           {numero}
         </span>
       )}
@@ -222,10 +268,10 @@ export function LigneArticle({ article, rubrique, numero, avecTheme = false }) {
           </span>
           {avecTheme && r && <span className="text-ink-soft">{r.nom}</span>}
         </span>
-        <span className="font-display text-[1.25rem] leading-snug font-semibold text-ink transition-colors group-hover:text-indigo sm:text-[1.45rem]">{article.titre}</span>
+        <span className="font-display text-[1.15rem] leading-snug font-semibold text-ink sm:text-[1.3rem]">{article.titre}</span>
         {article.description && <span className="line-clamp-2 max-w-[64ch] text-ink-soft">{article.description}</span>}
       </span>
-      <ArrowRight size={22} className="hidden self-center text-ink-faint transition-transform group-hover:translate-x-1 group-hover:text-indigo sm:block" aria-hidden="true" />
+      <ArrowRight size={19} className="hidden self-center text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ink sm:block" aria-hidden="true" />
     </Link>
   );
 }
@@ -243,18 +289,18 @@ export function CarteOutil({ exercice, detail, petite = false, className = '' })
   return (
     <Link
       to={lienOutil(exercice.slug, exercice.choix)}
-      className={`group flex h-full flex-col transition-transform ${petite ? 'min-h-[11.5rem] rounded-(--radius-card) p-4' : 'min-h-[17rem] rounded-(--radius-panel) p-6'} duration-300 ease-(--ease-out) hover:-translate-y-1.5 active:scale-[0.985] ${className}`}
+      className={`group flex h-full flex-col transition-transform ${petite ? 'min-h-[11.5rem] rounded-(--radius-card) p-4' : 'min-h-[13rem] rounded-(--radius-card) p-4 sm:min-h-[15rem] sm:rounded-(--radius-panel) sm:p-5'} duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.985] ${className}`}
       style={{ background: t.teinte, color: t.encre }}
     >
-      <MotifOutil type={exercice.type} couleur={t.encre} accent={t.accent === t.encre ? '#f2b33d' : t.accent} className={petite ? 'h-12 w-20' : 'h-24 w-36'} />
+      <MotifOutil type={exercice.type} couleur={t.encre} accent={t.accent === t.encre ? '#f2b33d' : t.accent} className={petite ? 'h-12 w-20' : 'h-14 w-24 sm:h-[4.5rem] sm:w-28'} />
       <p className="mt-auto font-display leading-none font-semibold">
-        <span className={`tracking-tight ${petite ? 'text-[2.2rem]' : 'text-[3.4rem]'}`}>{dureeDe(exercice)}</span>
-        <span className={`ml-1 opacity-70 ${petite ? 'text-[0.95rem]' : 'text-[1.1rem]'}`}>min</span>
+        <span className={`tracking-tight ${petite ? 'text-[2.2rem]' : 'text-[2.4rem] sm:text-[2.9rem]'}`}>{dureeDe(exercice)}</span>
+        <span className={`ml-1 opacity-70 ${petite ? 'text-[0.95rem]' : 'text-[1rem]'}`}>min</span>
       </p>
-      <h3 className={`leading-tight font-semibold ${petite ? 'mt-2 text-[1rem]' : 'mt-3 text-[1.18rem]'}`} style={{ color: t.encre }}>
+      <h3 className={`leading-tight font-semibold ${petite ? 'mt-2 text-[1rem]' : 'mt-2 text-[1.02rem] sm:text-[1.1rem]'}`} style={{ color: t.encre }}>
         {exercice.titre}
       </h3>
-      <p className={`font-medium opacity-70 ${petite ? 'mt-1 text-[0.82rem]' : 'mt-1.5 text-[0.88rem]'}`}>{detail ?? besoinDe(exercice.type).libelle}</p>
+      <p className={`font-medium opacity-70 ${petite ? 'mt-1 text-[0.82rem]' : 'mt-1 text-[0.85rem]'}`}>{detail ?? besoinDe(exercice.type).libelle}</p>
     </Link>
   );
 }
@@ -297,9 +343,9 @@ export function BoutonFavori({ type, slug, titre, className = '' }) {
   }
 
   return (
-    <button type="button" className={`btn btn-contour btn-sm ${className}`} aria-pressed={actif} onClick={basculer}>
+    <button type="button" className={`btn btn-contour btn-sm ${className}`} aria-pressed={actif} aria-label={actif ? 'Gardé dans Mon espace, retirer' : 'Garder pour plus tard dans Mon espace'} onClick={basculer}>
       <Icone size={17} aria-hidden="true" className={actif ? 'text-palm' : ''} />
-      {actif ? 'Gardé dans Mon espace' : 'Garder pour plus tard'}
+      {actif ? 'Gardé' : 'Garder'}
     </button>
   );
 }
@@ -358,7 +404,7 @@ export function Modale({ ouvert, onFermer, titre, label, children, largeur = 'ma
         className={`relative max-h-[92dvh] w-full overflow-y-auto rounded-t-(--radius-panel) p-6 shadow-lift animate-lever sm:rounded-(--radius-panel) sm:p-9 ${largeur} ${tons[ton]}`}
       >
         {titre && (
-          <h2 id={idTitre} className="mb-5 pr-12 text-[1.7rem] font-bold" style={ton === 'sombre' ? { color: '#fff' } : undefined}>
+          <h2 id={idTitre} className="mb-5 pr-12 text-[1.7rem] font-semibold" style={ton === 'sombre' ? { color: '#fff' } : undefined}>
             {titre}
           </h2>
         )}

@@ -13,21 +13,21 @@ const PISTES = [
 // Page introuvable : un morceau de tissu manque, mais on retrouve vite le fil.
 export default function NotFound() {
   return (
-    <div className="conteneur grid gap-12 pt-12 pb-4 sm:pt-20 lg:grid-cols-12 lg:items-center lg:gap-12">
+    <div className="conteneur grid gap-12 pt-10 sm:pt-16 lg:grid-cols-12 lg:items-center lg:gap-12">
       <div className="lg:col-span-7">
-        <h1 className="max-w-[15ch] text-[clamp(2.5rem,5.6vw,4.2rem)] leading-[1.04] font-semibold tracking-[-0.022em]">Cette page s’est perdue en chemin.</h1>
-        <p className="intro-section mt-6">Le lien est peut-être ancien, ou il manque une lettre. Ce n’est pas grave : dis-nous ce que tu cherches.</p>
-        <RechercheContenus className="mt-8 max-w-[620px]" suggestions={['stress', 'dormir', 'confiance']} />
-        <p className="mt-12 font-display text-[1.1rem] font-semibold">Ou reprends le fil ici</p>
-        <ul className="mt-3 grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
+        <h1 className="titre-page max-w-[15ch]">Cette page s’est perdue en chemin.</h1>
+        <p className="intro-section mt-4">Le lien est peut-être ancien. Dis-nous ce que tu cherches.</p>
+        <RechercheContenus className="mt-6 max-w-[620px]" suggestions={['stress', 'dormir', 'confiance']} />
+        <p className="mt-9 text-[0.95rem] font-semibold text-ink-soft">Ou reprends le fil ici</p>
+        <ul className="mt-2 grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
           {PISTES.map(({ to, libelle, texte }) => (
             <li key={to} className="border-b border-line">
-              <Link to={to} className="group flex min-h-16 items-center gap-4 py-3">
+              <Link to={to} className="group flex min-h-14 items-center gap-4 py-2.5">
                 <span className="grow">
-                  <strong className="block font-display text-[1.2rem] font-semibold transition-colors group-hover:text-indigo">{libelle}</strong>
-                  <span className="text-[0.92rem] text-ink-soft">{texte}</span>
+                  <strong className="block font-display text-[1.0625rem] leading-snug font-semibold">{libelle}</strong>
+                  <span className="text-[0.9rem] text-ink-soft">{texte}</span>
                 </span>
-                <ArrowRight size={18} className="text-ink-faint transition-transform group-hover:translate-x-1 group-hover:text-indigo" aria-hidden="true" />
+                <ArrowRight size={18} className="text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
               </Link>
             </li>
           ))}

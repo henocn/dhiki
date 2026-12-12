@@ -12,7 +12,7 @@ function Classement({ valeurs }) {
     <ol className="grid gap-2">
       {valeurs.map((v, i) => (
         <li key={v} className={`flex items-center gap-4 rounded-2xl p-4 ${i === 0 ? 'bg-indigo text-on-indigo' : 'bg-surface-2'}`}>
-          <span className={`font-display text-[1.6rem] leading-none font-bold ${i === 0 ? '' : 'text-ink-faint'}`} aria-hidden="true">
+          <span className={`font-display text-[1.6rem] leading-none font-semibold ${i === 0 ? '' : 'text-ink-faint'}`} aria-hidden="true">
             {i + 1}
           </span>
           <span className="text-[1.1rem] font-semibold">{v}</span>
@@ -99,7 +99,7 @@ export default function Valeurs({ exercice, onTerminer }) {
               return (
                 <button key={v} type="button" aria-pressed={rang >= 0} className="puce" onClick={() => basculer(v)}>
                   {rang >= 0 && (
-                    <span className="flex size-6 items-center justify-center rounded-full bg-gold text-[0.8rem] font-bold text-indigo-deep" aria-hidden="true">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-gold text-[0.8rem] font-semibold text-indigo-deep" aria-hidden="true">
                       {rang + 1}
                     </span>
                   )}
@@ -122,7 +122,7 @@ export default function Valeurs({ exercice, onTerminer }) {
           <ol className="grid max-w-[560px] gap-2">
             {choisies.map((v, i) => (
               <li key={v} className={`flex items-center gap-3 rounded-2xl p-3 pl-5 ${i === 0 ? 'bg-indigo text-on-indigo' : 'bg-surface ring-1 ring-line'}`}>
-                <span className="w-6 font-display text-[1.4rem] font-bold" aria-hidden="true">
+                <span className="w-6 font-display text-[1.4rem] font-semibold" aria-hidden="true">
                   {i + 1}
                 </span>
                 <span className="grow text-[1.08rem] font-semibold">{v}</span>

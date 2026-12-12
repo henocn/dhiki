@@ -111,15 +111,15 @@ export default function Soleil({ className = '' }) {
       >
         <span aria-live="polite" className="font-display">
           {guide?.fini ? (
-            <span className="block text-[1.15rem] font-bold">Merci d’avoir pris ce temps.</span>
+            <span className="block text-[1.15rem] font-semibold">Merci d’avoir pris ce temps.</span>
           ) : phase ? (
             <>
-              <span className="block text-[1.5rem] font-bold">{phase.label}</span>
+              <span className="block text-[1.5rem] font-semibold">{phase.label}</span>
               <span className="block text-[2.6rem] leading-none font-extrabold tabular-nums">{guide.restant}</span>
             </>
           ) : (
             <>
-              <span className="block text-[1.05rem] leading-tight font-bold">Touche-moi</span>
+              <span className="block text-[1.05rem] leading-tight font-semibold">Touche-moi</span>
               <span className="block text-[0.9rem] font-medium opacity-80">et respire 20 secondes</span>
             </>
           )}

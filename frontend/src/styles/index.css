@@ -246,10 +246,11 @@
   h3,
   h4 {
     @apply font-display text-ink;
-    letter-spacing: -0.02em;
-    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.017em;
+    line-height: 1.1;
     text-wrap: balance;
-    font-variation-settings: 'opsz' 96;
+    font-optical-sizing: auto;
   }
   p {
     text-wrap: pretty;
@@ -281,16 +282,17 @@
       transform 0.15s var(--ease-out),
       background-color 0.2s,
       color 0.2s,
-      box-shadow 0.25s var(--ease-out);
+      filter 0.2s,
+      border-color 0.2s;
   }
   .btn:active:not(:disabled) {
     transform: scale(0.97);
   }
   .btn-indigo {
-    @apply bg-indigo text-on-indigo hover:shadow-soft;
+    @apply bg-indigo text-on-indigo hover:brightness-110;
   }
   .btn-gold {
-    @apply bg-gold text-[#161a2e] hover:shadow-soft;
+    @apply bg-gold text-[#161a2e] hover:brightness-105;
   }
   .btn-clay {
     @apply bg-clay text-on-clay;
@@ -355,11 +357,29 @@
     animation: fondu 1.2s ease-in-out infinite alternate;
   }
 
+  /* Échelle des titres : une taille par rôle, la même sur toutes les pages. */
+  .titre-affiche {
+    @apply font-display text-[clamp(2.3rem,5vw,4rem)] leading-[1.04] font-semibold tracking-[-0.022em];
+  }
+  .titre-page {
+    @apply font-display text-[clamp(2rem,4.2vw,3.1rem)] leading-[1.07] font-semibold tracking-[-0.02em];
+  }
   .titre-section {
-    @apply font-display text-[clamp(2rem,4.4vw,3.25rem)] font-bold;
+    @apply font-display text-[clamp(1.5rem,2.5vw,2rem)] leading-[1.14] font-semibold;
   }
   .intro-section {
-    @apply max-w-[58ch] text-[1.125rem] text-ink-soft;
+    @apply max-w-[54ch] text-[1.0625rem] text-ink-soft;
+  }
+  /* Rythme vertical : le même souffle entre toutes les sections. */
+  .section {
+    padding-block: clamp(3.25rem, 7vw, 5.75rem);
+  }
+  .section-suite {
+    padding-bottom: clamp(3.25rem, 7vw, 5.75rem);
+  }
+  /* Arrivée d'une page : un fondu court, sans glissement. */
+  .page-entree {
+    animation: fondu 0.32s var(--ease-out) backwards;
   }
 
   /* Corps d'article : 65 caractères par ligne, rythme généreux. */
@@ -422,6 +442,24 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Passage d'une affiche de thème à sa page : l'emblème voyage, le reste se fond. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+::view-transition-group(embleme-theme) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(embleme-theme),
+::view-transition-new(embleme-theme) {
+  height: 100%;
+  object-fit: contain;
+}
+.en-transition .page-entree {
+  animation: none;
 }
 
 /* Lien discret sur fond sombre (bandeaux, ouverture) */
@@ -535,7 +573,7 @@
 /* ── Lecture d'un article (pages/Article.jsx) : un seul style, celui d'un vrai article ── */
 .lecture-belle {
   max-width: 68ch;
-  font-size: clamp(1.2rem, 1.5vw, 1.4rem);
+  font-size: clamp(1.125rem, 1.5vw, 1.4rem);
   line-height: 1.7;
   color: var(--ink);
 }

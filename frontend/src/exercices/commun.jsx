@@ -39,7 +39,7 @@ export function TitreEtape({ children, sousTitre, sombre = false, cle, className
   }, [cle]);
   return (
     <div className={`grid gap-3 ${className}`}>
-      <h2 ref={ref} tabIndex={-1} className={`text-[clamp(1.7rem,4.2vw,2.6rem)] leading-[1.1] font-bold outline-none ${sombre ? 'text-white' : ''}`}>
+      <h2 ref={ref} tabIndex={-1} className={`titre-section outline-none ${sombre ? 'text-white' : ''}`}>
         {children}
       </h2>
       {sousTitre && <p className={`max-w-[56ch] text-[1.08rem] ${sombre ? 'text-white/70' : 'text-ink-soft'}`}>{sousTitre}</p>}

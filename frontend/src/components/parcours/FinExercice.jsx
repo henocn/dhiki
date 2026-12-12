@@ -101,7 +101,7 @@ export function BlocMeteo({ titre = 'Comment te sens-tu maintenant ?' }) {
   return (
     <section className="grid gap-5 rounded-(--radius-panel) bg-surface-2 p-6 sm:p-9" aria-labelledby="fin-meteo">
       <div className="grid gap-1.5">
-        <h2 id="fin-meteo" className="text-[clamp(1.5rem,3vw,2rem)] font-bold">
+        <h2 id="fin-meteo" className="titre-section">
           {titre}
         </h2>
         <p className="text-ink-soft">Facultatif. Ta réponse tisse le carré du jour dans ton tissu.</p>
@@ -111,7 +111,7 @@ export function BlocMeteo({ titre = 'Comment te sens-tu maintenant ?' }) {
         <div key={humeur.id} className="flex animate-fondu flex-col gap-5 rounded-(--radius-card) bg-surface p-5 ring-1 ring-line sm:flex-row sm:items-center sm:p-6" aria-live="polite">
           <CarreTisse humeur={humeur.id} taille={96} />
           <div className="grid grow gap-3">
-            <p className="font-display text-[1.25rem] leading-snug font-bold">{ACCUEILS[humeur.id]}</p>
+            <p className="font-display text-[1.25rem] leading-snug font-semibold">{ACCUEILS[humeur.id]}</p>
             <MonTissu entrees={entrees} jours={14} colonnes={14} taille={22} className="w-full max-w-[420px]" />
             <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.95rem] text-ink-soft">
               Ajouté à ton tissu.
@@ -166,7 +166,7 @@ export default function FinExercice({ exercice, resume, onRecommencer }) {
           <Check size={18} aria-hidden="true" />
           {exercice.titre} · terminé
         </p>
-        <h1 ref={titre} tabIndex={-1} className="max-w-[20ch] text-[clamp(2.3rem,5.6vw,3.9rem)] leading-[1.02] font-bold outline-none">
+        <h1 ref={titre} tabIndex={-1} className="max-w-[20ch] titre-page outline-none">
           {resume.titre}
         </h1>
         {resume.texte && <p className="max-w-[58ch] text-[1.15rem] text-ink-soft">{resume.texte}</p>}
@@ -178,11 +178,11 @@ export default function FinExercice({ exercice, resume, onRecommencer }) {
       <BlocMeteo />
 
       <section className="grid gap-5" aria-labelledby="fin-suite">
-        <h2 id="fin-suite" className="text-[clamp(1.5rem,3vw,2rem)] font-bold">
+        <h2 id="fin-suite" className="titre-section">
           Et maintenant&nbsp;?
         </h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {exercice.rubrique && <CarteTheme rubrique={exercice.rubrique} className="min-h-[230px]" />}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+          {exercice.rubrique && <CarteTheme rubrique={exercice.rubrique} />}
           {suggestions.map((e) => (
             <CarteOutil key={e.slug} exercice={e} />
           ))}

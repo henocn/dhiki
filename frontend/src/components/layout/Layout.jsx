@@ -66,10 +66,14 @@ export default function Layout() {
       <RemonterEnHaut />
       <Header onRecherche={() => setRecherche(true)} surSombre={PAGES_SOMBRES.includes(pathname)} />
       <main id="contenu" className="min-h-[70dvh]">
-        <Outlet />
+        {/* Chaque page arrive par un fondu court (la clé relance l'animation à chaque changement de page). */}
+        <div key={pathname} className="page-entree">
+          <Outlet />
+        </div>
       </main>
       {!immersive && <Footer />}
-      <BarreOnglets />
+      {/* Pendant un exercice ou Faire le point, la barre d'onglets s'efface : un seul chemin, on reste concentré. */}
+      {!immersive && <BarreOnglets />}
       <UrgenceModal />
       <ModaleCompte />
       <Recherche ouvert={recherche} onFermer={fermerRecherche} />

@@ -162,18 +162,18 @@ const DESSINS = {
 };
 
 // Emblème illustré d'un thème (SVG sur mesure, sans image à télécharger).
-export default function Embleme({ slug, className = '' }) {
+export default function Embleme({ slug, className = '', style }) {
   const theme = themeDe(slug);
   const Dessin = DESSINS[slug];
   if (!Dessin) {
     return (
-      <svg viewBox="0 0 160 160" className={className} aria-hidden="true">
+      <svg viewBox="0 0 160 160" className={className} style={style} aria-hidden="true">
         <circle cx="80" cy="76" r="40" fill={theme.accent} />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 160 160" className={className} aria-hidden="true">
+    <svg viewBox="0 0 160 160" className={className} style={style} aria-hidden="true">
       <Dessin {...theme} />
     </svg>
   );

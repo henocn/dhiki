@@ -1,33 +1,19 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { CarteOutil, CarteTheme, Chargement, EnteteSection } from '../components/ui.jsx';
+import { CarteOutil, Chargement, EnteteSection, MosaiqueThemes, NoteEpinglee } from '../components/ui.jsx';
 import { useApi } from '../lib/api.js';
 import { themeDe } from '../lib/themes.js';
 import MeteoDuJour from './accueil/MeteoDuJour.jsx';
 import MytheRealite from './accueil/MytheRealite.jsx';
 import Ouverture from './accueil/Ouverture.jsx';
 
-// Ce que les jeunes nous disent : affiché en bandeau pour dire « tu n'es pas le seul ».
-const PHRASES = [
-  'Je stresse avant chaque examen',
-  'Mes parents ne me comprennent pas',
-  'Je n’arrive plus à dormir',
-  'J’ai perdu quelqu’un',
-  'Je me compare tout le temps sur les réseaux',
-  'Je me sens seul·e même entouré·e',
-  'J’ai peur de décevoir',
-  'Je ne sais pas ce que je veux faire',
-  'Je m’énerve pour un rien',
-];
-
-// Page d'accueil.
+// Page d'accueil : le ciel de Lomé, puis une chose à la fois (ta météo, les thèmes, les outils, la question).
 export default function Accueil() {
   return (
     <>
       <Ouverture />
       <MeteoDuJour />
       <Themes />
-      <Bandeau />
       <OutilsExpress />
       <MytheRealite />
       <Voix />
@@ -36,83 +22,38 @@ export default function Accueil() {
   );
 }
 
-// Mosaïque des thèmes : la première affiche est grande, les autres forment une grille vivante.
+// Mosaïque des thèmes (la même que sur Explorer).
 function Themes() {
-  const { data: rubriques, loading } = useApi('/rubriques');
+  const { data: rubriques, error } = useApi('/rubriques');
+  if (error) return null;
   return (
-    <section className="conteneur pb-20 sm:pb-28" aria-labelledby="themes-titre">
-      <EnteteSection
-        id="themes-titre"
-        titre="Ce qui te traverse a un nom."
-        intro="Huit thèmes pour comprendre ce qui se passe en toi, avec des mots simples et des outils concrets."
-        action={
-          <Link to="/explorer" className="btn btn-contour">
-            Tout explorer
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        }
-      />
-      {loading && <div className="squelette h-[520px] rounded-(--radius-panel)" />}
-      {rubriques && (
-        <div className="grid auto-rows-[minmax(250px,auto)] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {rubriques.map((r, i) => (
-            <CarteTheme key={r.slug} rubrique={r} grande={i === 0} className={i === 0 ? 'sm:col-span-2 sm:row-span-2' : i === 5 ? 'lg:col-span-2' : ''} />
-          ))}
-        </div>
-      )}
+    <section className="conteneur section-suite" aria-labelledby="themes-titre">
+      <EnteteSection id="themes-titre" titre="Ce qui te traverse a un nom." lien={{ to: '/explorer', libelle: 'Tout explorer' }} />
+      <MosaiqueThemes rubriques={rubriques} />
     </section>
   );
 }
 
-// Bandeau défilant de phrases réelles (pause au survol, figé si les animations sont réduites).
-function Bandeau() {
-  const liste = [...PHRASES, ...PHRASES];
-  return (
-    <section className="overflow-hidden border-y border-line bg-surface py-6" aria-label="Ce que les jeunes confient à Dhiki">
-      <ul className="flex w-max animate-defile gap-10 hover:[animation-play-state:paused] motion-reduce:animate-none">
-        {liste.map((p, i) => (
-          <li key={i} className="flex items-center gap-10 font-quote text-[clamp(1.5rem,3vw,2.1rem)] whitespace-nowrap text-ink" aria-hidden={i >= PHRASES.length}>
-            « {p} »
-            <span className="size-2.5 rotate-45 bg-gold" aria-hidden="true" />
-          </li>
-        ))}
-      </ul>
-      <p className="conteneur mt-4 text-[0.98rem] text-ink-soft">Si l’une de ces phrases te parle, tu es au bon endroit.</p>
-    </section>
-  );
-}
-
-// Rail d'outils courts : chaque carte montre ce qu'on va faire (animation) et combien de temps ça prend.
+// Rail d'outils courts : chaque carte montre ce qu'on va faire et combien de temps ça prend.
 function OutilsExpress() {
   const { data: exercices, error } = useApi('/exercices');
   if (error) return null;
   return (
-    <section className="py-20 sm:py-28" aria-labelledby="outils-titre">
+    <section className="section-suite" aria-labelledby="outils-titre">
       <div className="conteneur">
-        <EnteteSection
-          id="outils-titre"
-          titre="Des outils pour tout de suite."
-          intro="De deux à dix minutes, sans rien installer. Pour calmer le corps, vider sa tête ou mieux se comprendre."
-          action={
-            <Link to="/outils" className="btn btn-contour">
-              Tous les outils
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          }
-        />
+        <EnteteSection id="outils-titre" titre="Des outils pour tout de suite." lien={{ to: '/outils', libelle: 'Tous les outils' }} />
       </div>
       {!exercices ? (
         <div className="conteneur">
           <Chargement />
         </div>
       ) : (
-        <ul className="masquer-defilement flex snap-x snap-mandatory scroll-px-[max(1.25rem,calc((100%-1240px)/2+2rem))] gap-4 overflow-x-auto px-[max(1.25rem,calc((100%-1240px)/2+2rem))] pt-2 pb-6">
+        <ul className="masquer-defilement flex snap-x snap-mandatory scroll-px-[max(1.25rem,calc((100%-1240px)/2+2rem))] gap-3 overflow-x-auto px-[max(1.25rem,calc((100%-1240px)/2+2rem))] pb-2 sm:gap-4">
           {exercices
             .filter((e) => e.rubrique)
-            .slice(0, 10)
             .map((e) => (
-              <li key={e.slug} className="w-[72vw] max-w-[270px] shrink-0 snap-start">
-                <CarteOutil exercice={e} className="aspect-[4/5]" />
+              <li key={e.slug} className="w-[42vw] max-w-[220px] shrink-0 snap-start">
+                <CarteOutil exercice={e} />
               </li>
             ))}
         </ul>
@@ -121,34 +62,22 @@ function OutilsExpress() {
   );
 }
 
-const INCLINAISONS = ['-1.4deg', '1deg', '-0.6deg', '1.6deg', '-1deg', '0.7deg'];
-
-// Témoignages : des mots épinglés au mur, chacun sur le papier de son thème.
+// Témoignages : trois mots épinglés au mur, chacun sur le papier de son thème.
 function Voix() {
   const { data: temoignages, error } = useApi('/temoignages?limit=6');
   if (error || (temoignages && temoignages.length === 0)) return null;
   return (
-    <section className="conteneur py-20 sm:py-28" aria-labelledby="voix-titre">
-      <EnteteSection id="voix-titre" titre="Ils et elles en parlent." intro="Ce que tu vis, d’autres l’ont traversé avant toi. Leurs mots peuvent aider." />
+    <section className="conteneur section" aria-labelledby="voix-titre">
+      <EnteteSection id="voix-titre" titre="Ils et elles en parlent." />
       {!temoignages ? (
         <Chargement />
       ) : (
-        <div className="grid items-start gap-x-7 gap-y-10 pt-3 sm:grid-cols-2 lg:grid-cols-3">
-          {temoignages.map((tm, i) => {
+        <div className="grid items-start gap-x-7 gap-y-9 pt-3 sm:grid-cols-2 lg:grid-cols-3">
+          {temoignages.slice(0, 3).map((tm, i) => {
             const t = themeDe(tm.rubrique?.slug);
             return (
-              <figure
-                key={i}
-                className="relative rounded-[6px] px-7 pt-10 pb-7 shadow-[0_18px_40px_-28px_rgb(20_26_74/0.6)] transition-transform duration-500 hover:rotate-0"
-                style={{ background: t.teinte, color: t.encre, rotate: INCLINAISONS[i % INCLINAISONS.length] }}
-              >
-                {/* Ruban adhésif tissé */}
-                <span className="absolute -top-3 left-1/2 flex h-6 w-24 -translate-x-1/2 -rotate-3 overflow-hidden opacity-90" aria-hidden="true">
-                  {['#f2b33d', '#16735a', '#f2b33d', '#c2412a', '#f2b33d', '#2b3990'].map((c, j) => (
-                    <span key={j} className="flex-1" style={{ background: c }} />
-                  ))}
-                </span>
-                <blockquote className="font-quote text-[clamp(1.4rem,2.2vw,1.7rem)] leading-[1.25]">« {tm.citation} »</blockquote>
+              <NoteEpinglee key={i} fond={t.teinte} encre={t.encre} rang={i} className={i === 2 ? 'sm:max-lg:hidden' : ''}>
+                <blockquote className="font-quote text-[clamp(1.35rem,2vw,1.6rem)] leading-[1.25]">« {tm.citation} »</blockquote>
                 <figcaption className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.92rem] opacity-80">
                   <strong className="font-semibold">{tm.auteurLibelle}</strong>
                   {tm.rubrique && (
@@ -157,7 +86,7 @@ function Voix() {
                     </Link>
                   )}
                 </figcaption>
-              </figure>
+              </NoteEpinglee>
             );
           })}
         </div>
@@ -178,9 +107,9 @@ function QuestionsPro() {
   const exemple = (questions ?? []).find((q) => q.statut === 'repondue' && q.reponse);
   return (
     <section className="conteneur" aria-labelledby="questions-titre">
-      <div className="grid gap-8 overflow-hidden rounded-[2rem] bg-indigo-tint p-6 sm:p-9 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14 lg:px-12 lg:py-10">
+      <div className="grid gap-8 overflow-hidden rounded-(--radius-panel) bg-indigo-tint p-6 sm:p-9 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-14 lg:px-12 lg:py-11">
         <div>
-          <h2 id="questions-titre" className="text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-bold text-balance">
+          <h2 id="questions-titre" className="titre-section">
             Une question que tu n’oses poser à personne&nbsp;?
           </h2>
           <ol className="mt-6 grid gap-3.5">
@@ -202,14 +131,14 @@ function QuestionsPro() {
         </div>
 
         {/* Le parcours en vrai : la question, le code, la réponse */}
-        <div className="relative grid content-center gap-0" aria-label={exemple ? 'Une question réelle et sa réponse' : 'Exemple de parcours'}>
+        <div className="relative hidden content-center gap-0 sm:grid" aria-label={exemple ? 'Une question réelle et sa réponse' : 'Exemple de parcours'}>
           <article className="relative z-10 -rotate-1 rounded-2xl bg-surface px-5 py-4 shadow-soft sm:mr-10">
             <p className="text-[0.82rem] font-semibold text-ink-faint">Question anonyme{exemple?.rubrique ? ` · ${exemple.rubrique.nom}` : ''}</p>
             <p className="mt-1 line-clamp-2 font-quote text-[1.2rem] leading-snug text-ink">
               {exemple ? exemple.contenu : 'Est-ce que c’est normal de pleurer sans raison avant les examens ?'}
             </p>
           </article>
-<div className="relative z-20 mx-6 -my-2 flex rotate-[0.6deg] items-center gap-3 rounded-2xl bg-indigo-deep px-5 py-3 text-white shadow-soft sm:mx-14">
+          <div className="relative z-20 mx-6 -my-2 flex rotate-[0.6deg] items-center gap-3 rounded-2xl bg-indigo-deep px-5 py-3 text-white shadow-soft sm:mx-14">
             <span className="size-2.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
             <p className="text-[0.95rem] font-semibold">Réponse arrivée dans Mon espace</p>
           </div>

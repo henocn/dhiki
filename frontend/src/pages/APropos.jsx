@@ -35,42 +35,42 @@ export default function APropos() {
         visuel={<Tissage colonnes={40} rangees={3} taille={34} ecart={3} seed={19} anime className="block h-[108px] w-full sm:h-[110px]" titre="Motifs tissés inspirés du kente éwé" />}
       />
 
-      <section className="conteneur grid gap-6 lg:grid-cols-12 lg:gap-12" aria-labelledby="mission-titre">
+      <section className="conteneur section-suite grid gap-4 lg:grid-cols-12 lg:gap-12" aria-labelledby="mission-titre">
         <h2 id="mission-titre" className="titre-section lg:col-span-4">
           Notre mission
         </h2>
         <div className="lg:col-span-8">
-          <p className="font-display text-[clamp(1.4rem,2.4vw,1.85rem)] leading-snug font-medium text-ink">
+          <p className="font-display text-[1.2rem] leading-snug font-medium text-ink sm:text-[1.35rem]">
             Offrir à toute personne qui en a besoin un lieu sûr, sans jugement, accessible gratuitement, où prendre soin de sa santé mentale à son rythme.
           </p>
-          <p className="texte-long mt-5 text-ink-soft">
+          <p className="mt-4 max-w-[65ch] text-[1.0625rem] leading-[1.7] text-ink-soft">
             Un endroit où l’on peut souffler, se retrouver et aller un peu mieux. Dhiki s’adresse d’abord aux jeunes de 12 à 25 ans, mais aussi à tous ceux qui cherchent un moment pour souffler. Au Togo, en Afrique, et au-delà.
           </p>
         </div>
       </section>
 
-      <section className="conteneur pt-20 sm:pt-28" aria-labelledby="offre-titre">
+      <section className="conteneur section-suite" aria-labelledby="offre-titre">
         <h2 id="offre-titre" className="titre-section">
           Ce que tu trouves ici
         </h2>
-        <ul className="mt-10 grid gap-4 lg:grid-cols-12">
+        <ul className="mt-6 grid gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-12">
           {OFFRES.map(({ chiffre, unite, titre, texte, to, papier, largeur }) => (
             <li key={to} className={largeur}>
               <Link
                 to={to}
-                className="group flex h-full min-h-[15rem] flex-col justify-between gap-8 rounded-(--radius-panel) p-7 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-1 active:scale-[0.985] sm:p-9"
+                className="group flex h-full flex-col justify-between gap-5 rounded-(--radius-card) p-5 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.985] sm:min-h-[12.5rem] sm:gap-6 sm:rounded-(--radius-panel) sm:p-7"
                 style={{ background: papier.teinte, color: papier.encre }}
               >
                 <p className="font-display leading-none font-semibold">
-                  <span className="text-[clamp(3.4rem,6vw,4.6rem)] tracking-tight">{chiffre}</span>
-                  <span className="ml-2 text-[1.2rem] opacity-70">{unite}</span>
+                  <span className="text-[2.4rem] tracking-tight sm:text-[3rem]">{chiffre}</span>
+                  <span className="ml-2 text-[1rem] opacity-70">{unite}</span>
                 </p>
                 <div>
-                  <h3 className="flex items-center gap-2 text-[1.4rem] font-semibold" style={{ color: papier.encre }}>
+                  <h3 className="flex items-center gap-2 text-[1.15rem] font-semibold sm:text-[1.25rem]" style={{ color: papier.encre }}>
                     {titre}
-                    <ArrowRight size={19} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    <ArrowRight size={17} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </h3>
-                  <p className="mt-1.5 max-w-[48ch] opacity-80">{texte}</p>
+                  <p className="mt-1 max-w-[48ch] opacity-80">{texte}</p>
                 </div>
               </Link>
             </li>
@@ -78,26 +78,26 @@ export default function APropos() {
         </ul>
       </section>
 
-      <section className="conteneur pt-20 sm:pt-28" aria-labelledby="valeurs-titre">
+      <section className="conteneur section-suite" aria-labelledby="valeurs-titre">
         <h2 id="valeurs-titre" className="titre-section">
           Ce qui ne changera pas
         </h2>
-        <dl className="mt-10 grid border-t border-line">
+        <dl className="mt-6 grid border-t border-line sm:mt-8">
           {VALEURS.map((v) => (
-            <div key={v.titre} className="grid gap-2 border-b border-line py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-baseline md:gap-10">
-              <dt className="font-display text-[clamp(2rem,4.4vw,3.4rem)] leading-none font-semibold tracking-[-0.02em]">{v.titre}</dt>
-              <dd className="max-w-[52ch] text-[1.1rem] text-ink-soft">{v.texte}</dd>
+            <div key={v.titre} className="grid gap-1 border-b border-line py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-baseline md:gap-10 md:py-5">
+              <dt className="font-display text-[1.3rem] leading-tight font-semibold sm:text-[1.5rem]">{v.titre}</dt>
+              <dd className="max-w-[56ch] text-ink-soft">{v.texte}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="conteneur grid gap-8 pt-20 sm:pt-28 lg:grid-cols-12 lg:gap-12" aria-labelledby="qui-titre">
+      <section className="conteneur grid gap-8 lg:grid-cols-12 lg:gap-12" aria-labelledby="qui-titre">
         <div className="lg:col-span-7">
           <h2 id="qui-titre" className="titre-section">
             Qui sommes-nous
           </h2>
-          <div className="texte-long mt-6">
+          <div className="texte-long mt-4 text-[1.0625rem] leading-[1.7]">
             <p>
               Dhiki est porté par l’<strong>{EDITEUR.nom}</strong>, créée pour donner vie à ce projet et accompagner les jeunes dans leur bien-être mental. Les contenus sont relus, et les réponses aux questions
               rédigées, par des professionnel·les habilité·es, présenté·es dans les <Link to="/mentions-legales#equipe">mentions légales</Link>.
@@ -105,8 +105,8 @@ export default function APropos() {
             <p>Nous croyons que des outils accessibles, gratuits et adaptés à nos réalités peuvent changer des vies, et que des jeunes qui se sentent bien construisent un avenir meilleur, pour eux et pour leurs communautés.</p>
           </div>
         </div>
-        <div className="flex flex-col justify-center gap-4 self-end rounded-(--radius-panel) bg-gold p-7 text-[#161a2e] sm:p-9 lg:col-span-5">
-          <p className="font-display text-[1.5rem] leading-tight font-semibold">Une question, une idée, une envie de nous aider&nbsp;?</p>
+        <div className="flex flex-col justify-center gap-4 self-end rounded-(--radius-panel) bg-gold p-6 text-[#161a2e] sm:p-8 lg:col-span-5">
+          <p className="font-display text-[1.3rem] leading-tight font-semibold">Une question, une idée, une envie de nous aider&nbsp;?</p>
           <a href={`mailto:${EDITEUR.contact}`} className="btn w-fit bg-[#161a2e] text-white hover:bg-[#161a2e]/90">
             <Mail size={18} aria-hidden="true" />
             {EDITEUR.contact}

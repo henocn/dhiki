@@ -33,7 +33,7 @@ function EspaceLocal() {
   return (
     <div className="conteneur grid gap-6 pt-10 pb-28 sm:pt-14 lg:pb-16">
       <div className="grid gap-2">
-        <h1 className="text-[clamp(2rem,4.5vw,2.75rem)] leading-tight font-bold">Mon espace</h1>
+        <h1 className="titre-page">Mon espace</h1>
         <p className="max-w-[52ch] text-[1.05rem] text-ink-soft">Ton tissu, tes écrits et ce que tu gardes pour plus tard restent sur ce téléphone. Pas besoin de compte.</p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
@@ -77,7 +77,7 @@ function Synchroniser() {
 function Espace({ compte }) {
   return (
     <div className="conteneur grid gap-6 pt-10 pb-28 sm:pt-14 lg:pb-16">
-      <h1 className="text-[clamp(2rem,4.5vw,2.75rem)] leading-tight font-bold">Salut {compte.pseudo}.</h1>
+      <h1 className="titre-page">Salut {compte.pseudo}.</h1>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="grid gap-6">
           <Tissu />
@@ -98,7 +98,7 @@ function Bloc({ id, titre, droite, children }) {
   return (
     <section id={id} aria-labelledby={`${id}-titre`} className="carte grid scroll-mt-24 content-start gap-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={`${id}-titre`} className="font-display text-[1.3rem] font-bold">
+        <h2 id={`${id}-titre`} className="font-display text-[1.3rem] font-semibold">
           {titre}
         </h2>
         {droite}
@@ -196,7 +196,7 @@ function MesQuestions() {
                 <p className="font-semibold whitespace-pre-line">{q.contenu}</p>
                 {q.reponse ? (
                   <div className="border-l-[3px] border-palm pl-4">
-                    <p className="flex items-center gap-1.5 text-[0.88rem] font-bold text-palm">
+                    <p className="flex items-center gap-1.5 text-[0.88rem] font-semibold text-palm">
                       <ShieldCheck size={15} aria-hidden="true" />
                       Réponse d’un·e pro
                     </p>
@@ -341,7 +341,7 @@ function Favoris() {
   return (
     <Bloc id="favoris" titre="Gardé pour plus tard" droite={favoris.length > 0 && <span className="text-[0.92rem] text-ink-soft">{favoris.length}</span>}>
       {favoris.length === 0 ? (
-        <p className="text-ink-soft">Touche « Garder pour plus tard » sur une lecture ou un outil pour le retrouver ici.</p>
+        <p className="text-ink-soft">Touche « Garder » sur une lecture ou un outil pour le retrouver ici.</p>
       ) : (
         <ul className="-my-2.5 grid divide-y divide-line">
           {favoris.map((f) => {

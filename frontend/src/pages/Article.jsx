@@ -73,22 +73,22 @@ function PageArticle({ slug }) {
       <BarreProgression cible={corps} />
       <article>
         <header style={{ background: t.teinte, color: t.encre }}>
-          <div className="conteneur grid items-end gap-6 pt-6 pb-10 sm:pt-8 sm:pb-14 md:grid-cols-[1fr_auto]">
+          <div className="conteneur grid items-end gap-6 pt-3 pb-8 sm:pt-6 sm:pb-11 md:grid-cols-[1fr_auto]">
             <div className="max-w-[820px]">
               <Link to={`/rubriques/${article.rubrique.slug}`} className="inline-flex min-h-11 items-center gap-2 font-semibold opacity-75 transition-opacity hover:opacity-100">
                 <ArrowLeft size={18} aria-hidden="true" />
                 {article.rubrique.nom}
               </Link>
-              <h1 className="mt-4 text-[clamp(2.2rem,5.2vw,3.8rem)] leading-[1.04] font-semibold tracking-[-0.022em]" style={{ color: t.encre }}>
+              <h1 className="titre-page mt-2 max-w-[22ch]" style={{ color: t.encre }}>
                 {article.titre}
               </h1>
-              {descriptionVisible && <p className="mt-5 max-w-[56ch] text-[clamp(1.1rem,1.8vw,1.3rem)] leading-relaxed opacity-85">{article.description}</p>}
-              <p className="mt-6 flex items-center gap-2 text-[0.95rem] font-semibold opacity-75">
+              {descriptionVisible && <p className="mt-4 max-w-[56ch] text-[1.0625rem] leading-relaxed opacity-85">{article.description}</p>}
+              <p className="mt-5 flex items-center gap-2 text-[0.92rem] font-semibold opacity-75">
                 <Clock size={16} aria-hidden="true" />
                 {article.dureeLectureMin ? `${article.dureeLectureMin} min de lecture` : 'Lecture courte'}
               </p>
             </div>
-            <Embleme slug={article.rubrique.slug} className="hidden w-44 md:block lg:w-52" />
+            <Embleme slug={article.rubrique.slug} className="hidden w-36 md:block lg:w-44" />
           </div>
           <Tissage colonnes={56} rangees={1} taille={12} seed={article.slug.length * 5} palette={[t.accent, t.encre, 'var(--gold)', t.clair]} className="block h-3 w-full" />
         </header>
@@ -228,12 +228,12 @@ function Lecture({ article, theme, corps, descriptionVisible }) {
     <div className="relative">
       <div className="conteneur grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16 xl:gap-24">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-end gap-4 border-b border-line py-6">
+          <div className="flex flex-wrap items-center gap-4 border-b border-line py-4 sm:justify-end">
             <div className="flex flex-wrap items-center gap-2">
               {voix.disponible && voix.etat === 'arret' && (
                 <button type="button" className="btn btn-contour btn-sm" onClick={voix.lire}>
                   <Headphones size={17} aria-hidden="true" />
-                  Écouter l’article
+                  Écouter
                 </button>
               )}
               <BoutonFavori type="article" slug={article.slug} titre={article.titre} />
@@ -242,7 +242,7 @@ function Lecture({ article, theme, corps, descriptionVisible }) {
 
           <div
             ref={corps}
-            className="texte-long lecture-belle py-10 sm:py-14 [&_[data-lecture]]:rounded-md [&_[data-lecture]]:bg-gold-tint [&_[data-lecture]]:shadow-[0_0_0_8px_var(--gold-tint)]"
+            className="texte-long lecture-belle py-8 sm:py-12 [&_[data-lecture]]:rounded-md [&_[data-lecture]]:bg-gold-tint [&_[data-lecture]]:shadow-[0_0_0_8px_var(--gold-tint)]"
             style={{ '--accent': theme.accent, '--teinte': theme.teinte, '--encre-theme': theme.encre }}
             dangerouslySetInnerHTML={{ __html: html }}
           />
@@ -254,17 +254,16 @@ function Lecture({ article, theme, corps, descriptionVisible }) {
         {sommaire.length > 1 && (
           <aside className="hidden lg:block" aria-label="Sommaire">
             <nav className="sticky top-[calc(var(--hauteur-entete)+2.5rem)] pt-8">
-              <p className="mb-4 text-[0.8rem] font-semibold tracking-[0.12em] text-ink-faint uppercase">Dans cette lecture</p>
+              <p className="mb-3 text-[0.9rem] font-semibold text-ink-soft">Dans cette lecture</p>
               <ol className="grid gap-1 border-l border-line">
-                {sommaire.map((p, i) => (
+                {sommaire.map((p) => (
                   <li key={p.id}>
                     <a
                       href={`#${p.id}`}
-                      className={`-ml-px flex gap-3 border-l-2 py-2 pl-4 text-[0.95rem] leading-snug transition-colors ${active === p.id ? 'font-semibold text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}
+                      className={`-ml-px block border-l-2 py-2 pl-4 text-[0.95rem] leading-snug transition-colors ${active === p.id ? 'font-semibold text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}
                       style={active === p.id ? { borderColor: theme.accent } : undefined}
                       aria-current={active === p.id ? 'location' : undefined}
                     >
-                      <span className="font-display tabular-nums opacity-60">{String(i + 1).padStart(2, '0')}</span>
                       {p.titre}
                     </a>
                   </li>

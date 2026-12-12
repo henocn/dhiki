@@ -16,7 +16,7 @@ export default function Logo({ taille = 34, clair = false }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <Marque taille={taille} />
-      <span className={`font-display text-[1.45rem] leading-none font-bold tracking-[-0.01em] ${clair ? 'text-white' : 'text-ink'}`}>Dhiki</span>
+      <span className={`font-display text-[1.45rem] leading-none font-semibold tracking-[-0.01em] ${clair ? 'text-white' : 'text-ink'}`}>Dhiki</span>
     </span>
   );
 }

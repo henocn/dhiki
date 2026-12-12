@@ -5,7 +5,6 @@ import { Chargement, EtatErreur, EtatVide, Modale } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { exigerCompte, useCompte } from '../lib/compte.js';
 import { themeDe } from '../lib/themes.js';
-import { Motif } from '../components/illustrations/Tissage.jsx';
 import { formaterDate } from '../lib/utils.js';
 
 const MIN = 10;
@@ -53,25 +52,13 @@ export default function Questions() {
   }
 
   return (
-    <div className="pb-28 lg:pb-8">
-      <section className="conteneur grid gap-12 pt-10 pb-20 sm:pt-16 sm:pb-24" aria-labelledby="questions-titre">
-        <div className="grid gap-8">
-          <h1 id="questions-titre" className="max-w-[17ch] text-[clamp(2.5rem,6vw,4.4rem)] leading-[1.04] font-bold">
+    <div>
+      <section className="conteneur grid gap-8 pt-10 pb-12 sm:gap-10 sm:pt-16 sm:pb-16" aria-labelledby="questions-titre">
+        <div>
+          <h1 id="questions-titre" className="titre-page max-w-[18ch]">
             Pose ta question à un·e pro, sans dire qui tu es.
           </h1>
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.25fr] lg:items-end lg:gap-16">
-            <p className="max-w-[46ch] text-[1.15rem] leading-relaxed text-ink-soft">
-              Des psychologues et des professionnel·les formé·es te répondent, gratuitement. Aucune question n’est bête : celle qui te trotte dans la tête, d’autres se la posent aussi.
-            </p>
-            <dl className="grid grid-cols-3 gap-4 border-t border-line pt-5">
-              {CHIFFRES.map((c) => (
-                <div key={c.valeur} className="grid content-start gap-1">
-                  <dt className="order-2 text-[0.95rem] leading-snug text-ink-soft">{c.libelle}</dt>
-                  <dd className="order-1 font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-none font-bold">{c.valeur}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <p className="intro-section mt-4">Des psychologues te répondent gratuitement, en général sous 48 h.</p>
         </div>
 
         {envoyee && <Confirmation resultat={envoyee} onFermer={() => setEnvoyee(null)} />}
@@ -87,7 +74,7 @@ export default function Questions() {
             apercu={
               <div className="grid gap-2 rounded-2xl bg-white/60 px-4 py-4">
                 <span className="text-[0.85rem] font-semibold opacity-70">Réponse d’un·e psychologue · exemple</span>
-                <p className="font-quote text-[1.3rem] leading-snug">« Ce que tu décris, beaucoup de jeunes le vivent. On peut en parler… »</p>
+                <p className="font-quote text-[1.25rem] leading-snug">« Ce que tu décris, beaucoup de jeunes le vivent. On peut en parler… »</p>
               </div>
             }
           />
@@ -101,7 +88,7 @@ export default function Questions() {
             apercu={
               <div className="grid gap-2 rounded-2xl bg-white/60 px-4 py-4">
                 <span className="text-[0.85rem] font-semibold opacity-70">Étoile du matin, 17 ans · exemple</span>
-                <p className="font-quote text-[1.4rem] leading-snug">« Comment arrêter de me comparer aux autres sur les réseaux ? »</p>
+                <p className="font-quote text-[1.25rem] leading-snug">« Comment arrêter de me comparer aux autres sur les réseaux ? »</p>
               </div>
             }
           />
@@ -117,36 +104,20 @@ export default function Questions() {
   );
 }
 
-// Repères chiffrés, vrais et vérifiables (délai habituel, durée de conservation).
-const CHIFFRES = [
-  { valeur: '0', libelle: 'nom montré au ou à la pro' },
-  { valeur: '48 h', libelle: 'pour une réponse, en général' },
-  { valeur: '90 j', libelle: 'puis ta question privée s’efface' },
-];
-
 // Une façon de poser sa question : champ de couleur du thème, aperçu concret, un seul bouton.
 function Choix({ theme, titre, phrase, faits, apercu, action, onClick }) {
   const t = themeDe(theme);
   return (
-    <article className="flex flex-col gap-6 rounded-(--radius-panel) p-7 sm:p-9" style={{ background: t.teinte, color: t.encre }}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="grid gap-2">
-          <h2 className="text-[clamp(1.8rem,3.2vw,2.4rem)] font-bold" style={{ color: t.encre }}>
-            {titre}
-          </h2>
-          <p className="max-w-[34ch] text-[1.08rem] opacity-85">{phrase}</p>
-        </div>
-        <svg viewBox="0 0 62 20" className="w-16 shrink-0" aria-hidden="true">
-          {['damier', 'losange', 'bandesH'].map((m, i) => (
-            <g key={m} transform={`translate(${i * 21} 0)`}>
-              <Motif type={m} s={20} fond={i === 1 ? t.accent : t.encre} trame={i === 1 ? t.teinte : t.accent} />
-            </g>
-          ))}
-        </svg>
+    <article className="flex flex-col gap-5 rounded-(--radius-panel) p-6 sm:p-8" style={{ background: t.teinte, color: t.encre }}>
+      <div className="grid gap-1.5">
+        <h2 className="text-[1.5rem] font-semibold sm:text-[1.65rem]" style={{ color: t.encre }}>
+          {titre}
+        </h2>
+        <p className="max-w-[36ch] opacity-85">{phrase}</p>
       </div>
       <div aria-hidden="true">{apercu}</div>
-      <p className="text-[0.98rem] font-semibold">{faits.join(' · ')}</p>
-      <button type="button" className="btn mt-auto w-fit text-[1.05rem]" style={{ background: t.encre, color: t.teinte }} onClick={onClick}>
+      <p className="text-[0.92rem] opacity-80">{faits.join(' · ')}</p>
+      <button type="button" className="btn mt-auto w-fit" style={{ background: t.encre, color: t.teinte }} onClick={onClick}>
         {action}
         <ArrowRight size={18} aria-hidden="true" />
       </button>
@@ -244,7 +215,7 @@ function Confirmation({ resultat, onFermer }) {
 
   return (
     <section className="grid animate-lever gap-4 rounded-(--radius-panel) bg-palm-tint p-7 sm:p-10" aria-labelledby="envoi-titre">
-      <h2 ref={titre} id="envoi-titre" tabIndex={-1} className="text-[clamp(1.7rem,3.4vw,2.4rem)] font-bold outline-none">
+      <h2 ref={titre} id="envoi-titre" tabIndex={-1} className="titre-section outline-none">
         Merci, ta question est bien arrivée.
       </h2>
       <p className="max-w-[60ch] text-[1.1rem]">
@@ -293,14 +264,14 @@ function Publiques({ onPoser }) {
   const themes = [...new Map(repondues.filter((q) => q.rubrique?.slug).map((q) => [q.rubrique.slug, q.rubrique])).values()];
   const visibles = filtre ? repondues.filter((q) => q.rubrique?.slug === filtre) : repondues;
 
+  // Tant qu'aucune réponse publique n'existe, la section ne s'affiche pas (les deux choix du haut suffisent).
+  if (!etat.chargement && !etat.erreur && repondues.length === 0) return null;
+
   return (
-    <section className="conteneur py-20 sm:py-28" aria-labelledby="publiques-titre">
-      <div className="mb-10 grid gap-3">
-        <h2 id="publiques-titre" className="titre-section">
-          Ils et elles ont demandé.
-        </h2>
-        <p className="intro-section">Des questions posées publiquement, et les réponses de nos professionnel·les. Peut-être que la tienne y est déjà.</p>
-      </div>
+    <section className="conteneur" aria-labelledby="publiques-titre">
+      <h2 id="publiques-titre" className="titre-section mb-6">
+        Ils et elles ont demandé.
+      </h2>
 
       {themes.length > 1 && (
         <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer par thème">
@@ -318,14 +289,6 @@ function Publiques({ onPoser }) {
 
       {etat.erreur && liste.length === 0 && <EtatErreur error={etat.erreur} onRetry={() => setEssai((n) => n + 1)} />}
       {etat.chargement && liste.length === 0 && <Chargement lignes={5} className="max-w-[860px]" />}
-      {!etat.chargement && !etat.erreur && repondues.length === 0 && (
-        <EtatVide titre="Pas encore de réponse publiée." texte="Les premières questions publiques sont en cours de réponse. Ta question pourrait être la première à aider d’autres jeunes.">
-          <button type="button" className="btn btn-indigo" onClick={onPoser}>
-            Poser une question publique
-          </button>
-        </EtatVide>
-      )}
-
       {visibles.length > 0 && (
         <ul className="grid max-w-[860px] gap-3">
           {visibles.map((q) => (
@@ -333,7 +296,7 @@ function Publiques({ onPoser }) {
               <details className="group carte overflow-hidden open:shadow-soft">
                 <summary className="flex cursor-pointer list-none items-start gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
                   <span className="grid grow gap-1.5">
-                    <span className="font-quote text-[clamp(1.35rem,2.4vw,1.6rem)] leading-snug">« {q.contenu} »</span>
+                    <span className="font-quote text-[1.3rem] leading-snug sm:text-[1.45rem]">« {q.contenu} »</span>
                     <span className="text-[0.9rem] text-ink-soft">
                       {q.pseudo || 'Anonyme'} · {formaterDate(q.creeLe)}
                       {q.rubrique?.nom ? ` · ${q.rubrique.nom}` : ''}
@@ -343,7 +306,7 @@ function Publiques({ onPoser }) {
                 </summary>
                 <div className="border-t border-line px-5 pt-4 pb-6 sm:px-6">
                   <div className="border-l-[3px] border-palm pl-4">
-                    <p className="flex items-center gap-1.5 text-[0.9rem] font-bold text-palm">
+                    <p className="flex items-center gap-1.5 text-[0.9rem] font-semibold text-palm">
                       <ShieldCheck size={16} aria-hidden="true" />
                       Réponse d’un·e professionnel·le
                       {q.reponduLe && <span className="font-medium text-ink-soft">· {formaterDate(q.reponduLe)}</span>}

@@ -29,8 +29,8 @@ Le mode nuit (`data-theme="nuit"`) redéfinit les variables : ne codez rien en d
 
 ## Typographie
 
-- **Titres** : `font-display` (Bricolage Grotesque) en gras 700-800, avec un interlettrage serré déjà appliqué sur h1-h4. Titre de section : `.titre-section`.
-- **Texte** : Figtree, 17 px de base, interligne 1.6. Lecture longue : `.texte-long` (65 caractères, interligne 1.75).
+- **Titres** : `font-display` (Bricolage Grotesque), graisse 600 partout (`font-semibold`, jamais `font-bold`), taille optique automatique. Trois tailles seulement, par rôle : `.titre-affiche` (ciel de l'accueil, affiche d'un thème, bandeau d'Aide), `.titre-page` (le h1 de toutes les autres pages), `.titre-section` (les h2). Pas de `text-[clamp(...)]` maison sur un titre.
+- **Texte** : Figtree, 17 px de base, interligne 1.6. Une phrase d'introduction au plus sous un titre (`.intro-section`), et seulement si elle apprend quelque chose. Lecture longue : `.texte-long` (65 caractères, interligne 1.75).
 - **Citations et témoignages** : `font-quote` (Instrument Serif), en grand. Uniquement pour des paroles rapportées.
 - **Interdits** :
   - les libellés en MAJUSCULES ;
@@ -42,17 +42,19 @@ Le mode nuit (`data-theme="nuit"`) redéfinit les variables : ne codez rien en d
 ## Composants partagés (`components/ui.jsx`, `Toasts.jsx`)
 
 - **Classes** : `.btn` + `.btn-indigo` | `.btn-gold` | `.btn-clay` | `.btn-contour` | `.btn-discret` | `.btn-sombre` (sur fond sombre), avec `.btn-sm` et `.btn-icone`. `.carte`, `.carte-interactive`, `.puce` (`aria-pressed`/`aria-checked` pour l'état), `.etiquette`, `.champ` + `.saisie`, `.lien`, `.conteneur`, `.squelette`.
-- **Composants** : `Chargement`, `EtatErreur`, `EtatVide`, `LienRetour`, `EnteteSection`, `CarteTheme`, `CarteArticle`, `CarteOutil`, `Auteur`, `BoutonFavori`, et `Modale` (focus piégé, Échap, feuille venant du bas sur mobile ; `ton="sombre"` pour l'aide).
+- **Composants** : `Chargement`, `EtatErreur`, `EtatVide`, `LienRetour`, `EnteteSection` (avec `lien={{ to, libelle }}`), `LienSuite` (lien souligné + flèche pour toute action secondaire), `MosaiqueThemes`, `CarteTheme`, `CarteArticle`, `CarteOutil`, `Auteur`, `BoutonFavori`, et `Modale` (focus piégé, Échap, feuille venant du bas sur mobile ; `ton="sombre"` pour l'aide).
 - **Notifications** : `useToasts().notifier('Publié', { action: { libelle: 'Annuler', faire } })`, avec le même verbe que le bouton.
 - **Icônes** : `lucide-react`, toujours avec `aria-hidden="true"`. Un bouton qui n'a qu'une icône porte un `aria-label`.
 - **Données locales** (`lib/local.js`) : `meteoLocale`, `noterMeteo`, `favorisLocaux`, `basculerFavori`, `toutEffacer`. Les écrits restent dans `lib/ecrits.js`.
-- **API** : `api(path, { method, body })` et `useApi(path)` dans `lib/api.js`.
+- **API** : `api(path, { method, body })`, `useApi(path)` et `precharger(path)` dans `lib/api.js`.
 - **Contacts d'aide** : `content/aide.js`. N'affichez jamais un numéro vide : le composant masque le bouton.
 
 ## Mise en page
 
 - Mobile d'abord : vérifier à 375 px, 768 px, 1024 px et 1440 px. Le pouce est en bas, où se trouve la barre d'onglets (prévoir `pb-24` sur mobile si un élément est fixé en bas).
-- Espacement entre sections : `py-20 sm:py-28` pour le public ; un rythme dense pour l'admin.
+- Espacement entre sections : classes `.section` (haut et bas) et `.section-suite` (bas seulement) pour le public, premier bloc d'une page en `pt-10 sm:pt-16` ; un rythme dense pour l'admin.
+- Mobile : deux tuiles par ligne (thèmes, outils), jamais une pile de grandes cartes. L'action principale d'une page doit être visible sur le premier écran.
+- Pages immersives (exercices, Faire le point) : colonne étroite, pas de barre d'onglets ni de pied de page.
 - **Rayons de bord** :
   - 999 pour les boutons et les puces ;
   - `--radius-card` (20 px) pour les cartes ;
@@ -90,6 +92,8 @@ La relecture a validé ce qui est **illustré, coloré et propre à Dhiki**, et 
 ## Mouvement
 
 - **Un seul moment orchestré** : l'ouverture de l'accueil. Ailleurs, le mouvement répond à un geste : ouvrir, choisir, confirmer.
+- **Changement de page** : un fondu court (`.page-entree`, posé une fois dans `Layout`). D'une affiche de thème vers sa page, l'emblème voyage (View Transitions, `useVersTheme` dans `ui.jsx`) ; sans prise en charge, le lien reste un lien normal.
+- **Vitesse perçue** : `useApi` garde les contenus publics en mémoire et `App.jsx` précharge les pages principales pendant un temps mort. Pas de bibliothèque d'animation : tout est en CSS natif, pour rester léger en 3G.
 - Animer uniquement `transform` et `opacity`. Durées : 150 ms pour un retour au toucher, 200-300 ms pour un changement d'état. Easing `ease-(--ease-out)`.
 - **Pas** de fondu-glissé systématique sur chaque section, ni d'effet au survol de chaque élément.
 - `prefers-reduced-motion` est géré globalement. Un exercice minuté doit rester utilisable sans animation (compte à rebours en texte).

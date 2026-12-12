@@ -51,7 +51,7 @@ export default function Ancrage({ exercice, onTerminer }) {
 
       <div key={etape} className="grid animate-fondu gap-8 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-12">
         <div className="flex items-center gap-4 sm:flex-col sm:items-start">
-          <span className="font-display text-[clamp(5.5rem,16vw,9rem)] leading-[0.85] font-bold text-indigo" aria-hidden="true">
+          <span className="font-display text-[clamp(5.5rem,16vw,9rem)] leading-[0.85] font-semibold text-indigo" aria-hidden="true">
             {s.n}
           </span>
           <Icone size={34} strokeWidth={1.5} className="text-ink-soft" aria-hidden="true" />
@@ -64,7 +64,7 @@ export default function Ancrage({ exercice, onTerminer }) {
           <ol className="grid max-w-[560px] gap-2.5">
             {reponses[etape].map((v, i) => (
               <li key={i} className="flex items-center gap-3">
-                <span className="w-6 shrink-0 text-right font-display font-bold text-ink-faint" aria-hidden="true">
+                <span className="w-6 shrink-0 text-right font-display font-semibold text-ink-faint" aria-hidden="true">
                   {i + 1}
                 </span>
                 <input

@@ -41,12 +41,15 @@ export default function Aide() {
 // Sortie rapide, calme mais visible : une phrase pour dire à quoi elle sert, un bouton, le raccourci clavier.
 function SortieRapide() {
   return (
-    <div className="flex flex-col gap-4 border-b border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-      <p className="max-w-[60ch] text-[0.95rem] text-white/70">
-        Si quelqu’un risque de voir ton écran, ce bouton remplace aussitôt Dhiki par une page météo. Tu peux aussi appuyer trois fois sur{' '}
-        <kbd className="rounded-md border border-white/25 border-b-[3px] bg-white/8 px-1.5 py-0.5 font-sans text-[0.85rem] font-semibold text-white">Maj</kbd>.
+    <div className="flex items-center justify-between gap-4 border-b border-white/10 py-3 sm:gap-8 sm:py-4">
+      <p className="max-w-[60ch] text-[0.88rem] leading-snug text-white/70 sm:text-[0.95rem]">
+        Si quelqu’un risque de voir ton écran, ce bouton remplace aussitôt Dhiki par une page météo.
+        <span className="hidden lg:inline">
+          {' '}
+          Tu peux aussi appuyer trois fois sur <kbd className="rounded-md border border-white/25 border-b-[3px] bg-white/8 px-1.5 py-0.5 font-sans text-[0.85rem] font-semibold text-white">Maj</kbd>.
+        </span>
       </p>
-      <button type="button" onClick={quitterLeSite} className="btn btn-sombre btn-sm shrink-0 self-start sm:self-auto">
+      <button type="button" onClick={quitterLeSite} className="btn btn-sombre btn-sm shrink-0">
         <LogOut size={16} aria-hidden="true" />
         Quitter ce site
       </button>
@@ -61,24 +64,22 @@ function Secours() {
     <section className="bg-indigo-deep text-white" aria-labelledby="aide-titre">
       <div className="conteneur">
         <SortieRapide />
-        <div className="grid gap-10 pt-12 pb-16 sm:pt-16 sm:pb-24 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-10">
+        <div className="grid gap-7 pt-7 pb-10 sm:gap-9 sm:pt-12 sm:pb-16 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10">
           <div className="lg:col-span-7">
-            <h1 id="aide-titre" className="max-w-[14ch] text-[clamp(2.5rem,5.6vw,4.2rem)] leading-[1.04] font-semibold tracking-[-0.022em] text-white">
+            <h1 id="aide-titre" className="titre-affiche max-w-[14ch] text-white">
               Tu n’as pas à traverser ça seul·e.
             </h1>
-            <p className="mt-6 max-w-[44ch] text-[1.15rem] leading-relaxed text-white/75">
-              Prends une seconde. Ici, tout est rangé du plus urgent au plus doux. Choisis ce qui te semble le plus simple maintenant.
-            </p>
+            <p className="mt-3 max-w-[44ch] text-[1.0625rem] text-white/75 sm:mt-4">Tout est rangé du plus urgent au plus doux.</p>
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:pt-2">
-            <p className="font-display text-[1.3rem] leading-snug font-semibold text-white">Ta vie ou celle de quelqu’un est en danger maintenant&nbsp;?</p>
+            <p className="font-display text-[1.2rem] leading-snug font-semibold text-white">Ta vie ou celle de quelqu’un est en danger maintenant&nbsp;?</p>
             <p className="mt-1 text-white/70">Appelle tout de suite, c’est gratuit.</p>
-            <ul className="mt-6 grid gap-3">
+            <ul className="mt-4 grid gap-2.5 sm:mt-5 sm:gap-3">
               {SECOURS.filter((s) => s.numero).map((s) => (
                 <li key={s.numero}>
-                  <a href={tel(s.numero)} className="flex items-center gap-5 rounded-2xl bg-clay px-6 py-4 text-on-clay transition-transform active:scale-[0.98]">
-                    <span className="font-display text-[3.4rem] leading-none font-semibold tracking-tight">{s.numero}</span>
+                  <a href={tel(s.numero)} className="flex items-center gap-5 rounded-2xl bg-clay px-5 py-3.5 text-on-clay transition-transform active:scale-[0.98] sm:px-6">
+                    <span className="font-display text-[2.6rem] leading-none font-semibold tracking-tight sm:text-[3rem]">{s.numero}</span>
                     <span className="grow font-semibold">{s.nom}</span>
                     <Phone size={22} aria-hidden="true" />
                     <span className="sr-only">Appeler le {s.numero}</span>
@@ -116,7 +117,7 @@ function ParlerAQuelquun() {
         </button>
       ),
       apercu: (
-        <div className="w-full max-w-[240px] -rotate-1 rounded-2xl bg-surface p-4 shadow-soft">
+        <div className="w-full max-w-[230px] -rotate-1 rounded-2xl bg-surface px-4 py-3 shadow-soft">
           <p className="text-[0.78rem] font-semibold text-ink-faint">Personne de confiance</p>
           <p className="mt-1 font-semibold text-ink">Ma grande sœur</p>
           <p className="mt-1 font-mono text-[0.95rem] tracking-[0.08em] text-ink-soft">+228 •• •• •• ••</p>
@@ -148,20 +149,20 @@ function ParlerAQuelquun() {
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
       ),
-      apercu: <MotifOutil type="respiration" couleur="var(--ink)" accent="var(--lagoon)" className="h-24 w-36" />,
+      apercu: <MotifOutil type="respiration" couleur="var(--ink)" accent="var(--lagoon)" className="h-20 w-32" />,
     },
   ];
   return (
-    <section className="conteneur pt-16 sm:pt-24" aria-labelledby="parler-titre">
+    <section className="conteneur section" aria-labelledby="parler-titre">
       <h2 id="parler-titre" className="titre-section">
         Parler à quelqu’un
       </h2>
-      <p className="intro-section mt-3">Pas besoin d’avoir les bons mots. Dire « ça ne va pas » est déjà un grand pas.</p>
+      <p className="intro-section mt-2">Pas besoin d’avoir les bons mots. Dire « ça ne va pas » est déjà un grand pas.</p>
 
       {ecouteJoignable && (
-        <div className="mt-8 flex flex-col gap-5 rounded-(--radius-panel) bg-indigo-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="mt-6 flex flex-col gap-5 rounded-(--radius-panel) bg-indigo-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <p className="font-display text-[1.5rem] font-semibold">{ECOUTE.nom}</p>
+            <p className="font-display text-[1.25rem] font-semibold">{ECOUTE.nom}</p>
             <p className="mt-1 text-ink-soft">{ECOUTE.description}</p>
             {ECOUTE.horaires && <p className="mt-1 text-[0.95rem] font-semibold">{ECOUTE.horaires}</p>}
           </div>
@@ -182,12 +183,15 @@ function ParlerAQuelquun() {
         </div>
       )}
 
-      <ul className="mt-10 border-b border-line">
+      {/* Sur mobile, pas d'aperçu : le titre, une phrase et le lien, pour que les trois façons tiennent à l'écran. */}
+      <ul className="mt-6 border-b border-line sm:mt-8">
         {facons.map(({ titre, texte, action, apercu }) => (
-          <li key={titre} className="grid gap-5 border-t border-line py-8 md:grid-cols-12 md:items-center md:gap-8">
-            <div className="flex h-28 items-center justify-center rounded-(--radius-card) bg-surface-2 px-5 md:col-span-4 lg:col-span-3">{apercu}</div>
+          <li key={titre} className="grid gap-1.5 border-t border-line py-5 md:grid-cols-12 md:items-center md:gap-8 md:py-6">
+            <div className="hidden h-24 items-center justify-center rounded-(--radius-card) bg-surface-2 px-5 md:col-span-4 md:flex lg:col-span-3" aria-hidden="true">
+              {apercu}
+            </div>
             <div className="md:col-span-5 lg:col-span-6">
-              <h3 className="text-[1.35rem] font-semibold">{titre}</h3>
+              <h3 className="text-[1.15rem] font-semibold sm:text-[1.2rem]">{titre}</h3>
               <p className="mt-1 max-w-[52ch] text-ink-soft">{texte}</p>
             </div>
             <div className="md:col-span-3 md:justify-self-end">{action}</div>
@@ -203,12 +207,12 @@ function ContactsVerifies() {
   const { data: contacts, error, loading, reload } = useApi('/urgence/contacts?pays=TG');
   if (contacts && contacts.length === 0) {
     return (
-      <section className="conteneur pt-16 sm:pt-24" aria-labelledby="contacts-titre">
+      <section className="conteneur section-suite" aria-labelledby="contacts-titre">
         <h2 id="contacts-titre" className="titre-section">
           Lieux d’aide près de chez toi
         </h2>
-        <p className="intro-section mt-3 max-w-[60ch]">
-          L’équipe vérifie un à un les lieux et services d’aide avant de les afficher ici. En attendant, les numéros d’urgence plus haut répondent à toute heure, et tu peux{' '}
+        <p className="intro-section mt-2 max-w-[60ch]">
+          L’équipe vérifie un à un les lieux d’aide avant de les afficher ici. En attendant, les numéros d’urgence plus haut répondent à toute heure, et tu peux{' '}
           <Link to="/questions?type=confidentielle" className="lien">
             écrire à un·e professionnel·le
           </Link>
@@ -219,29 +223,29 @@ function ContactsVerifies() {
   }
   const villes = [...new Set((contacts ?? []).map((c) => c.ville || 'Partout au Togo'))];
   return (
-    <section className="conteneur pt-16 sm:pt-24" aria-labelledby="contacts-titre">
+    <section className="conteneur section-suite" aria-labelledby="contacts-titre">
       <h2 id="contacts-titre" className="titre-section">
         Contacts vérifiés
       </h2>
-      <p className="intro-section mt-3">Des lieux et des services que l’équipe a vérifiés. Tu peux y aller ou appeler sans rendez-vous.</p>
-      <div className="mt-8">
+      <p className="intro-section mt-2">Vérifiés par l’équipe. Tu peux y aller ou appeler sans rendez-vous.</p>
+      <div className="mt-6">
         {loading && <Chargement lignes={4} />}
         {error && <EtatErreur error={error} onRetry={reload} />}
-        <div className="grid gap-12">
+        <div className="grid gap-9">
           {villes.map((ville) => (
             <div key={ville} className="grid gap-4 lg:grid-cols-12 lg:gap-10">
-              <h3 className="flex items-center gap-2 text-[1.4rem] font-semibold lg:col-span-3">
-                <MapPin size={20} className="text-ink-soft" aria-hidden="true" />
+              <h3 className="flex items-center gap-2 text-[1.2rem] font-semibold lg:col-span-3 lg:pt-4">
+                <MapPin size={18} className="text-ink-soft" aria-hidden="true" />
                 {ville}
               </h3>
               <ul className="border-b border-line lg:col-span-9">
                 {contacts
                   .filter((c) => (c.ville || 'Partout au Togo') === ville)
                   .map((c) => (
-                    <li key={c.id} className="grid gap-3 border-t border-line py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
+                    <li key={c.id} className="grid gap-2 border-t border-line py-4 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
                       <div>
-                        <p className="text-[1.12rem] font-semibold">{c.nom}</p>
-                        {c.description && <p className="mt-0.5 text-[0.98rem] text-ink-soft">{c.description}</p>}
+                        <p className="text-[1.0625rem] font-semibold">{c.nom}</p>
+                        {c.description && <p className="mt-0.5 text-[0.95rem] text-ink-soft">{c.description}</p>}
                         {c.lien && (
                           <a href={c.lien} target="_blank" rel="noreferrer" className="lien mt-1 inline-flex min-h-10 items-center gap-1.5 text-[0.95rem]">
                             Site web
@@ -250,8 +254,8 @@ function ContactsVerifies() {
                         )}
                       </div>
                       {c.telephone && (
-                        <a href={tel(c.telephone)} className="inline-flex min-h-11 items-center gap-2 font-display text-[1.35rem] font-semibold tracking-wide text-ink hover:text-indigo">
-                          <Phone size={18} aria-hidden="true" />
+                        <a href={tel(c.telephone)} className="inline-flex min-h-11 items-center gap-2 font-display text-[1.2rem] font-semibold tracking-wide text-ink underline decoration-line decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink">
+                          <Phone size={17} aria-hidden="true" />
                           {c.telephone}
                         </a>
                       )}
@@ -269,14 +273,14 @@ function ContactsVerifies() {
 // Quelques gestes simples pour tenir les prochaines minutes : une liste calme, sans ordre imposé.
 function EnAttendant() {
   return (
-    <section className="conteneur pt-16 sm:pt-24" aria-labelledby="attendant-titre">
-      <div className="grid gap-10 rounded-(--radius-panel) bg-surface-2 p-7 sm:p-12 lg:grid-cols-12 lg:gap-12">
+    <section className="conteneur" aria-labelledby="attendant-titre">
+      <div className="grid gap-7 rounded-(--radius-panel) bg-surface-2 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
           <h2 id="attendant-titre" className="titre-section">
             Ce que tu peux faire en attendant
           </h2>
-          <p className="mt-4 text-ink-soft">Tu n’as pas besoin de tout faire. Choisis un seul geste, celui qui te semble possible.</p>
-          <p className="mt-6 text-[0.95rem] text-ink-soft">
+          <p className="mt-3 text-ink-soft">Choisis un seul geste, celui qui te semble possible.</p>
+          <p className="mt-4 text-[0.95rem] text-ink-soft">
             Dhiki n’est pas un service d’urgence. Tu t’inquiètes pour quelqu’un d’autre&nbsp;?{' '}
             <Link to="/aider-un-proche" className="lien">
               Voici comment l’aider
@@ -286,11 +290,11 @@ function EnAttendant() {
         </div>
         <ul className="lg:col-span-7">
           {EN_ATTENDANT.map(({ texte, bulle }) => (
-            <li key={texte} className="flex gap-4 border-t border-line py-5 first:border-t-0 first:pt-0 last:pb-0">
-              <span className="mt-2.5 size-2.5 shrink-0 rotate-45 bg-gold" aria-hidden="true" />
+            <li key={texte} className="flex gap-4 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0">
+              <span className="mt-2.5 size-2 shrink-0 rotate-45 bg-gold" aria-hidden="true" />
               <div>
-                <p className="text-[1.08rem]">{texte}</p>
-                {bulle && <p className="mt-3 w-fit rounded-2xl rounded-bl-md bg-surface px-4 py-2.5 font-quote text-[1.3rem] leading-snug text-ink shadow-soft">« {bulle} »</p>}
+                <p>{texte}</p>
+                {bulle && <p className="mt-2.5 w-fit rounded-2xl rounded-bl-md bg-surface px-4 py-2 font-quote text-[1.25rem] leading-snug text-ink shadow-soft">« {bulle} »</p>}
               </div>
             </li>
           ))}

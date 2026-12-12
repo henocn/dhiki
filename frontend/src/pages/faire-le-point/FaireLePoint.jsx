@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Info, LifeBuoy, Lock, PenLine, RotateCcw, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import InviteSynchro from '../../components/compte/InviteSynchro.jsx';
 import MeteoIcone from '../../components/illustrations/Meteo.jsx';
 import MonTissu from '../../components/illustrations/MonTissu.jsx';
@@ -8,7 +8,7 @@ import BandeTissee from '../../components/parcours/BandeTissee.jsx';
 import CarreTisse from '../../components/parcours/CarreTisse.jsx';
 import ChoixMeteo from '../../components/parcours/ChoixMeteo.jsx';
 import { BlocEcrit } from '../../components/parcours/FinExercice.jsx';
-import { CarteOutil, CarteTheme, LienRetour } from '../../components/ui.jsx';
+import { CarteOutil, CarteTheme } from '../../components/ui.jsx';
 import { useUrgence } from '../../components/urgence/UrgenceContext.jsx';
 import { useApi } from '../../lib/api.js';
 import { meteoLocale, noterMeteo } from '../../lib/local.js';
@@ -33,7 +33,7 @@ function Titre({ children, etape, className = '' }) {
     ref.current?.focus({ preventScroll: true });
   }, [etape]);
   return (
-    <h1 ref={ref} tabIndex={-1} className={`text-[clamp(2rem,5.2vw,3.4rem)] leading-[1.05] font-bold outline-none ${className}`}>
+    <h1 ref={ref} tabIndex={-1} className={`titre-page outline-none ${className}`}>
       {children}
     </h1>
   );
@@ -65,15 +65,17 @@ function Continuer({ onClick, children = 'Continuer' }) {
 }
 
 /*
- * « Faire le point » : accueil, 4 questions (météo, intensité, ce qui pèse, en parler), puis un bilan.
+ * « Faire le point » : 4 questions (météo, intensité, ce qui pèse, en parler), puis un bilan.
+ * On arrive directement sur la première question : pas d'écran d'introduction, un clic de moins.
  * Rien n'est gardé : la météo n'est ajoutée au tissu (sur ce téléphone) que si la personne le demande.
- * Raccourcis : `?commencer` saute l'écran d'accueil ; `?humeur=<id>` (depuis la météo de l'accueil)
- * reprend la météo déjà choisie et ouvre directement la question suivante.
+ * Raccourci : `?humeur=<id>` (depuis la météo de l'accueil) reprend la météo déjà choisie
+ * et ouvre directement la question suivante.
  */
 export default function FaireLePoint() {
   const [params] = useSearchParams();
   const humeurDepart = humeurDe(params.get('humeur'))?.id ?? null;
-  const [etape, setEtape] = useState(() => (humeurDepart ? 2 : params.has('commencer') ? 1 : 0));
+  const navigate = useNavigate();
+  const [etape, setEtape] = useState(() => (humeurDepart ? 2 : 1));
   const [rep, setRep] = useState(() => (humeurDepart ? { ...INITIAL, humeur: humeurDepart } : INITIAL));
   const minuteur = useRef(null);
   const derniere = useRef(0);
@@ -122,28 +124,28 @@ export default function FaireLePoint() {
     clearTimeout(minuteur.current);
     derniere.current = 0;
     setRep(INITIAL);
-    setEtape(0);
+    setEtape(1);
   }
 
-  // Revient à l'étape précédente.
+  // Revient à l'étape précédente ; depuis la première question, quitte le parcours.
   function precedent() {
     clearTimeout(minuteur.current);
     derniere.current = 0;
-    setEtape((e) => Math.max(0, e - 1));
+    if (etape > 1) return setEtape(etape - 1);
+    if (window.history.state?.idx > 0) return navigate(-1);
+    return navigate('/');
   }
 
   const halo = humeur ? `radial-gradient(60% 50% at 80% 0%, color-mix(in srgb, ${humeur.couleur} 22%, transparent), transparent 70%)` : undefined;
 
   return (
-    <div className="relative min-h-[calc(100dvh-var(--hauteur-entete))] overflow-hidden bg-paper pb-28 lg:pb-20">
+    <div className="relative min-h-[calc(100dvh-var(--hauteur-entete))] overflow-hidden bg-paper pb-14 lg:pb-20">
       <div className="pointer-events-none absolute inset-0 transition-opacity duration-700" style={{ background: halo, opacity: halo ? 1 : 0 }} aria-hidden="true" />
 
-      <div className="conteneur relative max-w-[980px]">
-        {etape === 0 && <Accueil onCommencer={() => aller(0, 1)} />}
-
-        {etape > 0 && etape < BILAN && (
-          <div className="flex items-center gap-4 pt-5 pb-8 sm:pt-8 sm:pb-12">
-            <button type="button" onClick={precedent} className="btn-icone shrink-0" aria-label="Revenir à l’étape précédente">
+      <div className={`conteneur relative ${etape === BILAN ? 'max-w-[980px]' : 'max-w-[760px]'}`}>
+        {etape < BILAN && (
+          <div className="flex items-center gap-4 pt-3 pb-6 sm:pt-6 sm:pb-10">
+            <button type="button" onClick={precedent} className="btn-icone shrink-0" aria-label={etape > 1 ? 'Revenir à l’étape précédente' : 'Quitter Faire le point'}>
               <ArrowLeft size={22} aria-hidden="true" />
             </button>
             <BandeTissee total={ETAPES.length} courant={etape - 1} couleur={humeur?.couleur} className="w-full max-w-[200px]" libelle="Avancement du parcours" />
@@ -157,9 +159,9 @@ export default function FaireLePoint() {
         {etape === 1 && (
           <section key="1" className="animate-fondu">
             <Titre etape={1} className="max-w-[18ch]">
-              Quel temps fait-il à l’intérieur, là, maintenant&nbsp;?
+              Quel temps fait‑il à l’intérieur, là, maintenant&nbsp;?
             </Titre>
-            <p className="mt-4 mb-8 text-[1.1rem] text-ink-soft">Choisis ce qui ressemble le plus à ce que tu ressens. Il n’y a pas de mauvaise réponse. Rien n’est envoyé.</p>
+            <p className="mt-3 mb-7 text-ink-soft">Quatre questions, environ 2 minutes. Rien n’est envoyé.</p>
             <ChoixMeteo taille="grande" valeur={rep.humeur} onChoisir={choisirHumeur} libelle="Comment te sens-tu ?" className="max-w-[720px]" />
             {rep.humeur && (
               <div className="mt-8">
@@ -182,7 +184,7 @@ export default function FaireLePoint() {
           <section key="3" className="animate-fondu">
             <Accuse>{accuseIntensite(rep.intensite)}</Accuse>
             <Titre etape={3}>Qu’est-ce qui pèse le plus en ce moment&nbsp;?</Titre>
-            <p className="mt-4 mb-8 text-[1.1rem] text-ink-soft">Choisis tout ce qui te parle. Tu peux aussi passer.</p>
+            <p className="mt-3 mb-7 text-ink-soft">Choisis tout ce qui te parle. Tu peux aussi passer.</p>
             <div className="mb-10 flex max-w-[720px] flex-wrap gap-2.5" role="group" aria-label="Ce qui pèse">
               {CONTEXTES.map((c) => (
                 <button key={c.id} type="button" aria-pressed={rep.contextes.includes(c.id)} className="puce min-h-12 px-5 text-[1rem]" onClick={() => basculerContexte(c.id)}>
@@ -223,96 +225,15 @@ export default function FaireLePoint() {
   );
 }
 
-// Petits aperçus décoratifs de chaque étape, pour savoir où l'on va avant de commencer.
-const APERCUS = [
-  <span key="meteo" className="flex gap-1.5">
-    {['rayonnant', 'triste', 'anxieux'].map((id) => {
-      const h = humeurDe(id);
-      return (
-        <span key={id} className="flex size-10 items-center justify-center rounded-full bg-surface-2 nuit:bg-ink/90">
-          <MeteoIcone icone={h.icone} couleur={h.couleur} taille={28} />
-        </span>
-      );
-    })}
-  </span>,
-  <span key="intensite" className="grid gap-2 pt-2">
-    <span className="relative block h-2 rounded-full bg-line">
-      <span className="absolute inset-y-0 left-0 w-[62%] rounded-full bg-lagoon" />
-      <span className="absolute top-1/2 left-[62%] size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-ink" />
-    </span>
-    <span className="flex justify-between text-[0.8rem] font-semibold text-ink-faint">
-      <span>1</span>
-      <span>10</span>
-    </span>
-  </span>,
-  <span key="poids" className="flex flex-wrap gap-1.5">
-    {['École', 'Famille', 'Avenir'].map((c, i) => (
-      <span key={c} className={`rounded-full px-3 py-1 text-[0.82rem] font-semibold ${i === 1 ? 'bg-ink text-paper' : 'border border-line'}`}>
-        {c}
-      </span>
-    ))}
-  </span>,
-  <span key="parler" className="flex flex-wrap gap-1.5">
-    {['Oui', 'Non', 'Je ne sais pas'].map((c) => (
-      <span key={c} className="rounded-full border border-line px-3 py-1 text-[0.82rem] font-semibold">
-        {c}
-      </span>
-    ))}
-  </span>,
-];
-
-// Écran d'accueil : ce qui va se passer, combien de temps, et rien n'est envoyé.
-function Accueil({ onCommencer }) {
-  return (
-    <section className="grid gap-12 py-8 sm:gap-16 sm:py-14">
-      <div className="grid animate-lever gap-6">
-        <LienRetour fallback="/" libelle="Accueil" className="-ml-1 w-fit" />
-        <Titre etape={0} className="max-w-[14ch] text-[clamp(2.75rem,7vw,5rem)] leading-[1.04]">
-          Prends deux minutes pour toi.
-        </Titre>
-        <div className="grid gap-6 md:grid-cols-[minmax(0,46ch)_auto] md:items-end md:justify-between md:gap-12">
-          <p className="text-[1.2rem] leading-relaxed text-ink-soft">
-            Quatre petites questions sur ce que tu ressens. À la fin, un bilan rien que pour toi, des pistes concrètes et, si tu veux, un carré de plus dans ton tissu.
-          </p>
-          <div className="grid gap-3 md:justify-items-end">
-            <button type="button" className="btn btn-indigo min-w-[220px] text-[1.05rem]" onClick={onCommencer}>
-              Commencer
-              <ArrowRight size={18} aria-hidden="true" />
-            </button>
-            <p className="flex items-center gap-2 text-[0.95rem] text-ink-soft">
-              <Lock size={15} aria-hidden="true" />
-              Rien n’est envoyé. Environ 2 minutes.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <ol className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-8 lg:grid-cols-4 lg:gap-x-10" aria-label="Les étapes du parcours">
-        {ETAPES.map((libelle, i) => (
-          <li key={libelle} className="grid animate-lever content-start gap-4" style={{ animationDelay: `${120 + i * 80}ms` }}>
-            <span className="flex items-baseline gap-3">
-              <span className="font-display text-[clamp(3rem,7vw,4.5rem)] leading-none font-bold text-ink-faint tabular-nums" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="font-semibold">{libelle}</span>
-            </span>
-            <span aria-hidden="true">{APERCUS[i]}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 // Curseur d'intensité de 1 à 10 : grand chiffre, mot simple, curseur accessible.
 function Intensite({ valeur, couleur, onChange }) {
   const pourcentage = `${((valeur - 1) / 9) * 100}%`;
   return (
     <div className="mt-8 mb-12 grid max-w-[620px] gap-6">
       <p className="flex items-end gap-4" aria-hidden="true">
-        <span className="font-display text-[clamp(6rem,20vw,9.5rem)] leading-[0.8] font-bold tabular-nums">{valeur}</span>
+        <span className="font-display text-[clamp(6rem,20vw,9.5rem)] leading-[0.8] font-semibold tabular-nums">{valeur}</span>
         <span className="grid pb-2">
-          <span className="text-[1.3rem] font-bold">{motIntensite(valeur)}</span>
+          <span className="text-[1.3rem] font-semibold">{motIntensite(valeur)}</span>
           <span className="text-ink-soft">sur 10</span>
         </span>
       </p>
@@ -409,7 +330,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
         </div>
 
         <aside className="grid content-start gap-5 self-start rounded-(--radius-panel) bg-surface p-6 shadow-soft ring-1 ring-line sm:p-8" aria-labelledby="bilan-tissu">
-          <h2 id="bilan-tissu" className="text-[1.5rem] font-bold">
+          <h2 id="bilan-tissu" className="text-[1.5rem] font-semibold">
             {tisse ? 'Ajouté à ton tissu.' : 'Garder une trace de ce jour ?'}
           </h2>
           <div className="flex items-center gap-5">
@@ -448,7 +369,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
       {soutien && (
         <section className="relative overflow-hidden rounded-(--radius-panel) bg-clay-tint p-7 text-ink sm:p-12" aria-labelledby="bilan-soutien">
           <div className="grid max-w-[720px] gap-4">
-            <h2 id="bilan-soutien" className="text-[clamp(1.7rem,3.6vw,2.4rem)] font-bold">
+            <h2 id="bilan-soutien" className="titre-section">
               {lourd ? 'Tu n’as pas à porter ça seul·e.' : 'En parler, c’est une très bonne idée.'}
             </h2>
             <p className="text-[1.1rem] text-ink-soft">
@@ -477,24 +398,24 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
         <h2 id="bilan-pistes" className="titre-section">
           Pour la suite.
         </h2>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {outil ? (
-            <CarteOutil exercice={outil} className="min-h-[230px]" />
+            <CarteOutil exercice={outil} />
           ) : (
-            <Link to={lienOutil(slugOutil, choixOutil)} className="carte-interactive flex min-h-[230px] flex-col justify-end p-6 font-semibold">
+            <Link to={lienOutil(slugOutil, choixOutil)} className="carte-interactive flex min-h-[9.25rem] flex-col justify-end p-4 font-semibold sm:p-6">
               Essayer l’outil conseillé
             </Link>
           )}
           {themes.map((r) => (
-            <CarteTheme key={r.slug} rubrique={r} className="min-h-[230px]" />
+            <CarteTheme key={r.slug} rubrique={r} />
           ))}
-          {!rubriques && <div className="squelette min-h-[230px] rounded-(--radius-panel)" />}
+          {!rubriques && <div className="squelette min-h-[9.25rem] rounded-(--radius-card)" />}
         </div>
       </section>
 
       {ecrit && (
         <section className="grid gap-4" aria-labelledby="bilan-ecrit">
-          <h2 id="bilan-ecrit" className="text-[1.5rem] font-bold">
+          <h2 id="bilan-ecrit" className="text-[1.5rem] font-semibold">
             Ce que tu as écrit
           </h2>
           <p className="max-w-[65ch] rounded-(--radius-card) bg-surface-2 p-5 text-[1.05rem] whitespace-pre-line">{rep.texte.trim()}</p>

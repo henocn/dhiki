@@ -25,8 +25,8 @@ export default function MotDePasse() {
   }
 
   return (
-    <section className="conteneur grid max-w-[520px] gap-6 py-16 sm:py-24">
-      <h1 className="text-[clamp(2rem,5vw,2.8rem)] leading-tight font-bold">Nouveau mot de passe</h1>
+    <section className="conteneur grid max-w-[520px] gap-6 pt-10 sm:pt-16">
+      <h1 className="titre-page">Nouveau mot de passe</h1>
       {!jeton ? (
         <p className="text-ink-soft">
           Ce lien est incomplet.{' '}

@@ -1,7 +1,7 @@
 import { ArrowRight, Ear, MessageCircleHeart, Phone } from 'lucide-react';
 import { Link } from 'react-router';
 import { EnTetePage } from '../components/contenus/PageTexte.jsx';
-import { NoteEpinglee } from '../components/ui.jsx';
+import { LienSuite, NoteEpinglee } from '../components/ui.jsx';
 import { useUrgence } from '../components/urgence/UrgenceContext.jsx';
 import { SECOURS } from '../content/aide.js';
 
@@ -71,7 +71,7 @@ export default function AiderUnProche() {
     <>
       <EnTetePage
         titre="Quand un·e proche ne va pas bien."
-        intro="Tu n’as pas besoin d’être psy pour aider. Remarquer, écouter sans juger et savoir vers qui se tourner, c’est déjà énorme. Voici comment faire, en dix minutes de lecture."
+        intro="Tu n’as pas besoin d’être psy pour aider. Voici comment faire, en dix minutes de lecture."
         aside={<EnBref />}
       />
       <Signes />
@@ -92,12 +92,12 @@ function EnBref() {
   ];
   const { fond, encre } = PAPIERS.peche;
   return (
-    <NoteEpinglee as="div" fond={fond} encre={encre} rang={1} className="mx-auto max-w-[440px] lg:mr-0">
+    <NoteEpinglee as="div" fond={fond} encre={encre} rang={1} className="mx-auto mt-3 max-w-[420px] px-6 pt-9 pb-6 lg:mt-0 lg:mr-0">
       <p className="text-[0.92rem] font-semibold opacity-70">À retenir, si tu ne lis que ça</p>
-      <ol className="mt-4 grid gap-4">
+      <ol className="mt-3 grid gap-3">
         {gestes.map(({ titre, texte }) => (
           <li key={titre}>
-            <strong className="block font-display text-[1.7rem] leading-tight font-semibold">{titre}.</strong>
+            <strong className="block font-display text-[1.3rem] leading-tight font-semibold">{titre}.</strong>
             <span className="opacity-80">{texte}</span>
           </li>
         ))}
@@ -109,18 +109,18 @@ function EnBref() {
 // Les signes qui doivent alerter : une liste éditoriale, et à côté le signe qui n'attend pas.
 function Signes() {
   return (
-    <section className="conteneur pt-8 sm:pt-12" aria-labelledby="signes-titre">
+    <section className="conteneur section-suite" aria-labelledby="signes-titre">
       <h2 id="signes-titre" className="titre-section">
         Les signes qui doivent t’alerter
       </h2>
-      <p className="intro-section mt-3">Tout le monde a des mauvais jours. Ce qui compte, c’est quand ça dure, ou quand plusieurs signes s’additionnent.</p>
-      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <p className="intro-section mt-2">Tout le monde a des mauvais jours. Ce qui compte, c’est quand ça dure, ou quand plusieurs signes s’additionnent.</p>
+      <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-12 lg:gap-12">
         <ul className="border-b border-line lg:col-span-7">
           {SIGNES.map(({ titre, texte, citations }) => (
-            <li key={titre} className="grid gap-1 border-t border-line py-6 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-8">
-              <p className="font-display text-[1.2rem] leading-snug font-semibold">{titre}</p>
+            <li key={titre} className="grid gap-1 border-t border-line py-4 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-8 sm:py-5">
+              <p className="font-display text-[1.0625rem] leading-snug font-semibold sm:text-[1.1rem]">{titre}</p>
               {citations ? (
-                <p className="grid gap-1 font-quote text-[1.4rem] leading-snug text-ink">
+                <p className="grid gap-0.5 font-quote text-[1.3rem] leading-snug text-ink">
                   {citations.map((c) => (
                     <span key={c}>« {c} »</span>
                   ))}
@@ -131,12 +131,12 @@ function Signes() {
             </li>
           ))}
         </ul>
-        <aside className="h-fit rounded-(--radius-panel) bg-clay-tint p-7 sm:p-9 lg:sticky lg:top-[calc(var(--hauteur-entete)+2rem)] lg:col-span-5" aria-labelledby="mourir-titre">
-          <p id="mourir-titre" className="font-display text-[1.6rem] leading-tight font-semibold">
+        <aside className="h-fit rounded-(--radius-panel) bg-clay-tint p-6 sm:p-8 lg:sticky lg:top-[calc(var(--hauteur-entete)+2rem)] lg:col-span-5" aria-labelledby="mourir-titre">
+          <p id="mourir-titre" className="font-display text-[1.3rem] leading-tight font-semibold">
             Il ou elle parle de mourir&nbsp;?
           </p>
-          <p className="mt-3 text-[1.05rem]">Même sur le ton de la blague, prends-le au sérieux. N’attends pas de voir si ça passe.</p>
-          <a href="#alerter" className="lien mt-6 inline-flex min-h-11 items-center gap-1.5">
+          <p className="mt-2">Même sur le ton de la blague, prends‑le au sérieux. N’attends pas de voir si ça passe.</p>
+          <a href="#alerter" className="lien mt-3 inline-flex min-h-11 items-center gap-1.5">
             Que faire tout de suite
             <ArrowRight size={17} aria-hidden="true" />
           </a>
@@ -150,32 +150,31 @@ function Signes() {
 function DireEviter() {
   const { fond, encre } = PAPIERS.menthe;
   return (
-    <section className="conteneur pt-20 sm:pt-28" aria-labelledby="dire-titre">
+    <section className="conteneur section-suite" aria-labelledby="dire-titre">
       <h2 id="dire-titre" className="titre-section">
         Quoi dire, quoi éviter
       </h2>
-      <p className="intro-section mt-3">Les mots simples sont souvent les meilleurs. Et certaines phrases qu’on entend partout blessent, même sans le vouloir.</p>
-      <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="rounded-(--radius-panel) p-6 sm:p-10 lg:col-span-7" style={{ background: fond, color: encre }}>
-          <h3 className="text-[1.5rem] font-semibold" style={{ color: encre }}>
+      <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-12 lg:gap-12">
+        <div className="rounded-(--radius-panel) p-6 sm:p-9 lg:col-span-7" style={{ background: fond, color: encre }}>
+          <h3 className="text-[1.25rem] font-semibold" style={{ color: encre }}>
             Ce qui aide
           </h3>
-          <ul className="mt-6 grid gap-6">
+          <ul className="mt-5 grid gap-5">
             {A_DIRE.map(({ phrase, pourquoi }) => (
               <li key={phrase}>
-                <p className="w-fit max-w-[44ch] rounded-[1.3rem] rounded-bl-md bg-white/75 px-5 py-3 font-quote text-[1.4rem] leading-snug">« {phrase} »</p>
-                <p className="mt-2 pl-2 text-[0.96rem] opacity-80">{pourquoi}</p>
+                <p className="w-fit max-w-[44ch] rounded-[1.3rem] rounded-bl-md bg-white/75 px-4 py-2.5 font-quote text-[1.3rem] leading-snug sm:px-5">« {phrase} »</p>
+                <p className="mt-1.5 pl-2 text-[0.95rem] opacity-80">{pourquoi}</p>
               </li>
             ))}
           </ul>
         </div>
-        <div className="lg:col-span-5 lg:pt-10">
-          <h3 className="text-[1.5rem] font-semibold">Ce qui blesse, même sans le vouloir</h3>
-          <ul className="mt-6 border-b border-line">
+        <div className="lg:col-span-5 lg:pt-9">
+          <h3 className="text-[1.25rem] font-semibold">Ce qui blesse, même sans le vouloir</h3>
+          <ul className="mt-5 border-b border-line">
             {A_EVITER.map(({ phrase, pourquoi }) => (
-              <li key={phrase} className="border-t border-line py-5">
-                <p className="font-quote text-[1.35rem] leading-snug text-ink-soft line-through decoration-clay/70 decoration-[1.5px]">« {phrase} »</p>
-                <p className="mt-1.5 text-[0.96rem] text-ink">{pourquoi}</p>
+              <li key={phrase} className="border-t border-line py-4">
+                <p className="font-quote text-[1.25rem] leading-snug text-ink-soft line-through decoration-clay/70 decoration-[1.5px]">« {phrase} »</p>
+                <p className="mt-1 text-[0.95rem] text-ink">{pourquoi}</p>
               </li>
             ))}
           </ul>
@@ -188,26 +187,26 @@ function DireEviter() {
 // Comment écouter : quatre réflexes numérotés, puis l'exercice d'écoute active.
 function Ecouter() {
   return (
-    <section className="conteneur pt-20 sm:pt-28" aria-labelledby="ecouter-titre">
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+    <section className="conteneur section-suite" aria-labelledby="ecouter-titre">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
           <h2 id="ecouter-titre" className="titre-section">
             Comment écouter
           </h2>
-          <p className="mt-4 text-ink-soft">Écouter, ça s’apprend. Quelques réflexes suffisent pour que l’autre se sente vraiment entendu·e.</p>
-          <Link to="/exercices/ecoute-active" className="btn btn-indigo mt-7">
+          <p className="mt-2 text-ink-soft">Écouter, ça s’apprend.</p>
+          <Link to="/exercices/ecoute-active" className="btn btn-indigo mt-5">
             <Ear size={18} aria-hidden="true" />
             M’entraîner à l’écoute · 5 min
           </Link>
         </div>
-        <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+        <ol className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:col-span-8">
           {ECOUTER.map(({ titre, texte }, i) => (
-            <li key={titre} className="grid grid-cols-[3rem_1fr] items-baseline border-t-2 border-gold pt-4">
-              <span className="font-quote text-[3rem] leading-none text-ink" aria-hidden="true">
+            <li key={titre} className="grid grid-cols-[2.5rem_1fr] items-baseline border-t border-line pt-4">
+              <span className="font-quote text-[2.3rem] leading-none text-ink-faint" aria-hidden="true">
                 {i + 1}
               </span>
               <span>
-                <span className="block text-[1.15rem] font-semibold">{titre}</span>
+                <span className="block text-[1.0625rem] font-semibold">{titre}</span>
                 <span className="mt-1 block text-ink-soft">{texte}</span>
               </span>
             </li>
@@ -222,14 +221,14 @@ function Ecouter() {
 function Alerter() {
   const { ouvrirUrgence } = useUrgence();
   return (
-    <section id="alerter" className="conteneur scroll-mt-24 pt-20 sm:pt-28" aria-labelledby="alerter-titre">
-      <div className="grid gap-10 rounded-(--radius-panel) bg-indigo-deep p-7 text-white sm:p-12 lg:grid-cols-12 lg:gap-12">
+    <section id="alerter" className="conteneur section-suite scroll-mt-24" aria-labelledby="alerter-titre">
+      <div className="grid gap-8 rounded-(--radius-panel) bg-indigo-deep p-6 text-white sm:p-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
           <h2 id="alerter-titre" className="titre-section text-white">
             Quand prévenir un adulte, tout de suite
           </h2>
-          <p className="mt-4 text-white/75">Si ton ami·e :</p>
-          <ul className="mt-3 grid gap-2 text-[1.08rem]">
+          <p className="mt-3 text-white/75">Si ton ami·e :</p>
+          <ul className="mt-2 grid gap-1.5 text-[1.0625rem]">
             {ALERTES.map((a) => (
               <li key={a} className="flex gap-3">
                 <span className="mt-2.5 size-2 shrink-0 rotate-45 bg-gold" aria-hidden="true" />
@@ -237,20 +236,20 @@ function Alerter() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 max-w-[52ch] text-white/75">
+          <p className="mt-5 max-w-[52ch] text-white/75">
             Ne le ou la laisse pas seul·e. Préviens un adulte de confiance : un parent, un tonton, une tantie, un·e prof, l’infirmier·e scolaire. Ce n’est pas une trahison : c’est le ou la protéger.
           </p>
         </div>
         <div className="grid content-start gap-3 lg:col-span-5">
-          <p className="font-display text-[1.2rem] font-semibold text-white">En danger immédiat, appelle :</p>
+          <p className="font-display text-[1.15rem] font-semibold text-white">En danger immédiat, appelle :</p>
           {SECOURS.filter((s) => s.numero).map((s) => (
-            <a key={s.numero} href={`tel:${s.numero}`} className="flex items-center gap-5 rounded-2xl bg-clay px-6 py-3.5 text-on-clay transition-transform active:scale-[0.98]">
-              <span className="font-display text-[2.6rem] leading-none font-semibold tracking-tight">{s.numero}</span>
+            <a key={s.numero} href={`tel:${s.numero}`} className="flex items-center gap-5 rounded-2xl bg-clay px-5 py-3 text-on-clay transition-transform active:scale-[0.98] sm:px-6">
+              <span className="font-display text-[2.3rem] leading-none font-semibold tracking-tight">{s.numero}</span>
               <span className="grow font-semibold">{s.nom}</span>
               <Phone size={20} aria-hidden="true" />
             </a>
           ))}
-          <p className="mt-5 text-white/75">Tu ne sais pas qui appeler&nbsp;? Dhiki peut prévenir une personne de confiance pour vous.</p>
+          <p className="mt-3 text-white/75">Tu ne sais pas qui appeler&nbsp;? Dhiki peut prévenir une personne de confiance pour vous.</p>
           <button type="button" onClick={ouvrirUrgence} className="lien-clair w-fit">
             Trouver de l’aide maintenant
             <ArrowRight size={17} aria-hidden="true" />
@@ -265,28 +264,25 @@ function Alerter() {
 function PrendreSoinDeToi() {
   const papiers = [PAPIERS.miel, PAPIERS.ciel, PAPIERS.lilas, PAPIERS.menthe];
   return (
-    <section className="conteneur pt-20 sm:pt-28" aria-labelledby="toi-titre">
+    <section className="conteneur" aria-labelledby="toi-titre">
       <h2 id="toi-titre" className="titre-section">
         Et toi, dans tout ça&nbsp;?
       </h2>
-      <p className="intro-section mt-3">Aider quelqu’un qui va mal, c’est beau, et c’est lourd. Tu comptes aussi.</p>
-      <ul className="mt-12 grid items-start gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      <p className="intro-section mt-2">Aider quelqu’un qui va mal, c’est beau, et c’est lourd. Tu comptes aussi.</p>
+      <ul className="mt-10 grid items-start gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
         {POUR_TOI.map(({ titre, texte }, i) => (
-          <NoteEpinglee key={titre} as="li" fond={papiers[i].fond} encre={papiers[i].encre} rang={i} className="px-6">
-            <p className="font-display text-[1.25rem] leading-tight font-semibold">{titre}</p>
+          <NoteEpinglee key={titre} as="li" fond={papiers[i].fond} encre={papiers[i].encre} rang={i} className="px-6 pt-9 pb-6">
+            <p className="font-display text-[1.15rem] leading-tight font-semibold">{titre}</p>
             <p className="mt-2 opacity-80">{texte}</p>
           </NoteEpinglee>
         ))}
       </ul>
-      <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3">
+      <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-2">
         <Link to="/questions" className="btn btn-indigo">
           <MessageCircleHeart size={18} aria-hidden="true" />
           Demander conseil à un·e pro
         </Link>
-        <Link to="/outils?besoin=apaiser" className="lien inline-flex min-h-11 items-center gap-1.5">
-          Des outils pour souffler
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
+        <LienSuite to="/outils">Des outils pour souffler</LienSuite>
       </div>
     </section>
   );

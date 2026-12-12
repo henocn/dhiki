@@ -50,7 +50,7 @@ export default function UrgenceModal() {
 
       {etape === 'choix' && (
         <>
-          <h2 className="pr-12 text-[clamp(1.8rem,5vw,2.3rem)] font-bold text-white">Tu n’es pas seul·e.</h2>
+          <h2 className="pr-12 text-[clamp(1.8rem,5vw,2.3rem)] font-semibold text-white">Tu n’es pas seul·e.</h2>
           <p className="mt-2 text-[1.05rem] text-white/75">Prends une seconde. Choisis ce qui te semble le plus simple maintenant.</p>
 
           <div className="mt-6 rounded-2xl bg-clay/20 p-4 ring-1 ring-clay/50">
@@ -91,7 +91,7 @@ export default function UrgenceModal() {
 
       {etape === 'envoye' && (
         <div className="py-4 text-center">
-          <p className="text-[clamp(1.7rem,5vw,2.1rem)] font-bold text-white font-display">C’est noté. Tu as bien fait.</p>
+          <p className="text-[clamp(1.7rem,5vw,2.1rem)] font-semibold text-white font-display">C’est noté. Tu as bien fait.</p>
           <p className="mx-auto mt-3 max-w-[44ch] text-white/75">
             Quelqu’un de l’équipe va appeler cette personne dès que possible. En attendant, reste dans un endroit où tu te sens en sécurité.
           </p>
@@ -109,11 +109,11 @@ export default function UrgenceModal() {
 
       {etape === 'pro' && (
         <>
-          <h2 className="pr-12 text-[1.9rem] font-bold text-white">Parle à un·e professionnel·le</h2>
+          <h2 className="pr-12 text-[1.9rem] font-semibold text-white">Parle à un·e professionnel·le</h2>
           <p className="mt-2 text-white/75">{ECOUTE.description}</p>
           {ecouteJoignable ? (
             <div className="mt-5 grid gap-3 rounded-2xl bg-white/6 p-5 ring-1 ring-white/10">
-              <p className="font-display text-[1.25rem] font-bold text-white">{ECOUTE.nom}</p>
+              <p className="font-display text-[1.25rem] font-semibold text-white">{ECOUTE.nom}</p>
               {ECOUTE.horaires && <p className="text-white/70">{ECOUTE.horaires}</p>}
               <div className="flex flex-wrap gap-2">
                 {ECOUTE.telephone && (
@@ -195,7 +195,7 @@ function ProcheForm({ onSent }) {
 
   return (
     <form onSubmit={envoyer} noValidate className="grid gap-4">
-      <h2 className="pr-12 text-[1.9rem] font-bold text-white">Qui veux-tu qu’on appelle ?</h2>
+      <h2 className="pr-12 text-[1.9rem] font-semibold text-white">Qui veux-tu qu’on appelle ?</h2>
       <p className="-mt-2 text-white/70">On lui dit simplement que tu as besoin d’elle, sans rien révéler d’autre.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="grid gap-1.5">

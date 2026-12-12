@@ -65,17 +65,17 @@ export default function NavigationSure() {
 // Le bouton « Quitter ce site » et le raccourci Maj ×3, montrés en vrai.
 function Quitter() {
   return (
-    <div className="rounded-(--radius-panel) bg-indigo-deep p-7 text-white sm:p-9">
-      <p className="font-display text-[1.5rem] leading-tight font-semibold text-white">Quelqu’un arrive&nbsp;? Quitte en une seconde.</p>
-      <p className="mt-3 text-white/75">
+    <div className="rounded-(--radius-panel) bg-indigo-deep p-6 text-white sm:p-8">
+      <p className="font-display text-[1.3rem] leading-tight font-semibold text-white">Quelqu’un arrive&nbsp;? Quitte en une seconde.</p>
+      <p className="mt-2.5 text-white/75">
         Le bouton « Quitter ce site », ici et sur la page Aide, remplace aussitôt Dhiki par une page de météo. Le raccourci clavier marche sur toutes les pages. Dhiki ne reste pas derrière le bouton « retour ».
       </p>
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4">
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
         <button type="button" onClick={quitterLeSite} className="btn btn-sombre">
           <LogOut size={18} aria-hidden="true" />
           Quitter ce site
         </button>
-        <span className="flex items-center gap-2 text-white/70">
+        <span className="hidden items-center gap-2 text-white/70 lg:flex">
           ou appuie 3 fois sur
           {[0, 1, 2].map((i) => (
             <kbd key={i} className="rounded-lg border border-white/25 border-b-[3px] bg-white/8 px-2.5 py-1 font-sans text-[0.9rem] font-semibold text-white">
@@ -84,7 +84,7 @@ function Quitter() {
           ))}
         </span>
       </div>
-      <p className="mt-5 text-[0.92rem] text-white/60">Attention, ce bouton te fait vraiment quitter le site. Les pages déjà visitées restent dans l’historique : vois plus bas comment les effacer.</p>
+      <p className="mt-4 text-[0.92rem] text-white/60">Attention, ce bouton te fait vraiment quitter le site. Les pages déjà visitées restent dans l’historique : vois plus bas comment les effacer.</p>
     </div>
   );
 }
@@ -94,12 +94,12 @@ function Navigateurs() {
   const [choix, setChoix] = useState(NAVIGATEURS[0].id);
   const nav = NAVIGATEURS.find((n) => n.id === choix);
   return (
-    <section className="conteneur pt-8 sm:pt-12" aria-labelledby="nav-titre">
+    <section className="conteneur section-suite" aria-labelledby="nav-titre">
       <h2 id="nav-titre" className="titre-section">
         Ne pas laisser de traces
       </h2>
-      <p className="intro-section mt-3">Choisis le navigateur que tu utilises. Si tu ne sais pas, c’est sûrement Chrome sur Android, ou Safari sur iPhone.</p>
-      <div className="masquer-defilement mt-6 flex gap-7 overflow-x-auto border-b border-line sm:gap-9" role="radiogroup" aria-label="Ton navigateur">
+      <p className="intro-section mt-2">Choisis ton navigateur. Si tu ne sais pas, c’est sûrement Chrome sur Android, ou Safari sur iPhone.</p>
+      <div className="masquer-defilement mt-4 flex gap-7 overflow-x-auto border-b border-line sm:gap-9" role="radiogroup" aria-label="Ton navigateur">
         {NAVIGATEURS.map((n) => (
           <button
             key={n.id}
@@ -107,14 +107,14 @@ function Navigateurs() {
             role="radio"
             aria-checked={choix === n.id}
             onClick={() => setChoix(n.id)}
-            className={`group relative flex min-h-13 shrink-0 cursor-pointer items-center text-[1.02rem] font-medium whitespace-nowrap transition-colors ${choix === n.id ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
+            className={`group relative flex min-h-12 shrink-0 cursor-pointer items-center text-[1rem] font-medium whitespace-nowrap transition-colors ${choix === n.id ? 'text-ink' : 'text-ink-soft hover:text-ink'}`}
           >
             {n.nom}
             <FilKente actif={choix === n.id} className="absolute inset-x-0 bottom-0" />
           </button>
         ))}
       </div>
-      <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-0" aria-live="polite">
+      <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-0" aria-live="polite">
         <Etapes titre="Ouvrir Dhiki en navigation privée" note="Rien n’est gardé dans l’historique. Mais ton journal et ta météo seront effacés quand tu fermeras l’onglet." etapes={nav.prive} />
         <Etapes titre="Effacer Dhiki de l’historique" note="À faire après ta visite, si tu n’étais pas en navigation privée." etapes={nav.historique} className="lg:border-l lg:border-line lg:pl-12" />
       </div>
@@ -126,18 +126,18 @@ function Navigateurs() {
 function Etapes({ titre, note, etapes, className = '' }) {
   return (
     <div className={`lg:pr-12 ${className}`}>
-      <h3 className="text-[1.4rem] font-semibold">{titre}</h3>
-      <ol className="mt-6 grid gap-5">
+      <h3 className="text-[1.2rem] font-semibold">{titre}</h3>
+      <ol className="mt-5 grid gap-4">
         {etapes.map((e, i) => (
-          <li key={e} className="grid grid-cols-[2.75rem_1fr] items-baseline">
-            <span className="font-quote text-[2.6rem] leading-none text-ink" aria-hidden="true">
+          <li key={e} className="grid grid-cols-[2.25rem_1fr] items-baseline">
+            <span className="font-quote text-[2.1rem] leading-none text-ink-faint" aria-hidden="true">
               {i + 1}
             </span>
-            <span className="text-[1.05rem]">{e}</span>
+            <span>{e}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-6 border-l-2 border-gold pl-4 text-[0.95rem] text-ink-soft">{note}</p>
+      <p className="mt-5 border-l-2 border-gold pl-4 text-[0.95rem] text-ink-soft">{note}</p>
     </div>
   );
 }
@@ -145,21 +145,21 @@ function Etapes({ titre, note, etapes, className = '' }) {
 // Conseils pour un téléphone partagé.
 function TelephonePartage() {
   return (
-    <section className="conteneur pt-20 sm:pt-28" aria-labelledby="partage-titre">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+    <section className="conteneur section-suite" aria-labelledby="partage-titre">
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
         <div>
           <h2 id="partage-titre" className="titre-section">
             Sur un téléphone partagé
           </h2>
-          <p className="mt-4 text-ink-soft">
+          <p className="mt-3 text-ink-soft">
             Ton journal, ta météo et tes favoris sont enregistrés sur le téléphone, pas chez nous. Quelqu’un qui ouvre Dhiki sur ce même téléphone pourrait donc les voir.
           </p>
         </div>
         <ul className="self-center border-b border-line">
           {PARTAGE.map(({ icone: I, texte }) => (
-            <li key={texte} className="flex gap-4 border-t border-line py-5">
-              <I size={20} className="mt-1 shrink-0 text-ink-soft" aria-hidden="true" />
-              <span className="text-[1.05rem]">{texte}</span>
+            <li key={texte} className="flex gap-4 border-t border-line py-4">
+              <I size={19} className="mt-1 shrink-0 text-ink-soft" aria-hidden="true" />
+              <span>{texte}</span>
             </li>
           ))}
         </ul>
@@ -181,10 +181,10 @@ function EffacerDonnees() {
   }
 
   return (
-    <section className="conteneur pt-20 sm:pt-28" aria-labelledby="effacer-titre">
-      <div className="flex flex-col gap-6 rounded-(--radius-panel) bg-surface-2 p-7 sm:p-10 md:flex-row md:items-center md:justify-between">
+    <section className="conteneur" aria-labelledby="effacer-titre">
+      <div className="flex flex-col gap-5 rounded-(--radius-panel) bg-surface-2 p-6 sm:p-9 md:flex-row md:items-center md:justify-between">
         <div className="max-w-[56ch]">
-          <h2 id="effacer-titre" className="text-[clamp(1.6rem,3vw,2.1rem)] font-semibold">
+          <h2 id="effacer-titre" className="titre-section">
             Tout effacer de ce téléphone
           </h2>
           <p className="mt-2 text-ink-soft">

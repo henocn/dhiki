@@ -66,7 +66,7 @@ export default function RechercheContenus({ suggestions = [], placeholder = 'Str
           autoComplete="off"
           enterKeyHint="search"
           maxLength={60}
-          className="h-16 w-full rounded-full border border-line bg-surface pr-14 pl-14 text-[1.1rem] text-ink shadow-soft transition-colors placeholder:text-ink-faint focus:border-indigo focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="h-14 w-full rounded-full border border-line bg-surface pr-14 pl-14 text-[1.05rem] text-ink transition-colors placeholder:text-ink-faint focus:border-indigo focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {q && (
           <button type="button" onClick={() => suggerer('')} className="btn-icone absolute top-1/2 right-2.5 -translate-y-1/2" aria-label="Effacer la recherche">
@@ -76,10 +76,9 @@ export default function RechercheContenus({ suggestions = [], placeholder = 'Str
       </form>
 
       {suggestions.length > 0 && terme.length < 2 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[0.95rem] text-ink-soft">Par exemple</span>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           {suggestions.map((mot) => (
-            <button key={mot} type="button" className="puce min-h-10 px-3.5 text-[0.92rem]" onClick={() => suggerer(mot)}>
+            <button key={mot} type="button" className="puce min-h-9 px-3.5 text-[0.9rem]" onClick={() => suggerer(mot)}>
               {mot}
             </button>
           ))}

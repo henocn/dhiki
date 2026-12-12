@@ -36,7 +36,7 @@ export default function MentionsLegales() {
     <>
       <EnTetePage titre="Mentions légales" intro="Qui publie Dhiki, où le site est hébergé, et qui relit ce que tu y lis.">
         {RESTANTS > 0 && (
-          <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-ink-faint px-4 py-2.5 text-[0.95rem] text-ink-soft">
+          <p className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-ink-faint px-4 py-2.5 text-[0.95rem] text-ink-soft">
             <span className="rounded-full bg-gold-tint px-2 py-0.5 text-[0.8rem] font-semibold text-ink">à compléter</span>
             {RESTANTS} informations sont en attente de validation par l’association avant la mise en ligne.
           </p>
@@ -45,7 +45,7 @@ export default function MentionsLegales() {
 
       <CorpsAvecSommaire sections={SECTIONS}>
         <section id="editeur" className="scroll-mt-8" aria-labelledby="editeur-titre">
-          <h2 id="editeur-titre" className="mb-5 text-[clamp(1.6rem,2.8vw,2.1rem)] font-bold">
+          <h2 id="editeur-titre" className="mb-5 titre-section">
             Éditeur du site
           </h2>
           <Fiche
@@ -65,7 +65,7 @@ export default function MentionsLegales() {
         </section>
 
         <section id="hebergement" className="scroll-mt-8" aria-labelledby="hebergement-titre">
-          <h2 id="hebergement-titre" className="mb-5 text-[clamp(1.6rem,2.8vw,2.1rem)] font-bold">
+          <h2 id="hebergement-titre" className="mb-5 titre-section">
             Hébergement
           </h2>
           <Fiche
@@ -78,17 +78,17 @@ export default function MentionsLegales() {
         </section>
 
         <section id="equipe" className="scroll-mt-8" aria-labelledby="equipe-titre">
-          <h2 id="equipe-titre" className="text-[clamp(1.6rem,2.8vw,2.1rem)] font-bold">
+          <h2 id="equipe-titre" className="titre-section">
             L’équipe et les professionnel·les
           </h2>
           <p className="mt-3 max-w-[65ch] text-ink-soft">
             Les réponses aux questions sont rédigées par des professionnel·les de santé mentale habilité·es. Les articles et exercices sont relus par l’équipe éditoriale avant publication.
           </p>
-          <ul className="mt-6 grid border-t border-line md:grid-cols-3">
+          <ul className="mt-5 grid border-t border-line md:grid-cols-3">
             {EQUIPE.map((m, i) => (
-              <li key={m.role} className={`flex flex-col gap-2 border-b border-line py-6 md:border-b-0 ${i > 0 ? 'md:border-l md:pl-6' : ''} ${i < EQUIPE.length - 1 ? 'md:pr-6' : ''}`}>
+              <li key={m.role} className={`flex flex-col gap-1.5 border-b border-line py-5 md:border-b-0 ${i > 0 ? 'md:border-l md:pl-6' : ''} ${i < EQUIPE.length - 1 ? 'md:pr-6' : ''}`}>
                 <p className="text-[0.92rem] font-semibold text-ink-soft">{m.role}</p>
-                <p className="font-display text-[1.15rem] font-semibold">
+                <p className="font-display text-[1.0625rem] font-semibold">
                   <ACompleter valeur={m.nom} />
                 </p>
                 <p className="text-[0.95rem] text-ink-soft">

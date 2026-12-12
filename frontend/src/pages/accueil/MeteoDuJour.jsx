@@ -1,4 +1,4 @@
-import { ArrowRight, LifeBuoy, PenLine, Sparkles, Wind } from 'lucide-react';
+import { ArrowRight, LifeBuoy } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import MeteoIcone from '../../components/illustrations/Meteo.jsx';
@@ -12,15 +12,15 @@ import { lienOutil, RESPIRER_CALME } from '../../lib/outils.js';
 
 // Un geste concret proposé pour chaque météo.
 const GESTES = {
-  rayonnant: { titre: 'Note trois choses qui t’ont fait du bien', to: lienOutil('journal', 'gratitude'), icone: PenLine },
-  serein: { titre: 'Garde une trace de ce moment', to: lienOutil('journal', 'gratitude'), icone: PenLine },
-  mitige: { titre: 'Mettre des mots sur ce que tu ressens', to: lienOutil('journal', 'emotions'), icone: PenLine },
-  fatigue: { titre: 'Respirer doucement, 2 minutes', to: RESPIRER_CALME, icone: Wind },
-  anxieux: { titre: 'Respirer pour te calmer, 2 minutes', to: RESPIRER_CALME, icone: Wind },
-  perdu: { titre: 'Retrouver ce qui compte pour toi', to: '/exercices/valeurs', icone: Sparkles },
-  triste: { titre: 'Écrire ce qui pèse, pour toi seul·e', to: lienOutil('journal', 'emotions'), icone: PenLine },
-  colere: { titre: 'Faire redescendre la colère, 2 minutes', to: lienOutil('respirer', 'colere'), icone: Wind },
-  sansEspoir: { titre: 'Respirer, juste maintenant', to: RESPIRER_CALME, icone: Wind },
+  rayonnant: { titre: 'Note trois choses qui t’ont fait du bien', to: lienOutil('journal', 'gratitude') },
+  serein: { titre: 'Garde une trace de ce moment', to: lienOutil('journal', 'gratitude') },
+  mitige: { titre: 'Mettre des mots sur ce que tu ressens', to: lienOutil('journal', 'emotions') },
+  fatigue: { titre: 'Respirer doucement, 2 minutes', to: RESPIRER_CALME },
+  anxieux: { titre: 'Respirer pour te calmer, 2 minutes', to: RESPIRER_CALME },
+  perdu: { titre: 'Retrouver ce qui compte pour toi', to: '/exercices/valeurs' },
+  triste: { titre: 'Écrire ce qui pèse, pour toi seul·e', to: lienOutil('journal', 'emotions') },
+  colere: { titre: 'Faire redescendre la colère, 2 minutes', to: lienOutil('respirer', 'colere') },
+  sansEspoir: { titre: 'Respirer, juste maintenant', to: RESPIRER_CALME },
 };
 
 const NOMS_THEMES = {
@@ -48,13 +48,13 @@ export default function MeteoDuJour() {
   }
 
   return (
-    <section className="conteneur py-20 sm:py-28" aria-labelledby="meteo-titre">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+    <section className="conteneur section" aria-labelledby="meteo-titre">
+      <div className="grid gap-7 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div>
           <h2 id="meteo-titre" className="titre-section">
-            Et toi, quel temps fait-il à l’intérieur&nbsp;?
+            Et toi, quel temps fait‑il à l’intérieur&nbsp;?
           </h2>
-          <p className="intro-section mt-4">Un geste suffit. Chaque jour noté tisse un carré de ton tissu.</p>
+          <p className="intro-section mt-3">Chaque jour noté tisse un carré de ton tissu.</p>
           {entrees.length > 0 && (
             <div className="mt-8 max-w-[460px]">
               <MonTissu entrees={entrees} jours={28} colonnes={14} taille={26} className="w-full" />
@@ -75,19 +75,19 @@ export default function MeteoDuJour() {
                 role="radio"
                 aria-checked={choix === h.id}
                 onClick={() => choisir(h.id)}
-                className={`flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border p-3 text-center transition-[transform,border-color,background-color] duration-200 active:scale-[0.96] ${
+                className={`flex min-h-[92px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border p-2.5 text-center transition-[transform,border-color,background-color] duration-200 active:scale-[0.96] sm:min-h-[100px] ${
                   choix === h.id ? 'border-ink bg-surface shadow-soft' : 'border-line bg-surface hover:border-ink-soft'
                 }`}
               >
-                <MeteoIcone icone={h.icone} couleur={h.couleur} taille={38} />
-                <span className="text-[0.95rem] leading-tight font-semibold">{h.libelle}</span>
+                <MeteoIcone icone={h.icone} couleur={h.couleur} taille={34} />
+                <span className="text-[0.92rem] leading-tight font-semibold">{h.libelle}</span>
               </button>
             ))}
           </div>
 
           {humeur && (
             <div key={humeur.id} className="mt-5 animate-lever rounded-(--radius-panel) bg-surface p-6 shadow-soft ring-1 ring-line sm:p-7" aria-live="polite">
-              <p className="font-display text-[1.3rem] leading-snug font-bold">{ACCUEILS[humeur.id]}</p>
+              <p className="font-display text-[1.2rem] leading-snug font-semibold">{ACCUEILS[humeur.id]}</p>
               {humeur.fragile && (
                 <div className="mt-5 rounded-2xl bg-clay-tint p-4">
                   <p className="font-semibold">Si tu as des pensées qui te font peur, parle à quelqu’un maintenant.</p>
@@ -97,23 +97,16 @@ export default function MeteoDuJour() {
                   </button>
                 </div>
               )}
-              <Link to={GESTES[humeur.id].to} className="group mt-5 flex items-center gap-4 rounded-2xl bg-surface-2 p-4 transition-colors hover:bg-indigo-tint">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo text-on-indigo">
-                  {(() => {
-                    const Icone = GESTES[humeur.id].icone;
-                    return <Icone size={20} aria-hidden="true" />;
-                  })()}
-                </span>
-                <span className="grow font-semibold">{GESTES[humeur.id].titre}</span>
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-              <p className="mt-4 text-[0.95rem] text-ink-soft">
-                Envie d’aller plus loin&nbsp;?{' '}
-                <Link to={`/faire-le-point?humeur=${humeur.id}`} className="lien">
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Link to={GESTES[humeur.id].to} className="btn btn-indigo h-auto min-h-12 py-2.5 whitespace-normal">
+                  {GESTES[humeur.id].titre}
+                  <ArrowRight size={18} className="shrink-0" aria-hidden="true" />
+                </Link>
+                <Link to={`/faire-le-point?humeur=${humeur.id}`} className="lien text-[0.98rem]">
                   Faire le point, 2 min
                 </Link>
-              </p>
-              <InviteSynchro quoi="Ta météo du jour est gardée sur ce téléphone." className="mt-2" />
+              </div>
+              <InviteSynchro quoi="Ta météo du jour est gardée sur ce téléphone." className="mt-4 text-[0.9rem]" />
               <div className="mt-4 flex flex-wrap gap-2">
                 {humeur.rubriques.map((slug) => {
                   const t = themeDe(slug);

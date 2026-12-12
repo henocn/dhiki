@@ -3,7 +3,7 @@ import { LienRetour } from '../ui.jsx';
 
 /*
  * Briques des pages de texte (À propos, Confidentialité, Mentions légales, Naviguer en sécurité, Aider un·e proche) :
- * en-tête éditorial, chiffres « en bref », sommaire collant et champ « à compléter ».
+ * en-tête éditorial, chiffres « en bref », sommaire collant (grand écran) et champ « à compléter ».
  */
 
 /*
@@ -12,31 +12,29 @@ import { LienRetour } from '../ui.jsx';
  */
 export function EnTetePage({ titre, intro, maj, aside, visuel, children }) {
   return (
-    <header className="pt-6 pb-12 sm:pt-8 sm:pb-16">
+    <header className="section-suite pt-3 sm:pt-6">
       <div className="conteneur">
         <LienRetour />
-        <h1 className="mt-8 max-w-[19ch] text-[clamp(2.4rem,5.4vw,4.1rem)] leading-[1.04] font-semibold tracking-[-0.022em]">{titre}</h1>
-        <div className={`mt-7 grid gap-10 ${aside ? 'lg:grid-cols-12 lg:items-start lg:gap-12' : ''}`}>
+        <h1 className="titre-page mt-2 max-w-[19ch] sm:mt-4">{titre}</h1>
+        <div className={`mt-4 grid gap-8 ${aside ? 'lg:grid-cols-12 lg:items-start lg:gap-12' : ''}`}>
           <div className={aside ? 'lg:col-span-6' : ''}>
             {intro && <p className="intro-section">{intro}</p>}
-            {maj && <p className="mt-4 text-[0.92rem] text-ink-soft">{maj}</p>}
+            {maj && <p className="mt-3 text-[0.92rem] text-ink-soft">{maj}</p>}
             {children}
           </div>
-          {aside && <div className="lg:col-span-5 lg:col-start-8 lg:-mt-4">{aside}</div>}
+          {aside && <div className="lg:col-span-5 lg:col-start-8 lg:-mt-2">{aside}</div>}
         </div>
       </div>
-      {visuel && <div className="mt-12 sm:mt-16">{visuel}</div>}
+      {visuel && <div className="mt-9 sm:mt-12">{visuel}</div>}
     </header>
   );
 }
 
-// Filets d'une case selon sa place : une colonne (mobile), deux (tablette) ou quatre (ordinateur).
+// Filets d'une case selon sa place : deux colonnes (mobile, tablette) ou quatre (ordinateur).
 function filetsCase(i) {
   return [
-    i > 0 && 'border-t',
-    i === 1 && 'sm:border-t-0',
-    i % 2 === 1 ? 'sm:border-l sm:pl-7' : 'sm:pr-7',
-    i > 1 && 'lg:border-t-0',
+    i > 1 && 'border-t lg:border-t-0',
+    i % 2 === 1 ? 'border-l pl-4 sm:pl-7' : 'pr-4 sm:pr-7',
     i > 0 && 'lg:border-l lg:pl-7',
     i < 3 && 'lg:pr-7',
   ]
@@ -47,16 +45,16 @@ function filetsCase(i) {
 // L'essentiel en grands chiffres, séparés par des filets : à lire avant les détails.
 export function CartesResume({ titre = 'En bref', elements }) {
   return (
-    <section className="conteneur" aria-label={titre}>
-      <ul className="grid border-y border-line sm:grid-cols-2 lg:grid-cols-4">
+    <section className="conteneur section-suite" aria-label={titre}>
+      <ul className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
         {elements.map(({ chiffre, unite, titre: t, texte }, i) => (
-          <li key={t} className={`grid content-start gap-2 border-line py-7 ${filetsCase(i)}`}>
+          <li key={t} className={`grid content-start gap-2 border-line py-5 sm:py-6 ${filetsCase(i)}`}>
             <p className="font-display leading-none font-semibold text-ink">
-              <span className="text-[clamp(3.2rem,5vw,4.2rem)] tracking-tight">{chiffre}</span>
-              {unite && <span className="ml-1.5 text-[1.1rem] text-ink-soft">{unite}</span>}
-              <span className="mt-3 block text-[1.2rem] leading-tight">{t}</span>
+              <span className="text-[2.2rem] tracking-tight sm:text-[2.9rem]">{chiffre}</span>
+              {unite && <span className="ml-1.5 text-[1rem] text-ink-soft">{unite}</span>}
+              <span className="mt-2 block text-[1rem] leading-tight sm:text-[1.0625rem]">{t}</span>
             </p>
-            <p className="text-[0.98rem] text-ink-soft">{texte}</p>
+            <p className="text-[0.9rem] text-ink-soft sm:text-[0.95rem]">{texte}</p>
           </li>
         ))}
       </ul>
@@ -79,16 +77,16 @@ export function CorpsAvecSommaire({ sections, children }) {
   }, [sections]);
 
   return (
-    <div className="conteneur grid gap-10 pt-14 sm:pt-20 lg:grid-cols-[260px_1fr] lg:gap-16">
-      <nav aria-label="Sommaire" className="lg:sticky lg:top-[calc(var(--hauteur-entete)+32px)] lg:self-start">
-        <p className="mb-3 font-display text-[1.05rem] font-bold">Sommaire</p>
+    <div className="conteneur grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-16">
+      <nav aria-label="Sommaire" className="hidden lg:sticky lg:top-[calc(var(--hauteur-entete)+32px)] lg:block lg:self-start">
+        <p className="mb-3 text-[0.9rem] font-semibold text-ink-soft">Sommaire</p>
         <ol className="grid gap-0.5 border-l border-line">
           {sections.map((s) => (
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
                 aria-current={actif === s.id ? 'true' : undefined}
-                className={`-ml-px flex min-h-10 items-center border-l-2 py-1.5 pl-4 text-[0.96rem] transition-colors ${
+                className={`-ml-px flex min-h-9 items-center border-l-2 py-1.5 pl-4 text-[0.95rem] leading-snug transition-colors ${
                   actif === s.id ? 'border-indigo font-semibold text-ink' : 'border-transparent text-ink-soft hover:text-ink'
                 }`}
               >
@@ -98,7 +96,7 @@ export function CorpsAvecSommaire({ sections, children }) {
           ))}
         </ol>
       </nav>
-      <div className="grid min-w-0 gap-14">{children}</div>
+      <div className="grid min-w-0 gap-11 sm:gap-12">{children}</div>
     </div>
   );
 }
@@ -107,10 +105,10 @@ export function CorpsAvecSommaire({ sections, children }) {
 export function SectionTexte({ id, titre, children }) {
   return (
     <section id={id} className="scroll-mt-8" aria-labelledby={`${id}-titre`}>
-      <h2 id={`${id}-titre`} className="text-[clamp(1.6rem,2.8vw,2.1rem)] font-bold">
+      <h2 id={`${id}-titre`} className="titre-section">
         {titre}
       </h2>
-      <div className="texte-long mt-5">{children}</div>
+      <div className="texte-long mt-4 text-[1.0625rem] leading-[1.7]">{children}</div>
     </section>
   );
 }

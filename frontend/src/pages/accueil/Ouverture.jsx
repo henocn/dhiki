@@ -267,7 +267,7 @@ export default function Ouverture() {
           Comprendre ce que tu ressens, souffler deux minutes, poser ta question à un·e psychologue.
         </p>
         <div className="mt-6 flex w-fit animate-lever flex-wrap items-center gap-x-6 gap-y-4" style={{ animationDelay: '300ms' }}>
-          <Link to="/faire-le-point?commencer" className="btn btn-gold text-[1.05rem]">
+          <Link to="/faire-le-point" className="btn btn-gold">
             Faire le point · 2 min
             <ArrowRight size={18} aria-hidden="true" />
           </Link>

@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import Layout from './components/layout/Layout.jsx';
 import { Chargement } from './components/ui.jsx';
+import { precharger } from './lib/api.js';
 import Accueil from './pages/Accueil.jsx';
 
 /*
@@ -38,8 +39,31 @@ function Attente() {
   );
 }
 
+// Pendant un temps mort, charge à l'avance les pages et contenus les plus visités :
+// le passage d'une page à l'autre devient immédiat. Rien n'est préchargé en mode « économie de données ».
+function usePrechargement() {
+  useEffect(() => {
+    if (navigator.connection?.saveData || window.location.pathname.startsWith('/admin')) return undefined;
+    const lancer = () => {
+      precharger('/rubriques');
+      precharger('/exercices');
+      import('./pages/Explorer.jsx');
+      import('./pages/Rubrique.jsx');
+      import('./pages/Article.jsx');
+      import('./pages/Outils.jsx');
+      import('./pages/Exercice.jsx');
+      import('./pages/Questions.jsx');
+      import('./pages/MonEspace.jsx');
+      import('./pages/faire-le-point/FaireLePoint.jsx');
+    };
+    const id = window.requestIdleCallback ? window.requestIdleCallback(lancer, { timeout: 4000 }) : setTimeout(lancer, 2500);
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, []);
+}
+
 // Déclare les routes du site public et du back-office.
 export default function App() {
+  usePrechargement();
   return (
     <Suspense fallback={<Attente />}>
       <Routes>

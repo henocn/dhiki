@@ -289,13 +289,17 @@ export default function Assistant() {
         }}
         aria-expanded={ouvert}
         aria-controls="assistant-dhiki"
-        className={`group fixed right-3 z-[95] flex flex-col items-center focus-visible:outline-offset-4 bottom-[calc(72px+env(safe-area-inset-bottom))] lg:right-5 lg:bottom-5 ${ouvert ? 'pointer-events-none scale-90 opacity-0 sm:pointer-events-auto sm:scale-100 sm:opacity-100' : ''}`}
+        aria-label={ouvert ? 'Fermer la discussion avec Dhiki' : 'Parler à Dhiki'}
+        className={`group fixed right-3 z-[95] flex flex-col items-center focus-visible:outline-offset-4 bottom-[calc(74px+env(safe-area-inset-bottom))] lg:right-5 lg:bottom-5 ${ouvert ? 'pointer-events-none scale-90 opacity-0 sm:pointer-events-auto sm:scale-100 sm:opacity-100' : ''}`}
       >
-        {/* Dhiki debout sur son étiquette « Je t'écoute » : prend peu de place à l'écran */}
+        {/* Mobile : juste le visage de Dhiki, pour ne pas couvrir la page. Ordinateur : Dhiki debout sur son étiquette. */}
         {!ouvert && (
-          <DhikiEnPied hauteur={134} className="pointer-events-none relative z-0 -mb-2 drop-shadow-[0_6px_8px_rgb(10_12_39/0.3)] transition-transform duration-300 group-hover:-translate-y-1" />
+          <>
+            <DhikiTete taille={52} className="shadow-[0_8px_20px_-8px_rgb(20_26_74/0.55)] ring-2 ring-paper transition-transform duration-300 group-active:scale-95 lg:hidden" />
+            <DhikiEnPied hauteur={104} className="pointer-events-none relative z-0 -mb-2 hidden drop-shadow-[0_6px_8px_rgb(10_12_39/0.25)] transition-transform duration-300 group-hover:-translate-y-1 lg:block" />
+          </>
         )}
-        <span className="relative z-10 flex items-center gap-1.5 rounded-full bg-indigo px-3.5 py-1.5 text-[0.8rem] font-semibold whitespace-nowrap text-on-indigo shadow-[0_10px_24px_-8px_rgb(20_26_74/0.6)] transition-colors group-hover:bg-indigo-deep">
+        <span className={`relative z-10 items-center gap-1.5 rounded-full bg-indigo px-3 py-1 text-[0.78rem] font-semibold whitespace-nowrap text-on-indigo shadow-[0_10px_24px_-8px_rgb(20_26_74/0.6)] transition-colors group-hover:brightness-110 ${ouvert ? 'flex' : 'hidden lg:flex'}`}>
           {ouvert && <X size={15} aria-hidden="true" />}
           {ouvert ? 'Fermer' : 'Je t’écoute'}
         </span>

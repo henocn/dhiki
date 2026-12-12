@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowRight, ChevronDown, HeartHandshake, Wind } from 'lucide-react';
+import { ArrowLeft, ChevronDown, HeartHandshake, Wind } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import TemoignageForm from '../components/contenus/TemoignageForm.jsx';
 import Embleme from '../components/illustrations/Emblemes.jsx';
 import Tissage from '../components/illustrations/Tissage.jsx';
 import { useUrgence } from '../components/urgence/UrgenceContext.jsx';
-import { CarteOutil, EtatErreur, EtatVide, LigneArticle, NoteEpinglee } from '../components/ui.jsx';
+import { CarteOutil, EnteteSection, EtatErreur, EtatVide, LigneArticle, NoteEpinglee } from '../components/ui.jsx';
 import { useApi } from '../lib/api.js';
 import { themeDe } from '../lib/themes.js';
 import { RESPIRER_CALME } from '../lib/outils.js';
@@ -72,32 +72,35 @@ function PageRubrique({ slug }) {
 function Affiche({ rubrique, slug, t, loading }) {
   return (
     <section className="relative overflow-hidden" style={{ background: t.teinte, color: t.encre }} aria-labelledby="theme-titre">
-      <div className="conteneur relative grid items-center gap-6 pt-6 pb-12 sm:pt-8 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:pb-16">
-        <div className="order-2 lg:order-1">
-          <Link to="/explorer" className="inline-flex min-h-11 items-center gap-2 font-semibold opacity-75 transition-opacity hover:opacity-100">
-            <ArrowLeft size={18} aria-hidden="true" />
-            Tous les thèmes
-          </Link>
+      <div className="conteneur relative pt-3 pb-9 sm:pt-6 sm:pb-12 lg:grid lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-12 lg:pb-14">
+        <div>
+          {/* Sur mobile, l'emblème reste petit, à côté du lien de retour : les lectures arrivent dès le premier écran. */}
+          <div className="flex items-start justify-between gap-4">
+            <Link to="/explorer" className="inline-flex min-h-11 items-center gap-2 font-semibold opacity-75 transition-opacity hover:opacity-100">
+              <ArrowLeft size={18} aria-hidden="true" />
+              Tous les thèmes
+            </Link>
+            <Embleme slug={slug} className="w-24 shrink-0 sm:w-32 lg:hidden" style={{ viewTransitionName: 'embleme-theme' }} />
+          </div>
           {loading && !rubrique ? (
-            <div className="mt-6 grid gap-4" role="status" aria-label="Chargement">
-              <div className="h-16 w-3/4 rounded-2xl bg-current opacity-10" />
+            <div className="mt-4 grid gap-4" role="status" aria-label="Chargement">
+              <div className="h-14 w-3/4 rounded-2xl bg-current opacity-10" />
               <div className="h-6 w-2/3 rounded-xl bg-current opacity-10" />
-              <div className="h-6 w-1/2 rounded-xl bg-current opacity-10" />
             </div>
           ) : (
             rubrique && (
               <>
-                <h1 id="theme-titre" className="mt-5 text-[clamp(2.8rem,7vw,5.2rem)] leading-[0.98] font-semibold tracking-[-0.025em]" style={{ color: t.encre }}>
+                <h1 id="theme-titre" className="titre-affiche mt-1 lg:mt-4" style={{ color: t.encre }}>
                   {rubrique.nom}
                 </h1>
-                {rubrique.accroche && <p className="mt-5 max-w-[30ch] font-quote text-[clamp(1.6rem,2.8vw,2.1rem)] leading-[1.2]">{rubrique.accroche}</p>}
-                {rubrique.introduction && <p className="mt-4 max-w-[58ch] text-[1.08rem] leading-relaxed opacity-85">{rubrique.introduction}</p>}
+                {rubrique.accroche && <p className="mt-3 max-w-[32ch] font-quote text-[clamp(1.35rem,2.2vw,1.75rem)] leading-[1.2]">{rubrique.accroche}</p>}
+                {rubrique.introduction && <p className="mt-3 hidden max-w-[58ch] leading-relaxed opacity-85 sm:block">{rubrique.introduction}</p>}
               </>
             )
           )}
         </div>
-        <div className="order-1 flex justify-center lg:order-2 lg:justify-end">
-          <Embleme slug={slug} className="w-[min(52vw,240px)] drop-shadow-[0_24px_40px_rgb(0_0_0/0.12)] sm:w-[280px] lg:w-[min(100%,420px)]" />
+        <div className="hidden justify-end lg:flex">
+          <Embleme slug={slug} className="w-[min(100%,300px)]" style={{ viewTransitionName: 'embleme-theme' }} />
         </div>
       </div>
       <Tissage colonnes={56} rangees={1} taille={16} seed={slug.length * 7} palette={[t.accent, t.encre, 'var(--gold)', t.clair]} className="block h-4 w-full" />
@@ -137,13 +140,12 @@ function NoteSensible({ note }) {
 // Section « Comprendre » : les lectures du thème, en lignes éditoriales (durée en grand).
 function Comprendre({ rubrique }) {
   return (
-    <section id="comprendre" className="conteneur scroll-mt-24 pt-14 sm:pt-20" aria-labelledby="comprendre-titre">
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+    <section id="comprendre" className="conteneur scroll-mt-24 pt-10 sm:pt-16" aria-labelledby="comprendre-titre">
+      <div className="grid gap-5 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-4">
           <h2 id="comprendre-titre" className="titre-section">
             Comprendre
           </h2>
-          <p className="mt-3 text-[1.08rem] text-ink-soft">Des lectures courtes, relues par des professionnel·les, pour mettre des mots sur ce qui se passe.</p>
         </div>
         <div className="lg:col-span-8">
           {rubrique.articles.length === 0 ? (
@@ -170,20 +172,9 @@ function Comprendre({ rubrique }) {
 // Section « S'exercer » : les outils du thème, en tuiles.
 function Exercer({ exercices }) {
   return (
-    <section id="exercices" className="conteneur scroll-mt-24 pt-16 sm:pt-24" aria-labelledby="exercices-titre">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="exercices-titre" className="titre-section">
-            S’exercer
-          </h2>
-          <p className="intro-section mt-3">Des exercices guidés, à faire maintenant, sans rien installer.</p>
-        </div>
-        <Link to="/outils" className="lien inline-flex min-h-11 items-center gap-1.5">
-          Tous les outils
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
-      <div className="mt-8">
+    <section id="exercices" className="conteneur section scroll-mt-24" aria-labelledby="exercices-titre">
+      <EnteteSection id="exercices-titre" titre="S’exercer" lien={{ to: '/outils', libelle: 'Tous les outils' }} />
+      <div>
         {exercices.length === 0 ? (
           <EtatVide titre="Pas encore d’outil pour ce thème." texte="D’autres outils peuvent t’aider dès maintenant.">
             <Link to="/outils" className="btn btn-indigo">
@@ -211,18 +202,17 @@ const PAPIER_NEUTRE = { fond: '#fffaf0', encre: '#161a2e' };
 function Temoignages({ rubrique, t }) {
   const liste = rubrique.temoignages;
   return (
-    <section id="temoignages" className="conteneur scroll-mt-24 pt-16 sm:pt-24" aria-labelledby="temoignages-titre">
+    <section id="temoignages" className="conteneur scroll-mt-24" aria-labelledby="temoignages-titre">
       <h2 id="temoignages-titre" className="titre-section">
         Ils et elles en parlent
       </h2>
-      <p className="intro-section mt-3">Des mots de jeunes qui ont traversé la même chose. Chaque témoignage est relu avant d’être publié.</p>
       {liste.length > 0 ? (
-        <div className="mt-12 grid items-start gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid items-start gap-x-7 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {liste.map((tm, i) => {
             const papier = i % 2 ? PAPIER_NEUTRE : { fond: t.teinte, encre: t.encre };
             return (
               <NoteEpinglee key={i} fond={papier.fond} encre={papier.encre} rang={i}>
-                <blockquote className="font-quote text-[clamp(1.4rem,2.2vw,1.7rem)] leading-[1.25]">« {tm.citation} »</blockquote>
+                <blockquote className="font-quote text-[clamp(1.35rem,2vw,1.6rem)] leading-[1.25]">« {tm.citation} »</blockquote>
                 {tm.auteurLibelle && <figcaption className="mt-5 text-[0.92rem] font-semibold opacity-80">{tm.auteurLibelle}</figcaption>}
               </NoteEpinglee>
             );
