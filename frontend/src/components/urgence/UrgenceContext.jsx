@@ -2,12 +2,22 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 const UrgenceContext = createContext(null);
 
-// Partage l'état d'ouverture de la fenêtre « Besoin d'aide immédiate » entre toutes les pages.
+const ETAPES_OUVERTURE = ['choix', 'proche'];
+
+/*
+ * Partage l'état d'ouverture de la fenêtre « Besoin d'aide immédiate » entre toutes les pages.
+ * `ouvrirUrgence('proche')` ouvre directement le formulaire « Prévenir un proche » ;
+ * sans argument (ou depuis un onClick), la fenêtre s'ouvre sur le premier écran.
+ */
 export function UrgenceProvider({ children }) {
   const [ouvert, setOuvert] = useState(false);
-  const ouvrirUrgence = useCallback(() => setOuvert(true), []);
+  const [etapeDepart, setEtapeDepart] = useState('choix');
+  const ouvrirUrgence = useCallback((etape) => {
+    setEtapeDepart(ETAPES_OUVERTURE.includes(etape) ? etape : 'choix');
+    setOuvert(true);
+  }, []);
   const fermerUrgence = useCallback(() => setOuvert(false), []);
-  const value = useMemo(() => ({ ouvert, ouvrirUrgence, fermerUrgence }), [ouvert, ouvrirUrgence, fermerUrgence]);
+  const value = useMemo(() => ({ ouvert, etapeDepart, ouvrirUrgence, fermerUrgence }), [ouvert, etapeDepart, ouvrirUrgence, fermerUrgence]);
   return <UrgenceContext.Provider value={value}>{children}</UrgenceContext.Provider>;
 }
 

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Info, LifeBuoy, Lock, PenLine, RotateCcw, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import InviteSynchro from '../../components/compte/InviteSynchro.jsx';
 import MeteoIcone from '../../components/illustrations/Meteo.jsx';
 import MonTissu from '../../components/illustrations/MonTissu.jsx';
 import BandeTissee from '../../components/parcours/BandeTissee.jsx';
@@ -10,7 +11,6 @@ import { BlocEcrit } from '../../components/parcours/FinExercice.jsx';
 import { CarteOutil, CarteTheme, LienRetour } from '../../components/ui.jsx';
 import { useUrgence } from '../../components/urgence/UrgenceContext.jsx';
 import { useApi } from '../../lib/api.js';
-import { exigerCompte } from '../../lib/compte.js';
 import { meteoLocale, noterMeteo } from '../../lib/local.js';
 import { humeurDe } from '../../lib/meteo.js';
 import { accuseIntensite, ACCUSES, CONTEXTES, ETAPES, HUMEURS_LOURDES, MESSAGES, motIntensite, OUTIL_SUGGERE, REPONSES_AIDE } from './data.js';
@@ -66,11 +66,15 @@ function Continuer({ onClick, children = 'Continuer' }) {
 
 /*
  * « Faire le point » : accueil, 4 questions (météo, intensité, ce qui pèse, en parler), puis un bilan.
- * Rien n'est gardé : la météo n'est ajoutée au tissu (compte nécessaire) que si la personne le demande.
+ * Rien n'est gardé : la météo n'est ajoutée au tissu (sur ce téléphone) que si la personne le demande.
+ * Raccourcis : `?commencer` saute l'écran d'accueil ; `?humeur=<id>` (depuis la météo de l'accueil)
+ * reprend la météo déjà choisie et ouvre directement la question suivante.
  */
 export default function FaireLePoint() {
-  const [etape, setEtape] = useState(0);
-  const [rep, setRep] = useState(INITIAL);
+  const [params] = useSearchParams();
+  const humeurDepart = humeurDe(params.get('humeur'))?.id ?? null;
+  const [etape, setEtape] = useState(() => (humeurDepart ? 2 : params.has('commencer') ? 1 : 0));
+  const [rep, setRep] = useState(() => (humeurDepart ? { ...INITIAL, humeur: humeurDepart } : INITIAL));
   const minuteur = useRef(null);
   const derniere = useRef(0);
   const humeur = humeurDe(rep.humeur);
@@ -155,7 +159,7 @@ export default function FaireLePoint() {
             <Titre etape={1} className="max-w-[18ch]">
               Quel temps fait-il à l’intérieur, là, maintenant&nbsp;?
             </Titre>
-            <p className="mt-4 mb-8 text-[1.1rem] text-ink-soft">Choisis ce qui ressemble le plus à ce que tu ressens. Il n’y a pas de mauvaise réponse.</p>
+            <p className="mt-4 mb-8 text-[1.1rem] text-ink-soft">Choisis ce qui ressemble le plus à ce que tu ressens. Il n’y a pas de mauvaise réponse. Rien n’est envoyé.</p>
             <ChoixMeteo taille="grande" valeur={rep.humeur} onChoisir={choisirHumeur} libelle="Comment te sens-tu ?" className="max-w-[720px]" />
             {rep.humeur && (
               <div className="mt-8">
@@ -357,16 +361,14 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
     month: 'long',
   });
 
-  // Ajoute la météo du jour (avec intensité et contextes) au tissu ; sans compte, propose d'en créer un.
+  // Ajoute la météo du jour (avec intensité et contextes) au tissu, sans compte obligatoire.
   function tisser() {
-    exigerCompte('Pour garder ta météo et tisser ton tissu jour après jour.', () => {
-      noterMeteo({
-        humeur: humeur.id,
-        intensite: rep.intensite,
-        contextes: rep.contextes,
-      });
-      setTisse(true);
+    noterMeteo({
+      humeur: humeur.id,
+      intensite: rep.intensite,
+      contextes: rep.contextes,
     });
+    setTisse(true);
   }
 
   const ecrit = rep.texte.trim()
@@ -420,7 +422,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
                 </span>
               </span>
             )}
-            <p className="text-ink-soft">{tisse ? 'Chaque jour noté devient un carré. Au fil des semaines, tu verras ta météo se dessiner.' : 'Ta météo devient un carré tissé, gardé dans ton compte.'}</p>
+            <p className="text-ink-soft">{tisse ? 'Chaque jour noté devient un carré. Au fil des semaines, tu verras ta météo se dessiner.' : 'Ta météo devient un carré tissé, gardé sur ce téléphone.'}</p>
           </div>
           {tisse ? (
             <>
@@ -429,6 +431,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
                 Voir tout mon tissu
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
+              <InviteSynchro />
             </>
           ) : (
             <button type="button" className="btn btn-gold w-fit" onClick={tisser}>

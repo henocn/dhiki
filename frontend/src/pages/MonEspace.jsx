@@ -15,7 +15,7 @@ import { HUMEURS, humeurDe } from '../lib/meteo.js';
 import { exporterEnPdf } from '../lib/pdf.js';
 import { formaterDate } from '../lib/utils.js';
 
-// Page « Mon espace » : tout ce qui est personnel, gardé dans le compte.
+// Page « Mon espace » : tout ce qui est personnel, gardé sur ce téléphone et, avec un compte, synchronisé.
 export default function MonEspace() {
   const { statut, compte } = useCompte();
   if (statut === 'chargement') {
@@ -25,24 +25,51 @@ export default function MonEspace() {
       </div>
     );
   }
-  return compte ? <Espace compte={compte} /> : <Invitation />;
+  return compte ? <Espace compte={compte} /> : <EspaceLocal />;
 }
 
-// Sans compte : ce que l'espace garde, et les deux boutons.
-function Invitation() {
+// Sans compte : le même espace, gardé sur ce téléphone, et une invitation (facultative) à le synchroniser.
+function EspaceLocal() {
   return (
-    <section className="conteneur grid gap-5 pt-10 pb-28 sm:pt-14 lg:pb-16">
-      <h1 className="text-[clamp(2.25rem,5vw,3.25rem)] leading-tight font-bold">Mon espace</h1>
-      <p className="max-w-[46ch] text-[1.1rem] text-ink-soft">Ton tissu, tes écrits, ce que tu gardes pour plus tard et les réponses à tes questions privées.</p>
-      <div className="flex flex-wrap gap-3">
-        <button type="button" className="btn btn-indigo" onClick={() => ouvrirCompte('inscription')}>
+    <div className="conteneur grid gap-6 pt-10 pb-28 sm:pt-14 lg:pb-16">
+      <div className="grid gap-2">
+        <h1 className="text-[clamp(2rem,4.5vw,2.75rem)] leading-tight font-bold">Mon espace</h1>
+        <p className="max-w-[52ch] text-[1.05rem] text-ink-soft">Ton tissu, tes écrits et ce que tu gardes pour plus tard restent sur ce téléphone. Pas besoin de compte.</p>
+      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="grid gap-6">
+          <Tissu />
+          <Ecrits />
+        </div>
+        <div className="grid gap-6">
+          <Synchroniser />
+          <Favoris />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Bloc « Retrouver mon espace ailleurs » : le compte sert à synchroniser et à recevoir les réponses privées.
+function Synchroniser() {
+  return (
+    <Bloc id="compte" titre="Retrouver mon espace ailleurs">
+      <p className="-mt-1 text-ink-soft">Avec un compte, ton espace te suit sur un autre téléphone, et les réponses à tes questions privées arrivent ici.</p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button type="button" className="btn btn-indigo btn-sm min-h-11" onClick={() => ouvrirCompte('inscription')}>
           Créer mon compte
         </button>
-        <button type="button" className="btn btn-contour" onClick={() => ouvrirCompte('connexion')}>
-          Se connecter
+        <button type="button" className={petitLien} onClick={() => ouvrirCompte('connexion')}>
+          J’ai déjà un compte
         </button>
       </div>
-    </section>
+      <p className="text-[0.92rem] text-ink-soft">
+        Téléphone partagé&nbsp;?{' '}
+        <Link to="/navigation-sure" className="lien">
+          Effacer mes traces
+        </Link>
+      </p>
+    </Bloc>
   );
 }
 

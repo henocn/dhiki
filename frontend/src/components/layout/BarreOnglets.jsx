@@ -16,7 +16,7 @@ export default function BarreOnglets() {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `relative flex min-h-[62px] flex-col items-center justify-center gap-1 text-[0.72rem] font-semibold transition-colors ${isActive ? 'text-ink' : 'text-ink-faint'}`
+                `relative flex min-h-[62px] flex-col items-center justify-center gap-1 text-[0.72rem] font-semibold transition-colors ${isActive ? 'text-ink' : 'text-ink-soft'}`
               }
             >
               {({ isActive }) => (
