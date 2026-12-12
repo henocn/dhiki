@@ -9,7 +9,7 @@ import { query } from '../db/pool.js';
  */
 
 const MODELE = process.env.ASSISTANT_MODEL || 'claude-opus-5-5';
-const client = process.env.ANTHROPIC_API_KEY ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 60_000 }) : null;
+const client = process.env.ANTHROPIC_API_KEY?.trim() ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 60_000 }) : null;
 
 // Indique si l'assistant est configuré (clé API présente).
 export function assistantDisponible() {

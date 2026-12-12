@@ -1,8 +1,10 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { validate } from '../middlewares/validate.js';
-import { assistantDisponible, detecterRisque, repondre } from '../services/assistant.service.js';
+import { assistantDisponible, detecterRisque, repondre, sansTirets } from '../services/assistant.service.js';
+import { difyDisponible, repondreDify } from '../services/dify.service.js';
 import { HttpError } from '../utils/http-error.js';
 
 const router = Router();
@@ -21,6 +23,9 @@ const message = z.object({
 });
 
 const corps = z.object({
+  // Identifiants de conversation Dify (renvoyés au premier échange), ignorés sans Dify.
+  conversationId: z.string().trim().max(100).optional(),
+  personne: z.string().trim().regex(/^dhiki-[0-9a-f-]{36}$/).optional(),
   messages: z
     .array(message)
     .min(1)
@@ -31,18 +36,20 @@ const corps = z.object({
 
 // Indique au site si l'assistant est disponible (sinon le site passe en mode guidé).
 router.get('/', (_req, res) => {
-  res.json({ data: { disponible: assistantDisponible() } });
+  res.json({ data: { disponible: difyDisponible() || assistantDisponible() } });
 });
 
 /*
  * Conversation en streaming (Server-Sent Events). Événements :
- * { type: 'risque', niveau } puis { type: 'texte', texte }… puis { type: 'fin', refus } ou { type: 'erreur', message }.
+ * { type: 'risque', niveau } puis { type: 'texte', texte }… puis { type: 'fin', refus, conversationId, personne } ou { type: 'erreur', message }.
+ * Avec Dify (DIFY_API_KEY), seul le dernier message part chez Dify, qui garde l'historique de la conversation.
+ * Sinon, la conversation entière part chez Claude (ANTHROPIC_API_KEY).
  * Rien n'est conservé : ni la conversation, ni son contenu dans les journaux.
  */
 router.post('/', limite, validate(corps), async (req, res) => {
-  if (!assistantDisponible()) throw new HttpError(503, 'ASSISTANT_INDISPONIBLE', 'L’assistant n’est pas encore activé.');
+  if (!difyDisponible() && !assistantDisponible()) throw new HttpError(503, 'ASSISTANT_INDISPONIBLE', 'L’assistant n’est pas encore activé.');
 
-  const { messages } = req.valid.body;
+  const { messages, conversationId, personne } = req.valid.body;
   const risque = detecterRisque(messages);
   const controleur = new AbortController();
   res.on('close', () => {
@@ -61,8 +68,24 @@ router.post('/', limite, validate(corps), async (req, res) => {
 
   if (risque) envoyer({ type: 'risque', niveau: risque });
   try {
-    const { refus } = await repondre({ messages, risque, signal: controleur.signal, surTexte: (texte) => envoyer({ type: 'texte', texte }) });
-    envoyer({ type: 'fin', refus });
+    if (difyDisponible()) {
+      const dernier = messages[messages.length - 1].content;
+      // Les tirets longs sont remplacés au fil de l'eau ; un remplacement complet (modération Dify) repart de zéro côté site.
+      const surTexte = (texte, options) => envoyer({ type: 'texte', texte: sansTirets(texte), ...(options?.remplace ? { remplace: true } : {}) });
+      const qui = personne || `dhiki-${crypto.randomUUID()}`;
+      let resultat;
+      try {
+        resultat = await repondreDify({ message: dernier, conversationId, personne: qui, risque, signal: controleur.signal, surTexte });
+      } catch (error) {
+        // Conversation oubliée par Dify : on repart d'une conversation neuve avec le même message.
+        if (!error.conversationPerdue) throw error;
+        resultat = await repondreDify({ message: dernier, personne: qui, risque, signal: controleur.signal, surTexte });
+      }
+      envoyer({ type: 'fin', refus: false, conversationId: resultat.conversationId, personne: qui });
+    } else {
+      const { refus } = await repondre({ messages, risque, signal: controleur.signal, surTexte: (texte) => envoyer({ type: 'texte', texte }) });
+      envoyer({ type: 'fin', refus });
+    }
   } catch (error) {
     if (!controleur.signal.aborted) {
       console.error('Assistant : échec de la réponse :', error?.status ?? '', error?.name ?? 'Erreur');

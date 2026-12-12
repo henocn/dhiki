@@ -29,7 +29,7 @@ else
     -e "s|^SESSION_SECRET=.*|SESSION_SECRET=${SECRET}|" \
     "$APP_DIR/backend/.env"
   chmod 600 "$APP_DIR/backend/.env"
-  echo "backend/.env créé : il reste à renseigner PGPASSWORD (et ANTHROPIC_API_KEY pour l'assistant IA)."
+  echo "backend/.env créé : il reste à renseigner PGPASSWORD (et DIFY_API_KEY pour le chatbot)."
 fi
 
 etape "En-têtes de sécurité (${NGINX_SECURITE})"
