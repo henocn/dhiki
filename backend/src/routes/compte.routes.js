@@ -22,7 +22,7 @@ const limiteAcces = rateLimit({
 });
 
 const email = z.string().trim().max(254).pipe(z.email('Cet e-mail ne semble pas valide.'));
-const motDePasse = z.string().min(8, 'Le mot de passe doit faire au moins 8 caractères.').max(200);
+const motDePasse = z.string().min(6, 'Le mot de passe doit faire au moins 6 caractères.').max(200);
 
 const inscriptionBody = z.object({
   pseudo: z.string().trim().min(2, 'Ton pseudo doit faire au moins 2 caractères.').max(40),

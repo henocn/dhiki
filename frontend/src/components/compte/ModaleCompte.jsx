@@ -144,7 +144,7 @@ function Formulaire({ mode, raison, google }) {
         <div className="grid gap-2">
           <label className="champ">
             <span>Mot de passe</span>
-            <input type="password" className="saisie" value={v.motDePasse} onChange={maj('motDePasse')} maxLength={200} autoComplete={mode === 'inscription' ? 'new-password' : 'current-password'} placeholder={mode === 'inscription' ? '8 caractères minimum' : undefined} />
+            <input type="password" className="saisie" value={v.motDePasse} onChange={maj('motDePasse')} maxLength={200} autoComplete={mode === 'inscription' ? 'new-password' : 'current-password'} placeholder={mode === 'inscription' ? '6 caractères minimum' : undefined} />
           </label>
           {mode === 'connexion' && (
             <button type="button" className="lien w-fit text-[0.9rem]" onClick={() => changerMode('oubli')}>

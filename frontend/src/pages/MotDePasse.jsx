@@ -38,7 +38,7 @@ export default function MotDePasse() {
         <form onSubmit={envoyer} noValidate className="grid gap-5">
           <label className="champ">
             <span>Mot de passe</span>
-            <input type="password" className="saisie" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} maxLength={200} autoComplete="new-password" placeholder="8 caractères minimum" autoFocus />
+            <input type="password" className="saisie" value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} maxLength={200} autoComplete="new-password" placeholder="6 caractères minimum" autoFocus />
           </label>
           {etat.erreur && (
             <p role="alert" className="rounded-2xl bg-surface-2 p-4 font-medium">
