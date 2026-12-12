@@ -1,6 +1,6 @@
 import { ArrowLeft, ChevronRight, Ear, MessageCircle, Phone, Send, Users, Wind } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ECOUTE, LIENS_PROCHE, lienWhatsApp, SECOURS } from '../../content/aide.js';
 import { api } from '../../lib/api.js';
 import { Modale } from '../ui.jsx';
@@ -14,19 +14,29 @@ const VIDE = { prenom: '', procheNom: '', procheLien: '', procheTelephone: '', m
  * 1. Les secours d'abord (danger immédiat). 2. Choisir avec qui parler. 3. Toujours une autre option.
  */
 export default function UrgenceModal() {
-  const { ouvert, fermerUrgence } = useUrgence();
+  const { ouvert, etapeDepart, fermerUrgence } = useUrgence();
   const [etape, setEtape] = useState('choix');
+  const navigate = useNavigate();
 
   useEffect(() => {
-    if (ouvert) setEtape('choix');
-  }, [ouvert]);
+    if (ouvert) setEtape(etapeDepart);
+  }, [ouvert, etapeDepart]);
 
   const ecouteJoignable = Boolean(ECOUTE.telephone || ECOUTE.whatsapp);
 
-  // Affiche l'option professionnelle et, si un numéro est réellement affiché, prévient l'équipe.
+  /*
+   * « Quelqu'un que je ne connais pas » : affiche la ligne d'écoute et prévient l'équipe.
+   * Tant qu'aucune ligne n'est joignable, on ne promet pas d'écoute : on mène tout droit
+   * à la question privée (réponse écrite d'un·e pro), sans écran intermédiaire.
+   */
   function choisirPro() {
+    if (!ecouteJoignable) {
+      fermerUrgence();
+      navigate('/questions?type=confidentielle');
+      return;
+    }
     setEtape('pro');
-    if (ecouteJoignable) api('/urgence/demandes', { method: 'POST', body: { type: 'inconnu' } }).catch(() => {});
+    api('/urgence/demandes', { method: 'POST', body: { type: 'inconnu' } }).catch(() => {});
   }
 
   return (
@@ -57,7 +67,12 @@ export default function UrgenceModal() {
 
           <div className="mt-5 grid gap-3">
             <Option icone={Users} titre="Quelqu’un que je connais" texte="On appelle la personne de ton choix pour qu’elle vienne vers toi, avec tact." onClick={() => setEtape('proche')} />
-            <Option icone={Ear} titre="Quelqu’un que je ne connais pas" texte="Un·e professionnel·le t’écoute, sans jugement et sans ton nom." onClick={choisirPro} />
+            <Option
+              icone={Ear}
+              titre="Quelqu’un que je ne connais pas"
+              texte={ecouteJoignable ? 'Un·e professionnel·le t’écoute, sans jugement et sans ton nom.' : 'Écris à un·e professionnel·le, sans ton nom. Réponse écrite sous 48 h.'}
+              onClick={choisirPro}
+            />
             <Link to={RESPIRER_CALME} onClick={fermerUrgence} className="group flex items-center gap-4 rounded-2xl bg-white/6 p-4 text-left ring-1 ring-white/10 transition-colors hover:bg-white/10">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-lagoon/20 text-lagoon">
                 <Wind size={22} aria-hidden="true" />
@@ -86,7 +101,7 @@ export default function UrgenceModal() {
               Respirer en attendant
             </Link>
             <button type="button" className="btn btn-sombre" onClick={choisirPro}>
-              Parler à un·e pro
+              {ecouteJoignable ? 'Parler à un·e pro' : 'Écrire à un·e pro'}
             </button>
           </div>
         </div>

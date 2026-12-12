@@ -3,22 +3,24 @@ import { env } from './config/env.js';
 import { pool } from './db/pool.js';
 import { demarrerPurgePeriodique } from './jobs/purge.js';
 
-// Avertit bruyamment si aucune alerte d'urgence ne peut partir en production.
+// Avertit si aucune alerte d'urgence ne peut partir (bruyamment en production, en une ligne ailleurs).
 function verifierCanauxAlerte() {
-  if (env.NODE_ENV !== 'production') return;
   const email = Boolean(env.SMTP_HOST && env.ALERTE_EMAIL);
-  if (!email && !env.ALERTE_WEBHOOK_URL) {
-    console.warn(
-      [
-        '',
-        '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!',
-        '!! ATTENTION : aucune alerte d’urgence ne sera envoyée à l’équipe.',
-        '!! Configurer SMTP_HOST + ALERTE_EMAIL et/ou ALERTE_WEBHOOK_URL dans backend/.env.',
-        '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!',
-        '',
-      ].join('\n'),
-    );
+  if (email || env.ALERTE_WEBHOOK_URL) return;
+  if (env.NODE_ENV !== 'production') {
+    console.warn('[alertes] Aucun canal configuré (SMTP_HOST + ALERTE_EMAIL ou ALERTE_WEBHOOK_URL) : les demandes d’urgence seront seulement enregistrées.');
+    return;
   }
+  console.warn(
+    [
+      '',
+      '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!',
+      '!! ATTENTION : aucune alerte d’urgence ne sera envoyée à l’équipe.',
+      '!! Configurer SMTP_HOST + ALERTE_EMAIL et/ou ALERTE_WEBHOOK_URL dans backend/.env.',
+      '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!',
+      '',
+    ].join('\n'),
+  );
 }
 
 verifierCanauxAlerte();

@@ -1,6 +1,7 @@
-import { LifeBuoy, Search } from 'lucide-react';
+import { LifeBuoy, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
+import { quitterLeSite } from '../../lib/quitter.js';
 import { useUrgence } from '../urgence/UrgenceContext.jsx';
 import Logo from './Logo.jsx';
 import { NAV_PRINCIPALE } from './navigation.js';
@@ -10,7 +11,8 @@ import { NAV_PRINCIPALE } from './navigation.js';
  * Le compte passe par « Mon espace » ; le mode nuit est dans le pied de page et Mon espace.
  * La page active est marquée d'un petit fil tissé aux couleurs du kente.
  * Sur mobile, la navigation passe dans la barre d'onglets du bas ; l'aide reste en haut.
- * La sortie rapide reste disponible au clavier (Maj ×3) et sur les pages Aide et Navigation sûre.
+ * Sortie rapide : bouton « Quitter » en haut sur mobile (pas de touche Maj sur un téléphone),
+ * raccourci Maj ×3 sur ordinateur, et bouton dédié sur les pages Aide et Navigation sûre.
  * `surSombre` : en-tête transparent posé sur un bandeau sombre (accueil), jusqu'au défilement.
  */
 export default function Header({ onRecherche, surSombre = false }) {
@@ -75,7 +77,16 @@ export default function Header({ onRecherche, surSombre = false }) {
           <button type="button" className={`btn-icone ${bouton}`} onClick={onRecherche} aria-label="Rechercher (Ctrl + K)">
             <Search size={20} aria-hidden="true" />
           </button>
-          <button type="button" onClick={ouvrirUrgence} className="btn btn-clay btn-sm ml-2 gap-1.5 px-3 sm:px-4">
+          <button
+            type="button"
+            onClick={quitterLeSite}
+            className={`btn btn-sm min-h-11 gap-1 px-2.5 lg:hidden ${transparent ? 'text-white hover:bg-white/10' : 'btn-discret'}`}
+            aria-label="Quitter ce site rapidement"
+          >
+            <X size={18} aria-hidden="true" />
+            Quitter
+          </button>
+          <button type="button" onClick={ouvrirUrgence} className="btn btn-clay btn-sm ml-1 min-h-11 gap-1.5 px-3 sm:ml-2 sm:px-4">
             <LifeBuoy size={17} aria-hidden="true" />
             <span className="sm:hidden">Aide</span>
             <span className="hidden sm:inline">J’ai besoin d’aide</span>

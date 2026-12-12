@@ -110,7 +110,7 @@ function ParlerAQuelquun() {
       titre: 'Qu’on prévienne un·e proche',
       texte: 'Donne le numéro d’une personne de confiance : l’équipe l’appelle pour qu’elle vienne vers toi, avec tact.',
       action: (
-        <button type="button" onClick={ouvrirUrgence} className="lien inline-flex min-h-11 items-center gap-1.5 text-left">
+        <button type="button" onClick={() => ouvrirUrgence('proche')} className="lien inline-flex min-h-11 items-center gap-1.5 text-left">
           Choisir la personne
           <ArrowRight size={17} aria-hidden="true" />
         </button>
@@ -198,10 +198,25 @@ function ParlerAQuelquun() {
   );
 }
 
-// Contacts vérifiés par l'équipe, regroupés par ville, en annuaire (section masquée s'il n'y en a pas).
+// Contacts vérifiés par l'équipe, regroupés par ville, en annuaire (une courte note s'il n'y en a pas encore).
 function ContactsVerifies() {
   const { data: contacts, error, loading, reload } = useApi('/urgence/contacts?pays=TG');
-  if (contacts && contacts.length === 0) return null;
+  if (contacts && contacts.length === 0) {
+    return (
+      <section className="conteneur pt-16 sm:pt-24" aria-labelledby="contacts-titre">
+        <h2 id="contacts-titre" className="titre-section">
+          Lieux d’aide près de chez toi
+        </h2>
+        <p className="intro-section mt-3 max-w-[60ch]">
+          L’équipe vérifie un à un les lieux et services d’aide avant de les afficher ici. En attendant, les numéros d’urgence plus haut répondent à toute heure, et tu peux{' '}
+          <Link to="/questions?type=confidentielle" className="lien">
+            écrire à un·e professionnel·le
+          </Link>
+          .
+        </p>
+      </section>
+    );
+  }
   const villes = [...new Set((contacts ?? []).map((c) => c.ville || 'Partout au Togo'))];
   return (
     <section className="conteneur pt-16 sm:pt-24" aria-labelledby="contacts-titre">

@@ -85,7 +85,7 @@ La relecture a validé ce qui est **illustré, coloré et propre à Dhiki**, et 
 - des détails locaux (Lomé, lagune, cocotiers, kente), sans cliché ;
 - une seule action principale par bloc. L'action secondaire prend la forme d'un lien souligné, pas d'un deuxième bouton pilule.
 
-**Bouton « Quitter ce site » :** retiré de l'en-tête. Il reste sur les pages Aide et Navigation sûre, et le raccourci Maj ×3 fonctionne partout.
+**Bouton « Quitter ce site » :** dans l'en-tête sur mobile seulement (« Quitter », un téléphone n'a pas de touche Maj). Sur ordinateur, le raccourci Maj ×3 fonctionne partout. Le bouton complet reste sur les pages Aide et Navigation sûre.
 
 ## Mouvement
 
@@ -105,6 +105,6 @@ La relecture a validé ce qui est **illustré, coloré et propre à Dhiki**, et 
 
 ## Sécurité émotionnelle
 
-- « Quitter ce site » et « J'ai besoin d'aide » sont toujours dans l'en-tête. Ne pas les dupliquer dans les pages sauf à un moment pertinent, par exemple dans un bilan.
+- « J'ai besoin d'aide » est toujours dans l'en-tête, « Quitter » aussi sur mobile (Maj ×3 sur ordinateur). Ne pas les dupliquer dans les pages sauf à un moment pertinent, par exemple dans un bilan.
 - Contenu difficile (deuil, idées noires) : une note d'avertissement repliable avant le contenu.
 - Les écrans d'exercices et de crise sont **sourds** : fonds `indigo-deep` ou `paper`, peu de couleur, aucun son automatique.

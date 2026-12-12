@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Motif } from '../components/illustrations/Tissage.jsx';
 import { useToasts } from '../components/Toasts.jsx';
 import { themeDe } from '../lib/themes.js';
-import { exigerCompte } from '../lib/compte.js';
 import { sauvegarderEcrit } from '../lib/ecrits.js';
 import { TitreEtape } from './commun.jsx';
 import { ECRITURE_PISTES } from './data.js';
@@ -45,16 +44,14 @@ export default function Ecriture({ exercice, onTerminer }) {
   // Contenu complet de la lettre, avec l'en-tête « Cher·e … » si un nom est donné.
   const lettre = `${destinataire.trim() ? `${destinataire.trim()},\n\n` : ''}${texte.trim()}`;
 
-  // Garde la lettre dans Mes écrits (compte nécessaire) puis affiche la fin.
+  // Garde la lettre dans Mes écrits (sur ce téléphone, sans compte obligatoire) puis affiche la fin.
   function garder() {
-    exigerCompte('Pour garder ta lettre et la relire quand tu veux.', () => {
-      const ok = sauvegarderEcrit('Lettre', lettre);
-      if (!ok) notifier('Impossible d’enregistrer. Tu peux l’exporter en PDF.', { erreur: true });
-      onTerminer({
-        titre: 'Ta lettre est à l’abri.',
-        texte: 'Elle est gardée dans Mes écrits. Tu pourras la relire, la compléter dans une nouvelle lettre, ou l’effacer quand tu voudras.',
-        ecrit: { label: 'Lettre', contenu: lettre, dejaGarde: ok },
-      });
+    const ok = sauvegarderEcrit('Lettre', lettre);
+    if (!ok) notifier('Impossible d’enregistrer. Tu peux l’exporter en PDF.', { erreur: true });
+    onTerminer({
+      titre: 'Ta lettre est à l’abri.',
+      texte: 'Elle est gardée dans Mes écrits. Tu pourras la relire, la compléter dans une nouvelle lettre, ou l’effacer quand tu voudras.',
+      ecrit: { label: 'Lettre', contenu: lettre, dejaGarde: ok },
     });
   }
 
@@ -105,7 +102,7 @@ export default function Ecriture({ exercice, onTerminer }) {
             </svg>
             <span className="grid gap-1">
               <strong className="text-[1.2rem]">La garder</strong>
-              <span className="opacity-80">Dans Mes écrits, avec ton compte. Tu pourras l’exporter en PDF.</span>
+              <span className="opacity-80">Dans Mes écrits, sur ce téléphone. Tu pourras l’exporter en PDF.</span>
             </span>
           </button>
           <button
