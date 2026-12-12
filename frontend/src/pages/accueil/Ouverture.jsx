@@ -258,7 +258,7 @@ export default function Ouverture() {
       <div className={`conteneur pointer-events-none relative z-30 flex flex-col justify-center *:pointer-events-auto pt-[calc(var(--hauteur-entete)+1.25rem)] pb-6 lg:absolute lg:inset-x-0 lg:top-(--hauteur-entete) lg:bottom-[calc(31px+0.58*clamp(220px,38vh,380px))] lg:pt-20 lg:pb-0`}>
         <h1
           id="ouverture-titre"
-          className="max-w-[21ch] animate-lever text-[clamp(2.2rem,4.6vw,4rem)] leading-[1.05] text-balance font-semibold tracking-[-0.012em] text-white"
+          className="titre-affiche max-w-[16ch] animate-lever text-balance text-white"
           style={{ animationDelay: '100ms' }}
         >
           Ici, tu peux déposer ce qui pèse.
@@ -313,7 +313,7 @@ export default function Ouverture() {
           {guide?.fini ? (
             <p className="animate-fondu font-quote text-[1.7rem] italic">Merci d’avoir pris ce temps.</p>
           ) : phase ? (
-            <p className="animate-fondu font-display text-[1.6rem] font-semibold">
+            <p className="animate-fondu font-display text-[1.6rem]">
               {phase.label} <span className="tabular-nums opacity-70">{guide.restant}</span>
             </p>
           ) : null}

@@ -24,7 +24,7 @@ export default function NotFound() {
             <li key={to} className="border-b border-line">
               <Link to={to} className="group flex min-h-14 items-center gap-4 py-2.5">
                 <span className="grow">
-                  <strong className="block font-display text-[1.0625rem] leading-snug font-semibold">{libelle}</strong>
+                  <strong className="block font-display text-[1.0625rem] leading-snug">{libelle}</strong>
                   <span className="text-[0.9rem] text-ink-soft">{texte}</span>
                 </span>
                 <ArrowRight size={18} className="text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />

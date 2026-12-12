@@ -1,7 +1,7 @@
 import { ArrowRight, LifeBuoy } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import MeteoIcone from '../../components/illustrations/Meteo.jsx';
+import ChoixMeteo from '../../components/parcours/ChoixMeteo.jsx';
 import MonTissu from '../../components/illustrations/MonTissu.jsx';
 import { useUrgence } from '../../components/urgence/UrgenceContext.jsx';
 import InviteSynchro from '../../components/compte/InviteSynchro.jsx';
@@ -49,78 +49,64 @@ export default function MeteoDuJour() {
 
   return (
     <section className="conteneur section" aria-labelledby="meteo-titre">
-      <div className="grid gap-7 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+      <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
         <div>
-          <h2 id="meteo-titre" className="titre-section">
+          <h2 id="meteo-titre" className="titre-section max-w-[17ch]">
             Et toi, quel temps fait‑il à l’intérieur&nbsp;?
           </h2>
           <p className="intro-section mt-3">Chaque jour noté tisse un carré de ton tissu.</p>
-          {entrees.length > 0 && (
-            <div className="mt-8 max-w-[460px]">
-              <MonTissu entrees={entrees} jours={28} colonnes={14} taille={26} className="w-full" />
-              <Link to="/mon-espace" className="lien mt-3 inline-flex items-center gap-1.5 text-[0.95rem]">
-                Voir tout mon tissu
-                <ArrowRight size={16} aria-hidden="true" />
+        </div>
+        {entrees.length > 0 && (
+          <div className="w-full max-w-[400px]">
+            <MonTissu entrees={entrees} jours={28} colonnes={14} taille={26} className="w-full" />
+            <Link to="/mon-espace" className="lien mt-2 inline-flex min-h-10 items-center gap-1.5 text-[0.95rem]">
+              Voir tout mon tissu
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+      </div>
+
+      <ChoixMeteo taille="normale" valeur={choix} onChoisir={choisir} className="mt-9 sm:mt-11" />
+
+      {humeur && (
+        <div key={humeur.id} className="mt-10 grid animate-lever gap-x-16 gap-y-6 lg:grid-cols-[1.15fr_1fr] lg:items-start" aria-live="polite">
+          <p className="max-w-[26ch] font-display text-[clamp(1.5rem,2.5vw,2.1rem)] leading-[1.18] tracking-[-0.014em]">{ACCUEILS[humeur.id]}</p>
+          <div>
+            {humeur.fragile && (
+              <div className="mb-5 rounded-(--radius-card) bg-clay-tint p-4">
+                <p className="font-semibold">Si tu as des pensées qui te font peur, parle à quelqu’un maintenant.</p>
+                <button type="button" onClick={ouvrirUrgence} className="btn btn-clay btn-sm mt-3">
+                  <LifeBuoy size={16} aria-hidden="true" />
+                  Trouver quelqu’un à qui parler
+                </button>
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link to={GESTES[humeur.id].to} className="btn btn-indigo h-auto min-h-12 py-2.5 whitespace-normal">
+                {GESTES[humeur.id].titre}
+                <ArrowRight size={18} className="shrink-0" aria-hidden="true" />
+              </Link>
+              <Link to={`/faire-le-point?humeur=${humeur.id}`} className="lien text-[0.98rem]">
+                Faire le point, 2 min
               </Link>
             </div>
-          )}
-        </div>
-
-        <div>
-          <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Ta météo intérieure">
-            {HUMEURS.map((h) => (
-              <button
-                key={h.id}
-                type="button"
-                role="radio"
-                aria-checked={choix === h.id}
-                onClick={() => choisir(h.id)}
-                className={`flex min-h-[92px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border p-2.5 text-center transition-[transform,border-color,background-color] duration-200 active:scale-[0.96] sm:min-h-[100px] ${
-                  choix === h.id ? 'border-ink bg-surface shadow-soft' : 'border-line bg-surface hover:border-ink-soft'
-                }`}
-              >
-                <MeteoIcone icone={h.icone} couleur={h.couleur} taille={34} />
-                <span className="text-[0.92rem] leading-tight font-semibold">{h.libelle}</span>
-              </button>
-            ))}
+            <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.95rem] text-ink-soft">
+              À lire
+              {humeur.rubriques.map((slug) => {
+                const t = themeDe(slug);
+                return (
+                  <Link key={slug} to={`/rubriques/${slug}`} className="inline-flex min-h-10 items-center gap-2 font-semibold text-ink underline decoration-line decoration-2 underline-offset-[5px] transition-colors hover:decoration-ink">
+                    <span className="size-2.5 rounded-[2px]" style={{ background: t.accent === t.encre ? t.teinte : t.accent }} aria-hidden="true" />
+                    {NOMS_THEMES[slug]}
+                  </Link>
+                );
+              })}
+            </p>
+            <InviteSynchro quoi="Ta météo du jour est gardée sur ce téléphone." className="mt-3 text-[0.9rem]" />
           </div>
-
-          {humeur && (
-            <div key={humeur.id} className="mt-5 animate-lever rounded-(--radius-panel) bg-surface p-6 shadow-soft ring-1 ring-line sm:p-7" aria-live="polite">
-              <p className="font-display text-[1.2rem] leading-snug font-semibold">{ACCUEILS[humeur.id]}</p>
-              {humeur.fragile && (
-                <div className="mt-5 rounded-2xl bg-clay-tint p-4">
-                  <p className="font-semibold">Si tu as des pensées qui te font peur, parle à quelqu’un maintenant.</p>
-                  <button type="button" onClick={ouvrirUrgence} className="btn btn-clay btn-sm mt-3">
-                    <LifeBuoy size={16} aria-hidden="true" />
-                    Trouver quelqu’un à qui parler
-                  </button>
-                </div>
-              )}
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <Link to={GESTES[humeur.id].to} className="btn btn-indigo h-auto min-h-12 py-2.5 whitespace-normal">
-                  {GESTES[humeur.id].titre}
-                  <ArrowRight size={18} className="shrink-0" aria-hidden="true" />
-                </Link>
-                <Link to={`/faire-le-point?humeur=${humeur.id}`} className="lien text-[0.98rem]">
-                  Faire le point, 2 min
-                </Link>
-              </div>
-              <InviteSynchro quoi="Ta météo du jour est gardée sur ce téléphone." className="mt-4 text-[0.9rem]" />
-              <div className="mt-4 flex flex-wrap gap-2">
-                {humeur.rubriques.map((slug) => {
-                  const t = themeDe(slug);
-                  return (
-                    <Link key={slug} to={`/rubriques/${slug}`} className="etiquette min-h-10 px-4 text-[0.92rem] transition-transform hover:-translate-y-0.5" style={{ background: t.teinte, color: t.encre }}>
-                      {NOMS_THEMES[slug]}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
-      </div>
+      )}
     </section>
   );
 }

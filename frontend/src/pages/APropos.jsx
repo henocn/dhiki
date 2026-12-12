@@ -3,14 +3,13 @@ import { Link } from 'react-router';
 import { EnTetePage } from '../components/contenus/PageTexte.jsx';
 import Tissage from '../components/illustrations/Tissage.jsx';
 import { EDITEUR } from '../content/equipe.js';
-import { THEMES } from '../lib/themes.js';
 
-// Ce que l'on trouve sur Dhiki, chaque offre résumée par un vrai chiffre, sur le papier d'un thème.
+// Ce que l'on trouve sur Dhiki, chaque offre résumée par un vrai chiffre.
 const OFFRES = [
-  { chiffre: '8', unite: 'thèmes', titre: 'Des lectures pour comprendre', texte: 'Des articles courts écrits pour nos réalités et relus par des professionnel·les.', to: '/explorer', papier: THEMES.relations, largeur: 'lg:col-span-7' },
-  { chiffre: '2 à 10', unite: 'min', titre: 'Des outils pour agir', texte: 'Respiration, ancrage, journal, écriture : des exercices guidés, sans rien installer.', to: '/outils', papier: THEMES.anxiete, largeur: 'lg:col-span-5' },
-  { chiffre: '48', unite: 'h', titre: 'Des pros qui répondent', texte: 'Pose ta question, publique ou confidentielle. Un·e professionnel·le te répond en général sous 48 h, sans ton nom.', to: '/questions', papier: THEMES.confiance, largeur: 'lg:col-span-5' },
-  { chiffre: '117', unite: '· 118', titre: 'De l’aide quand ça presse', texte: 'Les numéros des secours, des gestes simples et des contacts vérifiés pour les moments de crise.', to: '/aide', papier: THEMES.emotions, largeur: 'lg:col-span-7' },
+  { chiffre: '8', unite: 'thèmes', titre: 'Des lectures pour comprendre', texte: 'Des articles courts écrits pour nos réalités et relus par des professionnel·les.', to: '/explorer' },
+  { chiffre: '2 à 10', unite: 'min', titre: 'Des outils pour agir', texte: 'Respiration, ancrage, journal, écriture : des exercices guidés, sans rien installer.', to: '/outils' },
+  { chiffre: '48', unite: 'h', titre: 'Des pros qui répondent', texte: 'Pose ta question, publique ou confidentielle. Un·e professionnel·le te répond en général sous 48 h, sans ton nom.', to: '/questions' },
+  { chiffre: '117', unite: '· 118', titre: 'De l’aide quand ça presse', texte: 'Les numéros des secours, des gestes simples et des contacts vérifiés pour les moments de crise.', to: '/aide' },
 ];
 
 const VALEURS = [
@@ -40,7 +39,7 @@ export default function APropos() {
           Notre mission
         </h2>
         <div className="lg:col-span-8">
-          <p className="font-display text-[1.2rem] leading-snug font-medium text-ink sm:text-[1.35rem]">
+          <p className="font-display text-[1.2rem] leading-snug text-ink sm:text-[1.35rem]">
             Offrir à toute personne qui en a besoin un lieu sûr, sans jugement, accessible gratuitement, où prendre soin de sa santé mentale à son rythme.
           </p>
           <p className="mt-4 max-w-[65ch] text-[1.0625rem] leading-[1.7] text-ink-soft">
@@ -53,24 +52,20 @@ export default function APropos() {
         <h2 id="offre-titre" className="titre-section">
           Ce que tu trouves ici
         </h2>
-        <ul className="mt-6 grid gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-12">
-          {OFFRES.map(({ chiffre, unite, titre, texte, to, papier, largeur }) => (
-            <li key={to} className={largeur}>
-              <Link
-                to={to}
-                className="group flex h-full flex-col justify-between gap-5 rounded-(--radius-card) p-5 transition-transform duration-300 ease-(--ease-out) hover:-translate-y-0.5 active:scale-[0.985] sm:min-h-[12.5rem] sm:gap-6 sm:rounded-(--radius-panel) sm:p-7"
-                style={{ background: papier.teinte, color: papier.encre }}
-              >
-                <p className="font-display leading-none font-semibold">
-                  <span className="text-[2.4rem] tracking-tight sm:text-[3rem]">{chiffre}</span>
-                  <span className="ml-2 text-[1rem] opacity-70">{unite}</span>
+        <ul className="mt-6 grid border-t border-line sm:mt-8 sm:grid-cols-2 lg:grid-cols-4">
+          {OFFRES.map(({ chiffre, unite, titre, texte, to }, n) => (
+            <li key={to} className={`border-b border-line lg:border-b-0 ${n % 2 ? 'sm:border-l sm:pl-8' : 'sm:pr-8'} ${n > 0 ? 'lg:border-l lg:pl-8' : ''} ${n < 3 ? 'lg:pr-8' : 'lg:pr-0'}`}>
+              <Link to={to} className="group grid gap-5 py-7">
+                <p className="font-display leading-none text-ink">
+                  <span className="text-[2.6rem] tracking-[-0.02em] sm:text-[3.1rem]">{chiffre}</span>
+                  <span className="ml-2 font-sans text-[0.95rem] text-ink-faint">{unite}</span>
                 </p>
                 <div>
-                  <h3 className="flex items-center gap-2 text-[1.15rem] font-semibold sm:text-[1.25rem]" style={{ color: papier.encre }}>
+                  <h3 className="flex items-center gap-2 text-[1.1rem]">
                     {titre}
-                    <ArrowRight size={17} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    <ArrowRight size={17} className="shrink-0 text-ink-faint transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                   </h3>
-                  <p className="mt-1 max-w-[48ch] opacity-80">{texte}</p>
+                  <p className="mt-1.5 text-ink-soft">{texte}</p>
                 </div>
               </Link>
             </li>
@@ -85,7 +80,7 @@ export default function APropos() {
         <dl className="mt-6 grid border-t border-line sm:mt-8">
           {VALEURS.map((v) => (
             <div key={v.titre} className="grid gap-1 border-b border-line py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-baseline md:gap-10 md:py-5">
-              <dt className="font-display text-[1.3rem] leading-tight font-semibold sm:text-[1.5rem]">{v.titre}</dt>
+              <dt className="font-display text-[1.3rem] leading-tight sm:text-[1.5rem]">{v.titre}</dt>
               <dd className="max-w-[56ch] text-ink-soft">{v.texte}</dd>
             </div>
           ))}
@@ -106,7 +101,7 @@ export default function APropos() {
           </div>
         </div>
         <div className="flex flex-col justify-center gap-4 self-end rounded-(--radius-panel) bg-gold p-6 text-[#161a2e] sm:p-8 lg:col-span-5">
-          <p className="font-display text-[1.3rem] leading-tight font-semibold">Une question, une idée, une envie de nous aider&nbsp;?</p>
+          <p className="font-display text-[1.3rem] leading-tight">Une question, une idée, une envie de nous aider&nbsp;?</p>
           <a href={`mailto:${EDITEUR.contact}`} className="btn w-fit bg-[#161a2e] text-white hover:bg-[#161a2e]/90">
             <Mail size={18} aria-hidden="true" />
             {EDITEUR.contact}

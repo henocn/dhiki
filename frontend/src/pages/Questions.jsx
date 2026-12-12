@@ -1,11 +1,11 @@
 import { ArrowRight, Check, ChevronDown, Send, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Chargement, EtatErreur, EtatVide, Modale } from '../components/ui.jsx';
+import { Chargement, EtatErreur, Modale } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { exigerCompte, useCompte } from '../lib/compte.js';
 import { themeDe } from '../lib/themes.js';
-import { formaterDate } from '../lib/utils.js';
+import { formaterDate, typo } from '../lib/utils.js';
 
 const MIN = 10;
 const MAX = 2000;
@@ -63,34 +63,23 @@ export default function Questions() {
 
         {envoyee && <Confirmation resultat={envoyee} onFermer={() => setEnvoyee(null)} />}
 
-        <div className="grid gap-4 md:grid-cols-[1.12fr_1fr]">
+        <div className="grid border-y border-line md:grid-cols-2">
           <Choix
-            theme="deuil"
             titre="En privé"
             phrase="Seul·e toi et le ou la pro qui te répond la lisez."
             faits={['Le ou la pro ne voit pas ton nom', 'Réponse dans Mon espace', 'Effacée après 90 jours']}
             action="Écrire en privé"
+            principal
             onClick={ecrirePrive}
-            apercu={
-              <div className="grid gap-2 rounded-2xl bg-white/60 px-4 py-4">
-                <span className="text-[0.85rem] font-semibold opacity-70">Réponse d’un·e psychologue · exemple</span>
-                <p className="font-quote text-[1.25rem] leading-snug">« Ce que tu décris, beaucoup de jeunes le vivent. On peut en parler… »</p>
-              </div>
-            }
+            className="md:pr-14"
           />
           <Choix
-            theme="concentration"
             titre="En public"
             phrase="Visible par tout le monde après relecture, avec la réponse."
             faits={['Pseudo facultatif', 'Relue avant publication', 'Aide d’autres jeunes']}
             action="Poser publiquement"
             onClick={() => setType('publique')}
-            apercu={
-              <div className="grid gap-2 rounded-2xl bg-white/60 px-4 py-4">
-                <span className="text-[0.85rem] font-semibold opacity-70">Étoile du matin, 17 ans · exemple</span>
-                <p className="font-quote text-[1.25rem] leading-snug">« Comment arrêter de me comparer aux autres sur les réseaux ? »</p>
-              </div>
-            }
+            className="border-t border-line md:border-t-0 md:border-l md:pl-14"
           />
         </div>
       </section>
@@ -104,20 +93,23 @@ export default function Questions() {
   );
 }
 
-// Une façon de poser sa question : champ de couleur du thème, aperçu concret, un seul bouton.
-function Choix({ theme, titre, phrase, faits, apercu, action, onClick }) {
-  const t = themeDe(theme);
+// Une façon de poser sa question : un titre, ce que ça garantit, un seul bouton.
+function Choix({ titre, phrase, faits, action, principal = false, onClick, className = '' }) {
   return (
-    <article className="flex flex-col gap-5 rounded-(--radius-panel) p-6 sm:p-8" style={{ background: t.teinte, color: t.encre }}>
-      <div className="grid gap-1.5">
-        <h2 className="text-[1.5rem] font-semibold sm:text-[1.65rem]" style={{ color: t.encre }}>
-          {titre}
-        </h2>
-        <p className="max-w-[36ch] opacity-85">{phrase}</p>
+    <article className={`flex flex-col gap-5 py-8 sm:py-10 ${className}`}>
+      <div>
+        <h2 className="titre-section">{titre}</h2>
+        <p className="mt-2 max-w-[38ch] text-ink-soft">{phrase}</p>
       </div>
-      <div aria-hidden="true">{apercu}</div>
-      <p className="text-[0.92rem] opacity-80">{faits.join(' · ')}</p>
-      <button type="button" className="btn mt-auto w-fit" style={{ background: t.encre, color: t.teinte }} onClick={onClick}>
+      <ul className="grid gap-2">
+        {faits.map((fait) => (
+          <li key={fait} className="flex items-center gap-2.5">
+            <Check size={17} className="shrink-0 text-palm" aria-hidden="true" />
+            {fait}
+          </li>
+        ))}
+      </ul>
+      <button type="button" className={`btn mt-2 w-fit ${principal ? 'btn-indigo' : 'btn-contour'}`} onClick={onClick}>
         {action}
         <ArrowRight size={18} aria-hidden="true" />
       </button>
@@ -290,13 +282,13 @@ function Publiques({ onPoser }) {
       {etat.erreur && liste.length === 0 && <EtatErreur error={etat.erreur} onRetry={() => setEssai((n) => n + 1)} />}
       {etat.chargement && liste.length === 0 && <Chargement lignes={5} className="max-w-[860px]" />}
       {visibles.length > 0 && (
-        <ul className="grid max-w-[860px] gap-3">
+        <ul className="max-w-[860px] border-b border-line">
           {visibles.map((q) => (
             <li key={q.id}>
-              <details className="group carte overflow-hidden open:shadow-soft">
-                <summary className="flex cursor-pointer list-none items-start gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+              <details className="group border-t border-line">
+                <summary className="flex cursor-pointer list-none items-start gap-4 py-5 sm:py-6 [&::-webkit-details-marker]:hidden">
                   <span className="grid grow gap-1.5">
-                    <span className="font-quote text-[1.3rem] leading-snug sm:text-[1.45rem]">« {q.contenu} »</span>
+                    <span className="font-quote text-[1.3rem] leading-[1.3] italic sm:text-[1.5rem]">«&nbsp;{typo(q.contenu)}&nbsp;»</span>
                     <span className="text-[0.9rem] text-ink-soft">
                       {q.pseudo || 'Anonyme'} · {formaterDate(q.creeLe)}
                       {q.rubrique?.nom ? ` · ${q.rubrique.nom}` : ''}
@@ -304,8 +296,8 @@ function Publiques({ onPoser }) {
                   </span>
                   <ChevronDown size={20} className="mt-1 shrink-0 text-ink-soft transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <div className="border-t border-line px-5 pt-4 pb-6 sm:px-6">
-                  <div className="border-l-[3px] border-palm pl-4">
+                <div className="pb-7">
+                  <div className="border-l-2 border-palm pl-5">
                     <p className="flex items-center gap-1.5 text-[0.9rem] font-semibold text-palm">
                       <ShieldCheck size={16} aria-hidden="true" />
                       Réponse d’un·e professionnel·le

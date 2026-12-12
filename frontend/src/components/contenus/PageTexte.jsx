@@ -49,7 +49,7 @@ export function CartesResume({ titre = 'En bref', elements }) {
       <ul className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
         {elements.map(({ chiffre, unite, titre: t, texte }, i) => (
           <li key={t} className={`grid content-start gap-2 border-line py-5 sm:py-6 ${filetsCase(i)}`}>
-            <p className="font-display leading-none font-semibold text-ink">
+            <p className="font-display leading-none text-ink">
               <span className="text-[2.2rem] tracking-tight sm:text-[2.9rem]">{chiffre}</span>
               {unite && <span className="ml-1.5 text-[1rem] text-ink-soft">{unite}</span>}
               <span className="mt-2 block text-[1rem] leading-tight sm:text-[1.0625rem]">{t}</span>

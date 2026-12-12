@@ -1,6 +1,7 @@
 /*
- * Dhiki, système de design « Tissage ».
- * Couleurs tirées du kente éwé (indigo de teinture, or, vert palme) et de la lagune de Lomé.
+ * Dhiki, système de design « Tissage » : papier et fil.
+ * Un papier chaud (coton écru), une encre indigo de teinture, de grands titres en serif fin,
+ * des fils (filets fins) plutôt que des boîtes. Les couleurs vives viennent du kente éwé et de la lagune de Lomé.
  * Toutes les couleurs passent par des variables : le mode « nuit » ne fait que les redéfinir.
  * Règle : jamais de hex brut dans les composants, toujours les utilitaires (bg-paper, text-ink…).
  */
@@ -10,18 +11,18 @@
 
 :root {
   --hauteur-entete: 68px;
-  --paper: #f5f6f1;
-  --surface: #ffffff;
-  --surface-2: #eceee6;
-  --ink: #161a2e;
-  --ink-soft: #4b5167;
-  --ink-faint: #767b8e;
-  --line: #dde0d6;
+  --paper: #f6f2e9;
+  --surface: #fffdf8;
+  --surface-2: #eee8da;
+  --ink: #1a1b2e;
+  --ink-soft: #54556a;
+  --ink-faint: #81808f;
+  --line: #e0d9c8;
 
-  --indigo: #2b3990;
+  --indigo: #263480;
   --on-indigo: #ffffff;
   --indigo-deep: #141a4a;
-  --indigo-tint: #e4e7f7;
+  --indigo-tint: #e6e5ee;
   --gold: #f2b33d;
   --gold-tint: #fbeed0;
   --palm: #16735a;
@@ -32,8 +33,8 @@
   --lagoon: #7cc8bc;
   --lilac: #9b8fd9;
 
-  --shadow-soft: 0 1px 2px rgb(22 26 46 / 0.05), 0 12px 32px -12px rgb(22 26 46 / 0.14);
-  --shadow-lift: 0 2px 4px rgb(22 26 46 / 0.06), 0 28px 60px -20px rgb(22 26 46 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(60 45 20 / 0.05), 0 14px 34px -16px rgb(60 45 20 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(60 45 20 / 0.06), 0 28px 60px -22px rgb(40 30 20 / 0.3);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
 
@@ -98,12 +99,12 @@
 }
 
 @theme {
-  --font-display: 'Bricolage Grotesque Variable', 'Trebuchet MS', system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
   --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-quote: 'Instrument Serif', Georgia, serif;
+  --font-quote: 'Fraunces Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
 
-  --radius-card: 1.25rem;
-  --radius-panel: 2rem;
+  --radius-card: 0.875rem;
+  --radius-panel: 1.25rem;
 
   --animate-respire: respire 10s var(--ease-out) infinite;
   --animate-lever: lever 0.7s var(--ease-out) both;
@@ -241,15 +242,26 @@
     text-rendering: optimizeLegibility;
     transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
   }
+  /* Grands titres : serif fin, qui respire. Petits titres : la police du texte, en demi-gras. */
   h1,
-  h2,
+  h2 {
+    @apply font-display text-ink;
+    font-weight: 400;
+    letter-spacing: -0.018em;
+    line-height: 1.08;
+    text-wrap: balance;
+    font-optical-sizing: auto;
+  }
   h3,
   h4 {
-    @apply font-display text-ink;
+    @apply font-sans text-ink;
     font-weight: 600;
-    letter-spacing: -0.017em;
-    line-height: 1.1;
+    letter-spacing: -0.005em;
+    line-height: 1.25;
     text-wrap: balance;
+  }
+  .font-display,
+  .font-quote {
     font-optical-sizing: auto;
   }
   p {
@@ -298,7 +310,7 @@
     @apply bg-clay text-on-clay;
   }
   .btn-contour {
-    @apply border border-line bg-surface text-ink hover:border-ink-soft;
+    @apply border border-ink/25 bg-transparent text-ink hover:border-ink;
   }
   .btn-discret {
     @apply bg-transparent text-ink hover:bg-surface-2;
@@ -315,6 +327,23 @@
 
   .carte {
     @apply rounded-(--radius-card) border border-line bg-surface;
+  }
+  /* Le fil : un filet fin qui sépare, à la place d'une boîte. */
+  .fil {
+    @apply border-t border-line;
+  }
+  /* Apparition au défilement (posée par useApparition) : le bloc monte doucement, une seule fois. */
+  .apparait {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.9s var(--ease-out),
+      transform 0.9s var(--ease-out);
+    transition-delay: var(--retard, 0ms);
+  }
+  .apparait.vu {
+    opacity: 1;
+    transform: none;
   }
   .carte-interactive {
     @apply cursor-pointer rounded-(--radius-card) border border-line bg-surface;
@@ -359,13 +388,13 @@
 
   /* Échelle des titres : une taille par rôle, la même sur toutes les pages. */
   .titre-affiche {
-    @apply font-display text-[clamp(2.3rem,5vw,4rem)] leading-[1.04] font-semibold tracking-[-0.022em];
+    @apply font-display text-[clamp(2.6rem,6vw,4.9rem)] leading-[1.02] font-normal tracking-[-0.025em];
   }
   .titre-page {
-    @apply font-display text-[clamp(2rem,4.2vw,3.1rem)] leading-[1.07] font-semibold tracking-[-0.02em];
+    @apply font-display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.05] font-normal tracking-[-0.022em];
   }
   .titre-section {
-    @apply font-display text-[clamp(1.5rem,2.5vw,2rem)] leading-[1.14] font-semibold;
+    @apply font-display text-[clamp(1.7rem,3vw,2.5rem)] leading-[1.1] font-normal tracking-[-0.018em];
   }
   .intro-section {
     @apply max-w-[54ch] text-[1.0625rem] text-ink-soft;
@@ -390,7 +419,7 @@
     margin-top: 1.1em;
   }
   .texte-long h2 {
-    @apply mt-12 text-[1.75rem] font-bold;
+    @apply mt-12 text-[1.85rem];
   }
   .texte-long h3 {
     @apply mt-9 text-[1.35rem] font-semibold;
@@ -469,10 +498,16 @@
   }
 }
 
-/* Back-office : un outil de travail sobre. Angles serrés, boutons compacts, pas de pilules. */
+/* Back-office : un outil de travail sobre. Angles serrés, boutons compacts, pas de pilules, pas de serif. */
 .espace-admin {
   --radius-card: 0.5rem;
   --radius-panel: 0.75rem;
+  --font-display: var(--font-sans);
+  --font-quote: var(--font-sans);
+}
+.espace-admin :is(h1, h2) {
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 .espace-admin .btn {
   min-height: 2.5rem;
@@ -585,15 +620,15 @@
   float: left;
   margin: 0.08em 0.12em -0.1em 0;
   font-family: var(--font-display);
-  font-size: 3.2em;
-  font-weight: 700;
-  line-height: 0.85;
+  font-size: 3.4em;
+  font-weight: 400;
+  line-height: 0.82;
   color: var(--accent);
 }
 .lecture-belle h2 {
   margin-top: 2.2em;
-  font-size: 1.4em;
-  line-height: 1.2;
+  font-size: 1.55em;
+  line-height: 1.15;
   scroll-margin-top: calc(var(--hauteur-entete) + 1.5rem);
 }
 .lecture-belle h3 {

@@ -88,7 +88,7 @@ export default function MentionsLegales() {
             {EQUIPE.map((m, i) => (
               <li key={m.role} className={`flex flex-col gap-1.5 border-b border-line py-5 md:border-b-0 ${i > 0 ? 'md:border-l md:pl-6' : ''} ${i < EQUIPE.length - 1 ? 'md:pr-6' : ''}`}>
                 <p className="text-[0.92rem] font-semibold text-ink-soft">{m.role}</p>
-                <p className="font-display text-[1.0625rem] font-semibold">
+                <p className="font-display text-[1.0625rem]">
                   <ACompleter valeur={m.nom} />
                 </p>
                 <p className="text-[0.95rem] text-ink-soft">

@@ -92,12 +92,12 @@ function EnBref() {
   ];
   const { fond, encre } = PAPIERS.peche;
   return (
-    <NoteEpinglee as="div" fond={fond} encre={encre} rang={1} className="mx-auto mt-3 max-w-[420px] px-6 pt-9 pb-6 lg:mt-0 lg:mr-0">
+    <NoteEpinglee as="div" fond={fond} encre={encre} className="mx-auto mt-3 max-w-[420px] p-6 lg:mt-0 lg:mr-0">
       <p className="text-[0.92rem] font-semibold opacity-70">À retenir, si tu ne lis que ça</p>
       <ol className="mt-3 grid gap-3">
         {gestes.map(({ titre, texte }) => (
           <li key={titre}>
-            <strong className="block font-display text-[1.3rem] leading-tight font-semibold">{titre}.</strong>
+            <strong className="block font-display text-[1.3rem] leading-tight">{titre}.</strong>
             <span className="opacity-80">{texte}</span>
           </li>
         ))}
@@ -118,7 +118,7 @@ function Signes() {
         <ul className="border-b border-line lg:col-span-7">
           {SIGNES.map(({ titre, texte, citations }) => (
             <li key={titre} className="grid gap-1 border-t border-line py-4 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-8 sm:py-5">
-              <p className="font-display text-[1.0625rem] leading-snug font-semibold sm:text-[1.1rem]">{titre}</p>
+              <p className="font-display text-[1.0625rem] leading-snug sm:text-[1.1rem]">{titre}</p>
               {citations ? (
                 <p className="grid gap-0.5 font-quote text-[1.3rem] leading-snug text-ink">
                   {citations.map((c) => (
@@ -132,7 +132,7 @@ function Signes() {
           ))}
         </ul>
         <aside className="h-fit rounded-(--radius-panel) bg-clay-tint p-6 sm:p-8 lg:sticky lg:top-[calc(var(--hauteur-entete)+2rem)] lg:col-span-5" aria-labelledby="mourir-titre">
-          <p id="mourir-titre" className="font-display text-[1.3rem] leading-tight font-semibold">
+          <p id="mourir-titre" className="font-display text-[1.3rem] leading-tight">
             Il ou elle parle de mourir&nbsp;?
           </p>
           <p className="mt-2">Même sur le ton de la blague, prends‑le au sérieux. N’attends pas de voir si ça passe.</p>
@@ -241,10 +241,10 @@ function Alerter() {
           </p>
         </div>
         <div className="grid content-start gap-3 lg:col-span-5">
-          <p className="font-display text-[1.15rem] font-semibold text-white">En danger immédiat, appelle :</p>
+          <p className="font-display text-[1.15rem] text-white">En danger immédiat, appelle :</p>
           {SECOURS.filter((s) => s.numero).map((s) => (
             <a key={s.numero} href={`tel:${s.numero}`} className="flex items-center gap-5 rounded-2xl bg-clay px-5 py-3 text-on-clay transition-transform active:scale-[0.98] sm:px-6">
-              <span className="font-display text-[2.3rem] leading-none font-semibold tracking-tight">{s.numero}</span>
+              <span className="font-display text-[2.3rem] leading-none tracking-tight">{s.numero}</span>
               <span className="grow font-semibold">{s.nom}</span>
               <Phone size={20} aria-hidden="true" />
             </a>
@@ -271,8 +271,8 @@ function PrendreSoinDeToi() {
       <p className="intro-section mt-2">Aider quelqu’un qui va mal, c’est beau, et c’est lourd. Tu comptes aussi.</p>
       <ul className="mt-10 grid items-start gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
         {POUR_TOI.map(({ titre, texte }, i) => (
-          <NoteEpinglee key={titre} as="li" fond={papiers[i].fond} encre={papiers[i].encre} rang={i} className="px-6 pt-9 pb-6">
-            <p className="font-display text-[1.15rem] leading-tight font-semibold">{titre}</p>
+          <NoteEpinglee key={titre} as="li" fond={papiers[i].fond} encre={papiers[i].encre} className="p-6">
+            <p className="font-display text-[1.15rem] leading-tight">{titre}</p>
             <p className="mt-2 opacity-80">{texte}</p>
           </NoteEpinglee>
         ))}

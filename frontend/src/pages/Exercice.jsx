@@ -62,7 +62,7 @@ function Explications({ exercice, sombre }) {
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className={`flex size-11 items-center justify-center rounded-full font-display text-[1.25rem] font-semibold transition-colors ${sombre ? 'bg-white/10 text-white hover:bg-white/18' : 'bg-surface-2 text-ink hover:bg-line'}`}
+        className={`flex size-11 items-center justify-center rounded-full font-display text-[1.25rem] transition-colors ${sombre ? 'bg-white/10 text-white hover:bg-white/18' : 'bg-surface-2 text-ink hover:bg-line'}`}
         aria-label="Comment ça marche ?"
         title="Comment ça marche ?"
       >

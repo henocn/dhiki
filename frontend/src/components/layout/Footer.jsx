@@ -26,7 +26,7 @@ export default function Footer() {
           ['Tes droits', NAV_LEGALE],
         ].map(([titre, liens]) => (
           <div key={titre}>
-            <p className="mb-4 font-display text-[1.05rem] font-semibold text-white">{titre}</p>
+            <p className="mb-4 font-display text-[1.05rem] text-white">{titre}</p>
             <ul className="grid gap-2.5">
               {liens.map((l) => (
                 <li key={l.to}>

@@ -1,13 +1,14 @@
-import { ArrowLeft, ArrowRight, Clock, Headphones, HeartHandshake, Pause, Play, Square } from 'lucide-react';
+import { ArrowLeft, Clock, Headphones, HeartHandshake, Pause, Play, Square } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useLectureVocale } from '../components/contenus/useLectureVocale.js';
 import Embleme from '../components/illustrations/Emblemes.jsx';
 import Tissage from '../components/illustrations/Tissage.jsx';
-import { BoutonFavori, CarteOutil, Chargement, EtatErreur } from '../components/ui.jsx';
+import { BoutonFavori, Chargement, EtatErreur, LienSuite, LigneOutil } from '../components/ui.jsx';
 import { api, useApi } from '../lib/api.js';
 import { creerMagasin } from '../lib/local.js';
 import { themeDe } from '../lib/themes.js';
+import { typo } from '../lib/utils.js';
 
 // Articles marqués « Ça m'a aidé » sur cet appareil (un vote par article et par appareil).
 const utilesLocaux = creerMagasin('dhiki_utiles', []);
@@ -80,9 +81,9 @@ function PageArticle({ slug }) {
                 {article.rubrique.nom}
               </Link>
               <h1 className="titre-page mt-2 max-w-[22ch]" style={{ color: t.encre }}>
-                {article.titre}
+                {typo(article.titre)}
               </h1>
-              {descriptionVisible && <p className="mt-4 max-w-[56ch] text-[1.0625rem] leading-relaxed opacity-85">{article.description}</p>}
+              {descriptionVisible && <p className="mt-4 max-w-[56ch] text-[1.0625rem] leading-relaxed opacity-85">{typo(article.description)}</p>}
               <p className="mt-5 flex items-center gap-2 text-[0.92rem] font-semibold opacity-75">
                 <Clock size={16} aria-hidden="true" />
                 {article.dureeLectureMin ? `${article.dureeLectureMin} min de lecture` : 'Lecture courte'}
@@ -351,20 +352,19 @@ function LaSuite({ article }) {
       {error && <EtatErreur error={error} onRetry={reload} />}
 
       {exercices.length > 0 && (
-        <section aria-labelledby="pratique-titre">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-4">
-            <h2 id="pratique-titre" className="text-[clamp(1.3rem,2vw,1.6rem)] font-semibold">
-              Quelques exercices
+        <section className="grid gap-x-12 gap-y-4 lg:grid-cols-12" aria-labelledby="pratique-titre">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1 lg:col-span-4 lg:block">
+            <h2 id="pratique-titre" className="titre-section">
+              À essayer
             </h2>
-            <Link to="/outils" className="lien inline-flex min-h-11 items-center gap-1.5">
+            <LienSuite to="/outils" className="lg:mt-3">
               Tous les outils
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            </LienSuite>
           </div>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="border-b border-line lg:col-span-8">
             {exercices.map((e) => (
               <li key={e.slug}>
-                <CarteOutil exercice={e} petite />
+                <LigneOutil exercice={e} />
               </li>
             ))}
           </ul>

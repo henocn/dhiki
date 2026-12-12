@@ -2,17 +2,20 @@ import { HUMEURS } from '../../lib/meteo.js';
 import MeteoIcone from '../illustrations/Meteo.jsx';
 
 /*
- * Les neuf météos intérieures sous forme de tuiles à choisir (vocabulaire partagé de lib/meteo.js).
- * taille « grande » : parcours Faire le point ; « compacte » : fin d'exercice, Mon espace (etroit = 3 colonnes partout).
+ * Les neuf météos intérieures, comme des perles sur un fil (vocabulaire partagé de lib/meteo.js).
+ * taille « grande » : parcours Faire le point (trois rangs) ; « normale » : accueil ; « compacte » : fin d'exercice, Mon espace.
+ * Sur grand écran, « normale » et « compacte » tiennent sur un seul fil ; sur mobile, trois rangs de trois.
  */
-export default function ChoixMeteo({ valeur, onChoisir, taille = 'compacte', etroit = false, libelle = 'Ta météo intérieure', className = '', desactive = false }) {
-  const grande = taille === 'grande';
+const TAILLES = {
+  grande: { grille: 'grid-cols-3 gap-y-8 [--perle:72px] sm:gap-y-10 sm:[--perle:88px]', icone: 44, texte: 'text-[1rem] sm:text-[1.05rem]' },
+  normale: { grille: 'grid-cols-3 gap-y-6 [--perle:62px] lg:grid-cols-9', icone: 34, texte: 'text-[0.92rem]' },
+  compacte: { grille: 'grid-cols-3 gap-y-5 [--perle:54px] lg:grid-cols-9', icone: 30, texte: 'text-[0.86rem]' },
+};
+
+export default function ChoixMeteo({ valeur, onChoisir, taille = 'compacte', libelle = 'Ta météo intérieure', className = '', desactive = false }) {
+  const t = TAILLES[taille] ?? TAILLES.compacte;
   return (
-    <div
-      role="radiogroup"
-      aria-label={libelle}
-      className={`grid grid-cols-3 ${grande ? 'gap-3 sm:gap-4' : etroit ? 'gap-2' : 'gap-2 sm:grid-cols-9'} ${className}`}
-    >
+    <div role="radiogroup" aria-label={libelle} className={`grid ${t.grille} ${className}`}>
       {HUMEURS.map((h) => {
         const choisi = valeur === h.id;
         return (
@@ -23,18 +26,19 @@ export default function ChoixMeteo({ valeur, onChoisir, taille = 'compacte', etr
             aria-checked={choisi}
             disabled={desactive}
             onClick={() => onChoisir(h.id)}
-            className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border text-center transition-[transform,border-color,background-color,box-shadow] duration-200 ease-(--ease-out) active:scale-[0.96] disabled:cursor-default ${
-              grande ? 'min-h-[118px] gap-2.5 p-3 sm:min-h-[148px]' : 'min-h-[92px] gap-1.5 p-2'
-            } ${choisi ? 'border-ink bg-surface shadow-lift' : 'border-line bg-surface hover:border-ink-soft'}`}
+            className={`group relative flex cursor-pointer flex-col items-center gap-2.5 px-1 text-center transition-opacity duration-300 before:absolute before:inset-x-0 before:top-[calc(var(--perle)/2)] before:h-px before:bg-ink/15 disabled:cursor-default ${
+              valeur && !choisi ? 'opacity-50 hover:opacity-100' : ''
+            }`}
           >
-            {choisi && <span className="absolute inset-x-5 bottom-0 h-1 rounded-t-full" style={{ background: h.couleur }} aria-hidden="true" />}
-            {/* Pastille claire derrière l'icône : les couleurs sombres (« Sans espoir ») restent lisibles la nuit. */}
+            {/* La perle reste claire la nuit : les icônes sombres (« Sans espoir ») y restent lisibles. */}
             <span
-              className={`flex items-center justify-center rounded-full bg-surface-2 transition-transform duration-300 ease-(--ease-out) nuit:bg-ink/90 ${grande ? 'size-16' : 'size-11'} ${choisi ? 'scale-110' : 'group-hover:scale-105'}`}
+              className={`relative flex size-(--perle) items-center justify-center rounded-full bg-paper transition-[box-shadow,transform] duration-300 ease-(--ease-out) group-active:scale-[0.94] nuit:bg-[#e9e5d8] ${
+                choisi ? 'shadow-[inset_0_0_0_1.5px_var(--ink),0_0_0_4px_var(--paper)] nuit:shadow-[0_0_0_2px_var(--gold)]' : 'group-hover:-translate-y-0.5 group-hover:shadow-[inset_0_0_0_1px_var(--line)]'
+              }`}
             >
-              <MeteoIcone icone={h.icone} couleur={h.couleur} taille={grande ? 44 : 30} />
+              <MeteoIcone icone={h.icone} couleur={h.couleur} taille={t.icone} />
             </span>
-            <span className={`leading-tight font-semibold ${grande ? 'text-[1rem] sm:text-[1.05rem]' : 'text-[0.82rem]'}`}>{h.libelle}</span>
+            <span className={`leading-tight whitespace-nowrap transition-colors ${t.texte} ${choisi ? 'font-semibold text-ink' : 'font-medium text-ink-soft group-hover:text-ink'}`}>{h.libelle}</span>
           </button>
         );
       })}

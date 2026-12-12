@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import BandeTissee from '../components/parcours/BandeTissee.jsx';
 import { ListeReponses, NavEtapes, texteDepuis, TitreEtape } from './commun.jsx';
+import { typo } from '../lib/utils.js';
 
 /*
  * Journal guidé (gratitude, émotions, relations) : une question par écran (config.questions).
@@ -48,7 +49,7 @@ export default function Journal({ exercice, selecteur, onTerminer }) {
 
       <div key={etape} className="grid animate-fondu gap-6">
         <TitreEtape cle={etape}>
-          <label htmlFor={idChamp}>{q.question}</label>
+          <label htmlFor={idChamp}>{typo(q.question)}</label>
         </TitreEtape>
         <textarea
           id={idChamp}

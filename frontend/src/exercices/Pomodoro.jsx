@@ -139,7 +139,7 @@ export default function Pomodoro({ onTerminer }) {
             {mode === 'pause' && <Coffee size={18} aria-hidden="true" />}
             {mode === 'travail' ? 'Concentration' : 'Pause'}
           </span>
-          <span className="font-display text-[clamp(3.6rem,13vw,5.6rem)] leading-none font-semibold text-white tabular-nums" role="timer" aria-label={`Temps restant : ${formaterDuree(restant)}`}>
+          <span className="font-display text-[clamp(3.6rem,13vw,5.6rem)] leading-none text-white tabular-nums" role="timer" aria-label={`Temps restant : ${formaterDuree(restant)}`}>
             {formaterDuree(restant)}
           </span>
           <span className="text-[0.95rem] text-white/55">{actif ? 'En cours' : demarre ? 'En pause' : 'Prêt·e'}</span>

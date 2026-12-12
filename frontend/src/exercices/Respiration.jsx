@@ -135,7 +135,7 @@ export default function Respiration({ exercice, selecteur, onTerminer }) {
   return (
     <div className="grid justify-items-center gap-8 text-center">
       <div className="grid gap-2">
-        <h2 className="text-[clamp(1.5rem,3.4vw,2.1rem)] font-semibold text-white">{exercice.titre}</h2>
+        <h2 className="text-[clamp(1.5rem,3.4vw,2.1rem)] text-white">{exercice.titre}</h2>
         {!demarre && selecteur ? <div className="mt-2">{selecteur}</div> : libelle && <p className="text-white/65">{libelle}</p>}
       </div>
 
@@ -162,8 +162,8 @@ export default function Respiration({ exercice, selecteur, onTerminer }) {
         {/* Consigne et compte à rebours, posés dans le ciel */}
         {demarre && (
         <div className="absolute top-[7%] left-[6%] flex flex-col items-start text-left text-white [text-shadow:0_2px_18px_rgb(0_0_0/0.45)]" aria-hidden="true">
-          <span className="font-display text-[clamp(1.3rem,3.6vw,1.9rem)] font-semibold">{phase ? phase.label : 'Installe-toi'}</span>
-          <span className="font-display text-[clamp(3rem,9vw,4.6rem)] leading-none font-semibold tabular-nums">{Math.max(1, Math.ceil(etat.restant))}</span>
+          <span className="font-display text-[clamp(1.3rem,3.6vw,1.9rem)]">{phase ? phase.label : 'Installe-toi'}</span>
+          <span className="font-display text-[clamp(3rem,9vw,4.6rem)] leading-none tabular-nums">{Math.max(1, Math.ceil(etat.restant))}</span>
           {!actif && <span className="mt-1 rounded-full bg-black/25 px-3 py-0.5 text-[0.9rem] font-semibold">En pause</span>}
         </div>
         )}

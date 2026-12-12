@@ -106,7 +106,7 @@ async function lireFlux(reponse, surEvenement) {
 function CarteSoutien({ niveau, onParler }) {
   return (
     <div role="alert" className="animate-lever rounded-[var(--radius-card)] border border-clay/25 bg-clay-tint p-4 text-ink">
-      <p className="font-display text-[1.05rem] font-semibold leading-snug">
+      <p className="font-display text-[1.05rem] leading-snug">
         {niveau === 'protection' ? 'Si quelqu’un te fait du mal, ce n’est jamais ta faute.' : 'Ce que tu vis compte. Tu n’as pas à porter ça seul·e.'}
       </p>
       <p className="mt-1 text-[0.92rem] text-ink-soft">
@@ -322,7 +322,7 @@ export default function Assistant() {
             </div>
             <DhikiTete taille={42} />
             <div className="min-w-0 flex-1">
-              <h2 id={idTitre} className="font-display text-[1.08rem] font-semibold leading-tight text-white">
+              <h2 id={idTitre} className="font-display text-[1.08rem] leading-tight text-white">
                 Dhiki <span className="ml-1 rounded-full bg-white/15 px-2 py-0.5 align-middle text-[0.68rem] font-semibold tracking-wide">IA</span>
               </h2>
               <p className="truncate text-[0.8rem] text-white/70">{guide ? 'Je t’oriente sur le site' : 'Un espace pour vider ton sac'}</p>
@@ -347,7 +347,7 @@ export default function Assistant() {
                   <DhikiEnPied hauteur={165} />
                 </div>
                 <p className="text-[0.98rem] leading-relaxed text-ink">
-                  Bonjour 👋 Je ne peux pas discuter pour le moment, mais je peux t’emmener au bon endroit. Qu’est-ce qui t’aiderait ?
+                  Bonjour. Je ne peux pas discuter pour le moment, mais je peux t’emmener au bon endroit. Qu’est-ce qui t’aiderait ?
                 </p>
                 <ul className="space-y-2">
                   {PISTES.map(({ to, libelle, detail, icone: Icone }) => (
@@ -373,7 +373,7 @@ export default function Assistant() {
                 <div className="mb-3 flex justify-center pt-2">
                   <DhikiEnPied hauteur={185} />
                 </div>
-                <p className="font-display text-[1.35rem] font-semibold leading-tight text-ink">Salut, moi c’est Dhiki.</p>
+                <p className="font-display text-[1.35rem] leading-tight text-ink">Salut, moi c’est Dhiki.</p>
                 <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">
                   Tu peux m’écrire ce qui te pèse, comme à un·e ami·e. Je t’écoute, je t’aide à y voir plus clair et je te montre ce qui peut t’aider sur le site.
                 </p>

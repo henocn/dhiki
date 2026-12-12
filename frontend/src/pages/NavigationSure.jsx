@@ -66,7 +66,7 @@ export default function NavigationSure() {
 function Quitter() {
   return (
     <div className="rounded-(--radius-panel) bg-indigo-deep p-6 text-white sm:p-8">
-      <p className="font-display text-[1.3rem] leading-tight font-semibold text-white">Quelqu’un arrive&nbsp;? Quitte en une seconde.</p>
+      <p className="font-display text-[1.3rem] leading-tight text-white">Quelqu’un arrive&nbsp;? Quitte en une seconde.</p>
       <p className="mt-2.5 text-white/75">
         Le bouton « Quitter ce site », ici et sur la page Aide, remplace aussitôt Dhiki par une page de météo. Le raccourci clavier marche sur toutes les pages. Dhiki ne reste pas derrière le bouton « retour ».
       </p>

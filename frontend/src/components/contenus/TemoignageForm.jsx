@@ -72,7 +72,7 @@ export default function TemoignageForm({ rubriqueSlug, rubriqueNom }) {
   if (etat.envoye) {
     return (
       <div className="grid justify-items-start gap-3 rounded-(--radius-panel) bg-palm-tint p-7 sm:p-10" role="status">
-        <p className="font-display text-[1.7rem] leading-tight font-semibold">Merci. Ton témoignage est bien arrivé.</p>
+        <p className="font-display text-[1.7rem] leading-tight">Merci. Ton témoignage est bien arrivé.</p>
         <p className="max-w-[52ch] text-ink-soft">
           L’équipe va le relire avant de le publier dans « {rubriqueNom} ». Cela prend en général quelques jours. Si un détail pouvait te faire reconnaître, il sera retiré.
         </p>
@@ -91,12 +91,12 @@ export default function TemoignageForm({ rubriqueSlug, rubriqueNom }) {
 
   if (!ouvert) {
     return (
-      <div className="flex flex-col items-start gap-5 rounded-[6px] border-2 border-dashed border-line p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+      <div className="flex flex-col items-start gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-display text-[1.45rem] font-semibold">Toi aussi, tu es passé·e par là&nbsp;?</p>
-          <p className="mt-1 max-w-[52ch] text-ink-soft">Il reste une place sur le mur. Tes mots peuvent aider quelqu’un : anonyme, relu par l’équipe avant publication, 5 minutes environ.</p>
+          <p className="font-display text-[1.6rem] leading-tight tracking-[-0.012em]">Toi aussi, tu es passé·e par là&nbsp;?</p>
+          <p className="mt-1 max-w-[52ch] text-ink-soft">Tes mots peuvent aider quelqu’un. Anonyme, relu par l’équipe avant publication.</p>
         </div>
-        <button type="button" className="btn btn-indigo shrink-0" onClick={ouvrir} aria-expanded="false" aria-controls={`${id}-form`}>
+        <button type="button" className="btn btn-contour shrink-0" onClick={ouvrir} aria-expanded="false" aria-controls={`${id}-form`}>
           <PenLine size={18} aria-hidden="true" />
           Partager mon expérience
         </button>
@@ -108,7 +108,7 @@ export default function TemoignageForm({ rubriqueSlug, rubriqueNom }) {
     <form id={`${id}-form`} onSubmit={envoyer} noValidate className="carte grid gap-6 p-6 sm:p-9 lg:grid-cols-[1fr_300px] lg:gap-12">
       <div className="grid gap-5">
         <div>
-          <h3 className="text-[1.6rem] font-semibold">Ton témoignage</h3>
+          <h3 className="font-display text-[1.7rem] font-normal tracking-[-0.012em]">Ton témoignage</h3>
           <p className="mt-1 text-ink-soft">Raconte ce que tu as vécu et, si tu veux, ce qui t’a aidé. Pas besoin d’être bien écrit.</p>
         </div>
 
@@ -178,11 +178,11 @@ export default function TemoignageForm({ rubriqueSlug, rubriqueNom }) {
       </div>
 
       <aside className="h-fit lg:border-l lg:border-line lg:pl-10" aria-label="Ce qui se passe ensuite">
-        <p className="font-display text-[1.15rem] font-semibold">Ce qui se passe ensuite</p>
+        <p className="font-display text-[1.15rem]">Ce qui se passe ensuite</p>
         <ol className="mt-4 grid gap-4">
           {SUITE.map((texte, i) => (
             <li key={texte} className="grid grid-cols-[2rem_1fr] items-baseline text-[0.95rem]">
-              <span className="font-quote text-[2.2rem] leading-none text-indigo" aria-hidden="true">
+              <span className="font-display text-[1.25rem] leading-none text-ink-faint" aria-hidden="true">
                 {i + 1}
               </span>
               <span>{texte}</span>

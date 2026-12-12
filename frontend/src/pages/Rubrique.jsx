@@ -5,7 +5,7 @@ import TemoignageForm from '../components/contenus/TemoignageForm.jsx';
 import Embleme from '../components/illustrations/Emblemes.jsx';
 import Tissage from '../components/illustrations/Tissage.jsx';
 import { useUrgence } from '../components/urgence/UrgenceContext.jsx';
-import { CarteOutil, EnteteSection, EtatErreur, EtatVide, LigneArticle, NoteEpinglee } from '../components/ui.jsx';
+import { EtatErreur, EtatVide, LienSuite, LigneArticle, LigneOutil, Temoignage } from '../components/ui.jsx';
 import { useApi } from '../lib/api.js';
 import { themeDe } from '../lib/themes.js';
 import { RESPIRER_CALME } from '../lib/outils.js';
@@ -61,7 +61,7 @@ function PageRubrique({ slug }) {
           {note && <NoteSensible note={note} />}
           <Comprendre rubrique={rubrique} />
           <Exercer exercices={exercices} />
-          <Temoignages rubrique={rubrique} t={t} />
+          <Temoignages rubrique={rubrique} />
         </>
       )}
     </>
@@ -93,7 +93,7 @@ function Affiche({ rubrique, slug, t, loading }) {
                 <h1 id="theme-titre" className="titre-affiche mt-1 lg:mt-4" style={{ color: t.encre }}>
                   {rubrique.nom}
                 </h1>
-                {rubrique.accroche && <p className="mt-3 max-w-[32ch] font-quote text-[clamp(1.35rem,2.2vw,1.75rem)] leading-[1.2]">{rubrique.accroche}</p>}
+                {rubrique.accroche && <p className="mt-4 max-w-[30ch] font-quote text-[clamp(1.35rem,2.2vw,1.8rem)] leading-[1.22] italic">{rubrique.accroche}</p>}
                 {rubrique.introduction && <p className="mt-3 hidden max-w-[58ch] leading-relaxed opacity-85 sm:block">{rubrique.introduction}</p>}
               </>
             )
@@ -169,37 +169,43 @@ function Comprendre({ rubrique }) {
   );
 }
 
-// Section « S'exercer » : les outils du thème, en tuiles.
+// Section « S'exercer » : les outils du thème, en lignes.
 function Exercer({ exercices }) {
   return (
     <section id="exercices" className="conteneur section scroll-mt-24" aria-labelledby="exercices-titre">
-      <EnteteSection id="exercices-titre" titre="S’exercer" lien={{ to: '/outils', libelle: 'Tous les outils' }} />
-      <div>
-        {exercices.length === 0 ? (
-          <EtatVide titre="Pas encore d’outil pour ce thème." texte="D’autres outils peuvent t’aider dès maintenant.">
-            <Link to="/outils" className="btn btn-indigo">
-              Voir tous les outils
-            </Link>
-          </EtatVide>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {exercices.map((e) => (
-              <li key={e.slug}>
-                <CarteOutil exercice={e} petite />
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className="grid gap-5 lg:grid-cols-12 lg:gap-12">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1 lg:col-span-4 lg:block">
+          <h2 id="exercices-titre" className="titre-section">
+            S’exercer
+          </h2>
+          <LienSuite to="/outils" className="lg:mt-3">
+            Tous les outils
+          </LienSuite>
+        </div>
+        <div className="lg:col-span-8">
+          {exercices.length === 0 ? (
+            <EtatVide titre="Pas encore d’outil pour ce thème." texte="D’autres outils peuvent t’aider dès maintenant.">
+              <Link to="/outils" className="btn btn-indigo">
+                Voir tous les outils
+              </Link>
+            </EtatVide>
+          ) : (
+            <ul className="border-b border-line">
+              {exercices.map((e) => (
+                <li key={e.slug}>
+                  <LigneOutil exercice={e} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </section>
   );
 }
 
-// Papier neutre qui alterne avec celui du thème sur le mur des témoignages.
-const PAPIER_NEUTRE = { fond: '#fffaf0', encre: '#161a2e' };
-
-// Section « Témoignages » : des paroles de jeunes épinglées au mur, puis le formulaire pour partager la sienne.
-function Temoignages({ rubrique, t }) {
+// Section « Témoignages » : des paroles de jeunes, puis le formulaire pour partager la sienne.
+function Temoignages({ rubrique }) {
   const liste = rubrique.temoignages;
   return (
     <section id="temoignages" className="conteneur scroll-mt-24" aria-labelledby="temoignages-titre">
@@ -207,16 +213,10 @@ function Temoignages({ rubrique, t }) {
         Ils et elles en parlent
       </h2>
       {liste.length > 0 ? (
-        <div className="mt-10 grid items-start gap-x-7 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {liste.map((tm, i) => {
-            const papier = i % 2 ? PAPIER_NEUTRE : { fond: t.teinte, encre: t.encre };
-            return (
-              <NoteEpinglee key={i} fond={papier.fond} encre={papier.encre} rang={i}>
-                <blockquote className="font-quote text-[clamp(1.35rem,2vw,1.6rem)] leading-[1.25]">« {tm.citation} »</blockquote>
-                {tm.auteurLibelle && <figcaption className="mt-5 text-[0.92rem] font-semibold opacity-80">{tm.auteurLibelle}</figcaption>}
-              </NoteEpinglee>
-            );
-          })}
+        <div className="mt-8 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+          {liste.map((tm, i) => (
+            <Temoignage key={i} temoignage={tm} slug={rubrique.slug} className="border-t border-line py-7" />
+          ))}
         </div>
       ) : (
         <p className="mt-6 max-w-[58ch] text-ink-soft">Personne n’a encore partagé son expérience ici. Ton témoignage pourrait être le premier, et aider quelqu’un qui se sent seul·e.</p>

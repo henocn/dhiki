@@ -1,10 +1,10 @@
-import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { MYTHES } from '../../content/mythes.js';
-import { Motif } from '../../components/illustrations/Tissage.jsx';
+import { FilKente } from '../../components/ui.jsx';
 
 /*
- * « Mythe ou réalité ? » : une idée reçue à la fois. On choisit, la carte se retourne, on comprend.
+ * « Mythe ou réalité ? » : une idée reçue à la fois, en grand. On choisit, la réponse vient se poser dessous.
  * Pas de score, pas de mauvaise réponse humiliante : juste une explication.
  */
 export default function MytheRealite() {
@@ -13,6 +13,7 @@ export default function MytheRealite() {
   const carte = MYTHES[index];
   const revele = choix !== null;
   const juste = choix === carte.reponse;
+  const derniere = index === MYTHES.length - 1;
 
   // Passe à l'idée reçue suivante (boucle à la fin).
   function suivante() {
@@ -21,73 +22,58 @@ export default function MytheRealite() {
   }
 
   return (
-    <section className="section bg-gold text-[#161a2e]" aria-labelledby="mythes-titre">
-      <div className="conteneur grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <div>
-          <h2 id="mythes-titre" className="titre-section" style={{ color: '#161a2e' }}>
-            Mythe ou réalité&nbsp;?
-          </h2>
-          <p className="mt-3 max-w-[40ch] text-[1.0625rem] text-[#3a2a08]">Ce qu’on entend sur la santé mentale, une phrase à la fois.</p>
-          <div className="mt-6 flex gap-1.5" aria-hidden="true">
-            {MYTHES.map((_, i) => (
-              <span key={i} className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-8 bg-[#161a2e]' : 'w-2 bg-[#161a2e]/25'}`} />
+    <section className="section bg-surface-2" aria-labelledby="mythes-titre">
+      <div className="conteneur">
+        <div className="mx-auto grid max-w-[860px] justify-items-center text-center">
+          <p className="flex items-center gap-3 text-[0.98rem] text-ink-soft">
+            <span id="mythes-titre" role="heading" aria-level="2" className="font-semibold text-ink">
+              Mythe ou réalité&nbsp;?
+            </span>
+            <span aria-label={`Idée reçue ${index + 1} sur ${MYTHES.length}`}>
+              {index + 1} sur {MYTHES.length}
+            </span>
+          </p>
+          <FilKente className="mt-4 w-14" />
+
+          <p key={index} className="mt-8 animate-fondu font-quote text-[clamp(1.9rem,4.4vw,3.4rem)] leading-[1.12] tracking-[-0.02em] text-balance text-ink italic">
+            «&nbsp;{carte.affirmation}&nbsp;»
+          </p>
+
+          <div className="mt-8 flex gap-3" role="group" aria-label="Ta réponse">
+            {[
+              ['mythe', 'Mythe'],
+              ['realite', 'Réalité'],
+            ].map(([valeur, libelle]) => (
+              <button
+                key={valeur}
+                type="button"
+                aria-pressed={choix === valeur}
+                aria-disabled={revele}
+                onClick={() => !revele && setChoix(valeur)}
+                className={`btn min-w-[8.5rem] ${choix === valeur ? 'bg-ink text-paper' : 'btn-contour'} ${revele ? 'pointer-events-none' : ''} ${revele && choix !== valeur ? 'opacity-35' : ''}`}
+              >
+                {libelle}
+              </button>
             ))}
           </div>
-        </div>
 
-        <div className="[perspective:1400px]">
-          <div
-            className="relative min-h-[340px] transition-transform duration-700 ease-(--ease-out) [transform-style:preserve-3d] motion-reduce:transition-none sm:min-h-[290px]"
-            style={{ transform: revele ? 'rotateY(180deg)' : 'none' }}
-          >
-            {/* Recto : l'affirmation */}
-            <div className="absolute inset-0 flex flex-col justify-between rounded-(--radius-panel) bg-[#161a2e] p-7 text-white shadow-lift [backface-visibility:hidden] sm:p-9" aria-hidden={revele}>
-              <div className="flex items-center justify-between">
-                <span className="text-[0.92rem] font-semibold text-white/60">
-                  {index + 1} / {MYTHES.length}
-                </span>
-                <svg viewBox="0 0 64 16" className="h-4 w-16" aria-hidden="true">
-                  {['damier', 'losange', 'bandesH', 'chevrons'].map((m, i) => (
-                    <g key={m} transform={`translate(${i * 16} 0)`}>
-                      <Motif type={m} s={14} fond={i % 2 ? '#f2b33d' : '#2b3990'} trame={i % 2 ? '#2b3990' : '#7cc8bc'} />
-                    </g>
-                  ))}
-                </svg>
-              </div>
-              <p className="my-6 font-quote text-[clamp(1.7rem,3.2vw,2.3rem)] leading-[1.15]">« {carte.affirmation} »</p>
-              <div className="grid grid-cols-2 gap-3">
-                <button type="button" className="btn bg-white text-[#161a2e] hover:bg-white/90" onClick={() => setChoix('mythe')} tabIndex={revele ? -1 : 0}>
-                  Mythe
-                </button>
-                <button type="button" className="btn btn-gold" onClick={() => setChoix('realite')} tabIndex={revele ? -1 : 0}>
-                  Réalité
-                </button>
-              </div>
-            </div>
-
-            {/* Verso : la réponse expliquée */}
-            <div
-              className="absolute inset-0 flex flex-col justify-between rounded-(--radius-panel) bg-surface p-7 text-ink shadow-lift [backface-visibility:hidden] [transform:rotateY(180deg)] sm:p-9"
-              aria-hidden={!revele}
-              aria-live="polite"
-            >
-              <div>
-                <p className="flex items-center gap-2 font-display text-[1.4rem] font-semibold">
-                  <span className={`flex size-9 items-center justify-center rounded-full ${carte.reponse === 'realite' ? 'bg-palm text-white' : 'bg-clay text-white'}`}>
-                    {carte.reponse === 'realite' ? <Check size={20} aria-hidden="true" /> : <X size={20} aria-hidden="true" />}
-                  </span>
-                  {carte.reponse === 'realite' ? 'Réalité.' : 'C’est un mythe.'}
-                </p>
-                <p className="mt-2 text-[0.98rem] text-ink-soft">{revele && (juste ? 'Tu avais vu juste.' : 'Beaucoup de gens le pensent aussi.')}</p>
-                <p className="mt-4 text-[1.0625rem] leading-relaxed">{carte.explication}</p>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" className="btn btn-indigo" onClick={suivante} tabIndex={revele ? 0 : -1}>
-                  {index === MYTHES.length - 1 ? <RotateCcw size={18} aria-hidden="true" /> : null}
-                  {index === MYTHES.length - 1 ? 'Recommencer' : 'Idée reçue suivante'}
-                  {index < MYTHES.length - 1 && <ArrowRight size={18} aria-hidden="true" />}
-                </button>
-              </div>
+          {/* La réponse se déplie sous la phrase, sans rien remplacer */}
+          <div className={`grid w-full transition-[grid-template-rows] duration-700 ease-(--ease-out) motion-reduce:transition-none ${revele ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`} aria-live="polite">
+            <div className="overflow-hidden">
+              {revele && (
+                <div className="grid animate-fondu justify-items-center pt-9">
+                  <p className="font-display text-[1.5rem] leading-tight">
+                    <span className={carte.reponse === 'realite' ? 'text-palm' : 'text-clay'}>{carte.reponse === 'realite' ? 'C’est une réalité.' : 'C’est un mythe.'}</span>{' '}
+                    <span className="text-ink-soft">{juste ? 'Tu avais vu juste.' : 'Beaucoup de gens le pensent aussi.'}</span>
+                  </p>
+                  <p className="mt-3 max-w-[58ch] text-[1.0625rem] leading-relaxed text-ink">{carte.explication}</p>
+                  <button type="button" className="group mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-ink underline decoration-ink/25 decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink" onClick={suivante}>
+                    {derniere && <RotateCcw size={17} aria-hidden="true" />}
+                    {derniere ? 'Recommencer' : 'Idée reçue suivante'}
+                    {!derniere && <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

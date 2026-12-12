@@ -73,13 +73,13 @@ function Secours() {
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:pt-2">
-            <p className="font-display text-[1.2rem] leading-snug font-semibold text-white">Ta vie ou celle de quelqu’un est en danger maintenant&nbsp;?</p>
+            <p className="font-display text-[1.2rem] leading-snug text-white">Ta vie ou celle de quelqu’un est en danger maintenant&nbsp;?</p>
             <p className="mt-1 text-white/70">Appelle tout de suite, c’est gratuit.</p>
             <ul className="mt-4 grid gap-2.5 sm:mt-5 sm:gap-3">
               {SECOURS.filter((s) => s.numero).map((s) => (
                 <li key={s.numero}>
                   <a href={tel(s.numero)} className="flex items-center gap-5 rounded-2xl bg-clay px-5 py-3.5 text-on-clay transition-transform active:scale-[0.98] sm:px-6">
-                    <span className="font-display text-[2.6rem] leading-none font-semibold tracking-tight sm:text-[3rem]">{s.numero}</span>
+                    <span className="font-display text-[2.6rem] leading-none tracking-tight sm:text-[3rem]">{s.numero}</span>
                     <span className="grow font-semibold">{s.nom}</span>
                     <Phone size={22} aria-hidden="true" />
                     <span className="sr-only">Appeler le {s.numero}</span>
@@ -162,7 +162,7 @@ function ParlerAQuelquun() {
       {ecouteJoignable && (
         <div className="mt-6 flex flex-col gap-5 rounded-(--radius-panel) bg-indigo-tint p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
-            <p className="font-display text-[1.25rem] font-semibold">{ECOUTE.nom}</p>
+            <p className="font-display text-[1.25rem]">{ECOUTE.nom}</p>
             <p className="mt-1 text-ink-soft">{ECOUTE.description}</p>
             {ECOUTE.horaires && <p className="mt-1 text-[0.95rem] font-semibold">{ECOUTE.horaires}</p>}
           </div>
@@ -254,7 +254,7 @@ function ContactsVerifies() {
                         )}
                       </div>
                       {c.telephone && (
-                        <a href={tel(c.telephone)} className="inline-flex min-h-11 items-center gap-2 font-display text-[1.2rem] font-semibold tracking-wide text-ink underline decoration-line decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink">
+                        <a href={tel(c.telephone)} className="inline-flex min-h-11 items-center gap-2 font-display text-[1.2rem] tracking-wide text-ink underline decoration-line decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink">
                           <Phone size={17} aria-hidden="true" />
                           {c.telephone}
                         </a>

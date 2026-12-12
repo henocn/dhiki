@@ -31,17 +31,17 @@ export default function MonEspace() {
 // Sans compte : le même espace, gardé sur ce téléphone, et une invitation (facultative) à le synchroniser.
 function EspaceLocal() {
   return (
-    <div className="conteneur grid gap-6 pt-10 pb-28 sm:pt-14 lg:pb-16">
+    <div className="conteneur grid gap-9 pt-10 pb-28 sm:pt-16 lg:pb-16">
       <div className="grid gap-2">
         <h1 className="titre-page">Mon espace</h1>
         <p className="max-w-[52ch] text-[1.05rem] text-ink-soft">Ton tissu, tes écrits et ce que tu gardes pour plus tard restent sur ce téléphone. Pas besoin de compte.</p>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="grid gap-6">
+      <div className="grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="grid gap-10">
           <Tissu />
           <Ecrits />
         </div>
-        <div className="grid gap-6">
+        <div className="grid gap-10">
           <Synchroniser />
           <Favoris />
         </div>
@@ -76,15 +76,15 @@ function Synchroniser() {
 // Avec un compte : deux colonnes sur ordinateur (le quotidien à gauche, le reste à droite).
 function Espace({ compte }) {
   return (
-    <div className="conteneur grid gap-6 pt-10 pb-28 sm:pt-14 lg:pb-16">
+    <div className="conteneur grid gap-9 pt-10 pb-28 sm:pt-16 lg:pb-16">
       <h1 className="titre-page">Salut {compte.pseudo}.</h1>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="grid gap-6">
+      <div className="grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="grid gap-10">
           <Tissu />
           <MesQuestions />
           <Ecrits />
         </div>
-        <div className="grid gap-6">
+        <div className="grid gap-10">
           <Favoris />
           <Compte compte={compte} />
         </div>
@@ -93,12 +93,12 @@ function Espace({ compte }) {
   );
 }
 
-// Carte commune à toutes les sections : titre, élément à droite (compteur ou lien), contenu.
+// Section commune (un fil au-dessus, pas de boîte) : titre, élément à droite (compteur ou lien), contenu.
 function Bloc({ id, titre, droite, children }) {
   return (
-    <section id={id} aria-labelledby={`${id}-titre`} className="carte grid scroll-mt-24 content-start gap-4 p-5 sm:p-6">
+    <section id={id} aria-labelledby={`${id}-titre`} className="grid scroll-mt-24 content-start gap-4 border-t border-line pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={`${id}-titre`} className="font-display text-[1.3rem] font-semibold">
+        <h2 id={`${id}-titre`} className="font-display text-[1.6rem] leading-tight tracking-[-0.014em]">
           {titre}
         </h2>
         {droite}
@@ -130,7 +130,7 @@ function Tissu() {
   return (
     <Bloc id="tissu" titre="Mon tissu" droite={jours > 0 && <span className="text-[0.92rem] text-ink-soft">{jours} jour{jours > 1 ? 's' : ''} ce mois-ci</span>}>
       {humeurDuJour && !changer ? (
-        <div className="flex items-center gap-3 rounded-xl bg-surface-2 px-4 py-3">
+        <div className="flex items-center gap-3">
           <MeteoIcone icone={humeurDuJour.icone} couleur={humeurDuJour.couleur} taille={34} />
           <p className="grow">
             <span className="text-ink-soft">Aujourd’hui&nbsp;:</span> <strong>{humeurDuJour.libelle}</strong>

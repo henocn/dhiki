@@ -111,7 +111,7 @@ export function BlocMeteo({ titre = 'Comment te sens-tu maintenant ?' }) {
         <div key={humeur.id} className="flex animate-fondu flex-col gap-5 rounded-(--radius-card) bg-surface p-5 ring-1 ring-line sm:flex-row sm:items-center sm:p-6" aria-live="polite">
           <CarreTisse humeur={humeur.id} taille={96} />
           <div className="grid grow gap-3">
-            <p className="font-display text-[1.25rem] leading-snug font-semibold">{ACCUEILS[humeur.id]}</p>
+            <p className="font-display text-[1.25rem] leading-snug">{ACCUEILS[humeur.id]}</p>
             <MonTissu entrees={entrees} jours={14} colonnes={14} taille={22} className="w-full max-w-[420px]" />
             <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.95rem] text-ink-soft">
               Ajouté à ton tissu.

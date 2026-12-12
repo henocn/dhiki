@@ -89,7 +89,7 @@ export default function Scan({ exercice, onTerminer }) {
         </p>
         <p className="sr-only" aria-live="polite">{`Zone ${zone + 1} : ${z.label}`}</p>
         <div key={zone} className="grid animate-fondu gap-4">
-          <h2 className="text-[clamp(2rem,5vw,3.2rem)] leading-[1.05] font-semibold text-white">
+          <h2 className="text-[clamp(2rem,5vw,3.2rem)] leading-[1.05] text-white">
             {z.label}
           </h2>
           <p className="max-w-[52ch] text-[1.15rem] leading-relaxed text-white/80">{z.instruction}</p>
@@ -97,7 +97,7 @@ export default function Scan({ exercice, onTerminer }) {
 
         <div className="grid max-w-[420px] gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="font-display text-[2.6rem] leading-none font-semibold text-white tabular-nums" aria-hidden="true">
+            <span className="font-display text-[2.6rem] leading-none text-white tabular-nums" aria-hidden="true">
               {restant}
               <span className="ml-1 text-[1rem] font-semibold text-white/55">s</span>
             </span>

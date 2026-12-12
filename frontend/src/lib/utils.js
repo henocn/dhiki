@@ -19,3 +19,14 @@ export function formaterMinutes(secondes) {
   const s = String(secondes % 60).padStart(2, '0');
   return `${m}:${s}`;
 }
+
+// Typographie française pour les textes courts venus de la base (titres, citations) :
+// apostrophe courbe, guillemets français, espace insécable avant ? ! : ; et à l'intérieur des guillemets.
+export function typo(texte) {
+  if (typeof texte !== 'string') return texte;
+  return texte
+    .replace(/(\p{L})'(\p{L})/gu, '$1’$2')
+    .replace(/"([^"]+)"/g, '«\u00a0$1\u00a0»')
+    .replace(/« /g, '«\u00a0')
+    .replace(/ ([?!:;»])/g, '\u00a0$1');
+}

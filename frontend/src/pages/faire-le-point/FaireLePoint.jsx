@@ -231,7 +231,7 @@ function Intensite({ valeur, couleur, onChange }) {
   return (
     <div className="mt-8 mb-12 grid max-w-[620px] gap-6">
       <p className="flex items-end gap-4" aria-hidden="true">
-        <span className="font-display text-[clamp(6rem,20vw,9.5rem)] leading-[0.8] font-semibold tabular-nums">{valeur}</span>
+        <span className="font-display text-[clamp(6rem,20vw,9.5rem)] leading-[0.8] tabular-nums">{valeur}</span>
         <span className="grid pb-2">
           <span className="text-[1.3rem] font-semibold">{motIntensite(valeur)}</span>
           <span className="text-ink-soft">sur 10</span>
@@ -330,7 +330,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
         </div>
 
         <aside className="grid content-start gap-5 self-start rounded-(--radius-panel) bg-surface p-6 shadow-soft ring-1 ring-line sm:p-8" aria-labelledby="bilan-tissu">
-          <h2 id="bilan-tissu" className="text-[1.5rem] font-semibold">
+          <h2 id="bilan-tissu" className="text-[1.5rem]">
             {tisse ? 'Ajouté à ton tissu.' : 'Garder une trace de ce jour ?'}
           </h2>
           <div className="flex items-center gap-5">
@@ -415,7 +415,7 @@ function Bilan({ rep, humeur, onRecommencer, onModifier }) {
 
       {ecrit && (
         <section className="grid gap-4" aria-labelledby="bilan-ecrit">
-          <h2 id="bilan-ecrit" className="text-[1.5rem] font-semibold">
+          <h2 id="bilan-ecrit" className="text-[1.5rem]">
             Ce que tu as écrit
           </h2>
           <p className="max-w-[65ch] rounded-(--radius-card) bg-surface-2 p-5 text-[1.05rem] whitespace-pre-line">{rep.texte.trim()}</p>
