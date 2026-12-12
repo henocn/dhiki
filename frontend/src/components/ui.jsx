@@ -414,8 +414,9 @@ const FOCUSABLES = 'a[href],button:not([disabled]),textarea,input:not([disabled]
 /*
  * Fenêtre modale accessible : focus piégé, Échap, clic sur le voile, défilement bloqué,
  * focus rendu à l'élément d'origine à la fermeture. Sur mobile, elle monte depuis le bas.
+ * `volet` : un panneau illustré à gauche du contenu, sur ordinateur seulement.
  */
-export function Modale({ ouvert, onFermer, titre, label, children, largeur = 'max-w-[560px]', ton = 'clair' }) {
+export function Modale({ ouvert, onFermer, titre, label, children, largeur = 'max-w-[560px]', ton = 'clair', volet = null }) {
   const panneau = useRef(null);
   const idTitre = useId();
 
@@ -458,19 +459,22 @@ export function Modale({ ouvert, onFermer, titre, label, children, largeur = 'ma
         aria-modal="true"
         aria-labelledby={titre ? idTitre : undefined}
         aria-label={titre ? undefined : label}
-        className={`relative max-h-[92dvh] w-full overflow-y-auto rounded-t-(--radius-panel) p-6 shadow-lift animate-lever sm:rounded-(--radius-panel) sm:p-9 ${largeur} ${tons[ton]}`}
+        className={`relative flex max-h-[92dvh] w-full overflow-hidden rounded-t-(--radius-panel) shadow-lift animate-lever sm:rounded-(--radius-panel) ${largeur} ${tons[ton]}`}
       >
-        {titre && (
-          <h2 id={idTitre} className="mb-5 pr-12 text-[1.7rem]" style={ton === 'sombre' ? { color: '#fff' } : undefined}>
-            {titre}
-          </h2>
-        )}
+        {volet && <div className="hidden w-[41%] shrink-0 md:block">{volet}</div>}
+        <div className="min-w-0 flex-1 overflow-y-auto p-6 sm:p-9">
+          {titre && (
+            <h2 id={idTitre} className="mb-5 pr-12 text-[1.7rem]" style={ton === 'sombre' ? { color: '#fff' } : undefined}>
+              {titre}
+            </h2>
+          )}
+          {children}
+        </div>
         <button type="button" onClick={onFermer} aria-label="Fermer" className={`btn-icone absolute top-4 right-4 ${ton === 'sombre' ? 'text-white hover:bg-white/10' : ''}`}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        {children}
       </div>
     </div>,
     document.body,
