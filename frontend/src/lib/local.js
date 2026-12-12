@@ -103,7 +103,7 @@ export function useEstFavori(type, slug) {
 }
 
 /* Préférences d'affichage. */
-export const preferencesLocales = creerMagasin('dhiki_preferences', { theme: null, tailleTexte: 1 });
+export const preferencesLocales = creerMagasin('dhiki_preferences', { theme: null });
 
 // Efface toutes les données Dhiki de cet appareil.
 export function toutEffacer() {

@@ -12,7 +12,7 @@ Principe : *un seul élément audacieux par écran, tout le reste est calme*.
 - **Le pagne des thèmes** : `MosaiqueThemes`, huit pièces de couleur cousues bord à bord, sans espace, chacune avec son emblème (`Emblemes.jsx`).
 - **Les perles sur un fil** : `ChoixMeteo`, les neuf météos intérieures posées sur un fil (une ligne sur ordinateur, trois rangs sur mobile). `MonTissu.jsx` : chaque jour noté devient un carré.
 - **Le grain** : le fond de page porte un bruit très léger (`--grain` dans `index.css`), pour que le papier ait une matière. Rien à faire dans les pages.
-- **La nuit, une fois par page** : sur l'accueil, « Mythe ou réalité ? » reprend le ciel de nuit de l'ouverture (dégradé indigo, quelques étoiles). Bandeau bas (`py-10`/`py-12`), phrase en Fraunces romain à taille de lecture, pas d'italique géant : l'utilisateur a jugé la version en très grand trop haute.
+- **La nuit, une fois par page** : sur l'accueil, « Mythe ou réalité ? » reprend le ciel de nuit de l'ouverture (dégradé indigo, quelques étoiles, lueur d'aube en bas à droite). Bandeau bas sur deux colonnes : à gauche le titre et un fil d'étoiles (une par idée reçue, celle du moment brille en or), à droite la phrase en Fraunces romain à taille de lecture, les deux boutons, puis la réponse qui se déplie derrière un filet or. Pas d'italique géant ni de bloc centré : l'utilisateur a jugé cette version trop haute.
 - **Le tissage** : la bande kente (`Tissage.jsx`) en bas du ciel, en tête de pied de page et sous l'affiche d'un thème. Nulle part ailleurs.
 
 ## Jetons (toujours via les utilitaires Tailwind, jamais de hex brut dans le JSX)

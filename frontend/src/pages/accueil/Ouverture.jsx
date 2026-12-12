@@ -247,10 +247,10 @@ export default function Ouverture() {
         ))}
       </div>
 
-      {/* Voile côté texte : assombrit le ciel et les cocotiers derrière le titre pour qu'il se lise bien */}
+      {/* Voile : assombrit tout l'arrière-plan (ciel, lagune, pirogue), et davantage derrière le titre, pour que le texte se lise bien */}
       <div
-        className={`pointer-events-none absolute inset-0 z-[25] transition-opacity duration-700 ${enRespiration ? 'opacity-0' : ''}`}
-        style={{ background: 'radial-gradient(ellipse 70% 65% at 22% 45%, rgba(8,10,38,0.7), rgba(8,10,38,0.35) 55%, transparent 85%), linear-gradient(rgba(8,10,38,0.18), rgba(8,10,38,0.18))' }}
+        className={`pointer-events-none absolute inset-x-0 top-0 bottom-[31px] z-[25] transition-opacity duration-700 ${enRespiration ? 'opacity-0' : ''}`}
+        style={{ background: 'radial-gradient(ellipse 75% 70% at 22% 45%, rgba(8,10,38,0.74), rgba(8,10,38,0.42) 55%, transparent 90%), linear-gradient(rgba(8,10,38,0.36), rgba(8,10,38,0.36))' }}
         aria-hidden="true"
       />
 
@@ -263,7 +263,7 @@ export default function Ouverture() {
         >
           Ici, tu peux déposer ce qui pèse.
         </h1>
-        <p className="mt-4 max-w-[52ch] animate-lever text-[clamp(0.95rem,1.15vw,1.05rem)] leading-relaxed text-white/70" style={{ animationDelay: '200ms' }}>
+        <p className="mt-4 max-w-[52ch] animate-lever text-[clamp(0.95rem,1.15vw,1.05rem)] leading-relaxed text-white/85" style={{ animationDelay: '200ms' }}>
           Comprendre ce que tu ressens, souffler deux minutes, poser ta question à un·e psychologue.
         </p>
         <div className="mt-6 flex w-fit animate-lever flex-wrap items-center gap-x-6 gap-y-4" style={{ animationDelay: '300ms' }}>
@@ -351,7 +351,7 @@ export default function Ouverture() {
           <Reflet lune={lune} intensite={lune ? 0.55 : 0.6 + monte * 0.4 - ciel.hauteur * 0.6} />
           {/* La pirogue avance lentement sur la lagune ; au chargement elle est déjà au tiers du trajet */}
           <div className="absolute top-[22%] left-[24%] w-[clamp(70px,8vw,120px)] animate-traversee motion-reduce:animate-none" style={{ animationDelay: '-30s' }}>
-            <div className="animate-flotte text-[#16204a] motion-reduce:animate-none">
+            <div className="animate-flotte text-[#0a0c27] motion-reduce:animate-none">
               <Pirogue className="w-full fill-current" />
             </div>
           </div>

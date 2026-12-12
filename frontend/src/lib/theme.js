@@ -12,11 +12,7 @@ function appliquer(theme) {
 
 // Hook : thème courant ('jour' | 'nuit') et fonction de bascule.
 export function useTheme() {
-  const { theme, tailleTexte } = preferencesLocales.utiliser();
-  // Taille du texte choisie dans Mon espace (1 = normale) : agrandit toute l'interface en rem.
-  useEffect(() => {
-    document.documentElement.style.fontSize = tailleTexte && tailleTexte !== 1 ? `${tailleTexte * 100}%` : '';
-  }, [tailleTexte]);
+  const { theme } = preferencesLocales.utiliser();
   useEffect(() => {
     appliquer(theme);
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');

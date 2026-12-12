@@ -10,7 +10,7 @@ import { Chargement, EtatErreur, Modale } from '../components/ui.jsx';
 import { useApi } from '../lib/api.js';
 import { deconnecter, ouvrirCompte, supprimerCompte, useCompte } from '../lib/compte.js';
 import { ecritsLocaux, supprimerEcrit, useEcrits } from '../lib/ecrits.js';
-import { basculerFavori, favorisLocaux, jourLocal, meteoLocale, noterMeteo, preferencesLocales } from '../lib/local.js';
+import { basculerFavori, favorisLocaux, jourLocal, meteoLocale, noterMeteo } from '../lib/local.js';
 import { HUMEURS, humeurDe } from '../lib/meteo.js';
 import { exporterEnPdf } from '../lib/pdf.js';
 import { formaterDate } from '../lib/utils.js';
@@ -371,18 +371,6 @@ function Favoris() {
 
 /* ───────────── Mon compte ───────────── */
 
-const THEMES = [
-  { valeur: 'jour', libelle: 'Jour' },
-  { valeur: 'nuit', libelle: 'Nuit' },
-  { valeur: null, libelle: 'Auto' },
-];
-
-const TAILLES = [
-  { valeur: 1, libelle: 'Normal' },
-  { valeur: 1.125, libelle: 'Grand' },
-  { valeur: 1.25, libelle: 'Très grand' },
-];
-
 // Télécharge le contenu de Mon espace dans un fichier JSON.
 function exporterDonnees() {
   const donnees = { meteo: meteoLocale.lire(), ecrits: ecritsLocaux.lire(), favoris: favorisLocaux.lire() };
@@ -397,32 +385,12 @@ function exporterDonnees() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Une ligne de réglage : libellé et puces au choix.
-function Reglage({ libelle, options, valeur, onChoisir }) {
-  return (
-    <div className="grid gap-2" role="radiogroup" aria-label={libelle}>
-      <p className="text-[0.9rem] font-semibold">{libelle}</p>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <button key={o.libelle} type="button" role="radio" aria-checked={valeur === o.valeur} className="puce" onClick={() => onChoisir(o.valeur)}>
-            {o.libelle}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Section « Mon compte » : e-mail, affichage, export, déconnexion et suppression.
+// Section « Mon compte » : e-mail, export, déconnexion et suppression.
 function Compte({ compte }) {
-  const preferences = preferencesLocales.utiliser();
   const [confirmer, setConfirmer] = useState(false);
   const [compris, setCompris] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const { notifier } = useToasts();
-
-  // Enregistre une préférence d'affichage.
-  const regler = (champ) => (valeur) => preferencesLocales.modifier((p) => ({ ...p, [champ]: valeur }));
 
   // Ferme la fenêtre de confirmation.
   function fermer() {
@@ -445,9 +413,7 @@ function Compte({ compte }) {
   return (
     <Bloc id="compte" titre="Mon compte">
       <p className="-mt-2 truncate text-[0.92rem] text-ink-soft">{compte.email}</p>
-      <Reglage libelle="Thème" options={THEMES} valeur={preferences.theme ?? null} onChoisir={regler('theme')} />
-      <Reglage libelle="Taille du texte" options={TAILLES} valeur={preferences.tailleTexte ?? 1} onChoisir={regler('tailleTexte')} />
-      <div className="mt-1 flex flex-wrap gap-2 border-t border-line pt-4">
+      <div className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-contour btn-sm" onClick={exporterDonnees}>
           <Download size={16} aria-hidden="true" />
           Mes données

@@ -8,7 +8,7 @@ import { NAV_PRINCIPALE } from './navigation.js';
 
 /*
  * En-tête : logo, navigation (ordinateur), recherche et « Urgence ».
- * Le compte passe par « Mon espace » ; le mode nuit est dans le pied de page et Mon espace.
+ * Le compte passe par « Mon espace » ; le mode nuit est dans le pied de page.
  * La page active est marquée d'un petit fil tissé aux couleurs du kente.
  * Sur mobile, la navigation passe dans la barre d'onglets du bas ; l'aide reste en haut.
  * Sortie rapide : bouton « Quitter » en haut sur mobile (pas de touche Maj sur un téléphone),
