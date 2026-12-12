@@ -336,6 +336,21 @@
   .fil {
     @apply border-t border-line;
   }
+  /* Trait de stylo qui se dessine (mot entouré ou barré dans « Mythe ou réalité ? »). */
+  .trace {
+    stroke-dasharray: 1;
+    animation: trace 0.75s var(--ease-out) both;
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trace {
+      animation: none;
+    }
+  }
   /* Ligne d'une liste : au survol, le fil du dessus se tend (un trait d'encre le parcourt). */
   .ligne {
     position: relative;
