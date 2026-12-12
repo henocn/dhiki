@@ -8,7 +8,7 @@ import '../config/env.js';
  */
 
 const CLE = process.env.DIFY_API_KEY?.trim() || '';
-const BASE = (process.env.DIFY_API_URL?.trim() || 'https://api.dify.ai/v1').replace(/\/$/, '');
+const BASE = (process.env.DIFY_API_URL?.trim() || 'https://dify.dekaeditions.tg/v1').replace(/\/$/, '');
 const DELAI_MS = 90_000;
 
 // Indique si Dify est configuré (clé API présente).
