@@ -187,17 +187,14 @@ export function CarteTheme({ rubrique, cousue = false, className = '' }) {
     >
       <Embleme slug={rubrique.slug} className="pointer-events-none ml-auto w-16 transition-transform duration-700 ease-(--ease-out) group-hover:-translate-y-1 group-hover:scale-[1.06] sm:w-[6.5rem]" />
       <div className="mt-3 grid gap-1.5">
-        <h3 className="font-display text-[1.2rem] leading-[1.1] font-normal tracking-[-0.015em] sm:text-[1.75rem]" style={{ color: t.encre }}>
+        <h3 className="font-display text-[1.2rem] leading-[1.1] font-normal tracking-[-0.015em] sm:text-[1.5rem]" style={{ color: t.encre }}>
           {rubrique.nom}
         </h3>
-        <p className="hidden max-w-[34ch] text-[0.95rem] leading-snug opacity-75 sm:block">{rubrique.accroche || t.phrase}</p>
+        <p className="hidden max-w-[34ch] text-[0.92rem] leading-snug opacity-75 sm:block">{rubrique.accroche || t.phrase}</p>
       </div>
     </Link>
   );
 }
-
-// Largeurs des pièces sur grand écran (grille de 12) : un rythme irrégulier, comme un pagne cousu.
-const LARGEURS_THEMES = ['lg:col-span-5', 'lg:col-span-4', 'lg:col-span-3', 'lg:col-span-3', 'lg:col-span-4', 'lg:col-span-5', 'lg:col-span-6', 'lg:col-span-6'];
 
 // Le pagne des thèmes : huit pièces cousues bord à bord, sans espace. Le même sur l'accueil et sur Explorer.
 export function MosaiqueThemes({ rubriques }) {
@@ -205,9 +202,9 @@ export function MosaiqueThemes({ rubriques }) {
     return <div className="squelette h-[36rem] rounded-(--radius-panel) lg:h-[43.5rem]" role="status" aria-label="Chargement" />;
   }
   return (
-    <div className="pagne grid grid-cols-2 overflow-hidden rounded-(--radius-panel) bg-surface-2 nuit:brightness-[0.9] nuit:saturate-[0.92] lg:grid-cols-12">
-      {rubriques.map((r, i) => (
-        <CarteTheme key={r.slug} rubrique={r} cousue className={LARGEURS_THEMES[i % LARGEURS_THEMES.length]} />
+    <div className="pagne grid grid-cols-2 overflow-hidden rounded-(--radius-panel) bg-surface-2 nuit:brightness-[0.9] nuit:saturate-[0.92] lg:grid-cols-4">
+      {rubriques.map((r) => (
+        <CarteTheme key={r.slug} rubrique={r} cousue />
       ))}
     </div>
   );
@@ -309,10 +306,7 @@ export function LigneOutil({ exercice, detail, ...reste }) {
         <span className="text-[1.05rem] leading-snug font-semibold text-balance text-ink sm:text-[1.15rem]">{typo(exercice.titre)}</span>
         <span className="text-[0.9rem] text-ink-soft">{detail ?? besoinDe(exercice.type).libelle}</span>
       </span>
-      <span className="font-display text-[1.7rem] leading-none text-ink sm:text-[2.1rem]">
-        {dureeDe(exercice)}
-        <span className="ml-1 font-sans text-[0.85rem] text-ink-faint">min</span>
-      </span>
+      <span className="text-[0.9rem] whitespace-nowrap text-ink-faint">{dureeDe(exercice)} min</span>
       <ArrowRight size={19} className="hidden text-ink-faint transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-ink sm:block" aria-hidden="true" />
     </Link>
   );
@@ -477,6 +471,7 @@ export function Modale({ ouvert, onFermer, titre, label, children, largeur = 'ma
         </button>
       </div>
     </div>,
-    document.body,
+    // En mode Focus (plein écran), la fenêtre doit s'ouvrir dans l'élément affiché, sinon elle resterait invisible.
+    document.fullscreenElement ?? document.body,
   );
 }

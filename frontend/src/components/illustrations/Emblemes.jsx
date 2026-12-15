@@ -1,5 +1,4 @@
 import { themeDe } from '../../lib/themes.js';
-import { Motif } from './Tissage.jsx';
 
 const OR = '#f2b33d';
 const PALME = '#16735a';
@@ -7,19 +6,6 @@ const PALME = '#16735a';
 // Petite étoile à quatre branches.
 function Etoile({ x, y, r, fill }) {
   return <path d={`M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`} fill={fill} />;
-}
-
-// Trois blocs kente posés en bas de l'emblème, comme une signature.
-function Lisiere({ couleurs, y = 136 }) {
-  return (
-    <g>
-      {couleurs.map((c, i) => (
-        <g key={i} transform={`translate(${16 + i * 15} ${y})`}>
-          <Motif type={['damier', 'bandesH', 'losange'][i % 3]} s={12} fond={c[0]} trame={c[1]} />
-        </g>
-      ))}
-    </g>
-  );
 }
 
 const DESSINS = {
@@ -34,9 +20,7 @@ const DESSINS = {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="148" cy="78" r="7" fill={OR} />
-      <Lisiere couleurs={[[encre, OR], [accent, '#ffffff'], [OR, encre]]} />
-    </>
+      <circle cx="148" cy="78" r="7" fill={OR} />    </>
   ),
   // Lune, étoiles et couverture rayée.
   sommeil: ({ accent, clair }) => (
@@ -69,9 +53,7 @@ const DESSINS = {
       {[0, 1, 2].map((i) => (
         <rect key={i} x={102 + i * 16} y={98 - i * 16} width="13" height={20 + i * 16} rx="3" fill={encre} />
       ))}
-      <line x1="14" y1="119" x2="148" y2="119" stroke={encre} strokeWidth="4" strokeLinecap="round" />
-      <Lisiere couleurs={[[accent, OR], [encre, '#ffffff'], [OR, accent]]} />
-    </>
+      <line x1="14" y1="119" x2="148" y2="119" stroke={encre} strokeWidth="4" strokeLinecap="round" />    </>
   ),
   // Deux cercles qui se rencontrent : l'espace partagé est tissé.
   relations: ({ accent, encre }) => (
@@ -86,9 +68,7 @@ const DESSINS = {
         ))}
       </g>
       <circle cx="62" cy="76" r="38" fill="none" stroke={encre} strokeWidth="5" />
-      <circle cx="98" cy="76" r="38" fill="none" stroke={encre} strokeWidth="5" />
-      <Lisiere couleurs={[[encre, OR], [accent, encre], [OR, accent]]} />
-    </>
+      <circle cx="98" cy="76" r="38" fill="none" stroke={encre} strokeWidth="5" />    </>
   ),
   // Une feuille qui tombe, et une pousse qui revient.
   deuil: ({ accent, encre }) => (
@@ -121,9 +101,7 @@ const DESSINS = {
           strokeLinecap="round"
           transform={`translate(${i * 4 - 4} 0)`}
         />
-      ))}
-      <Lisiere couleurs={[[accent, OR], [OR, encre], [encre, accent]]} />
-    </>
+      ))}    </>
   ),
   // Une cible calme au centre, les distractions qui s'éloignent.
   concentration: ({ accent, encre }) => (
@@ -134,9 +112,7 @@ const DESSINS = {
       <circle cx="80" cy="74" r="8" fill={OR} />
       <circle cx="20" cy="24" r="4" fill={encre} opacity="0.35" />
       <circle cx="146" cy="30" r="3" fill={encre} opacity="0.25" />
-      <circle cx="144" cy="128" r="4" fill={accent} opacity="0.35" />
-      <Lisiere couleurs={[[encre, OR], [accent, encre], [OR, encre]]} />
-    </>
+      <circle cx="144" cy="128" r="4" fill={accent} opacity="0.35" />    </>
   ),
   // Une empreinte unique, faite de fils.
   identite: ({ accent, clair }) => (
@@ -155,9 +131,7 @@ const DESSINS = {
           transform={`rotate(${i * 47} 80 76)`}
         />
       ))}
-      <circle cx="80" cy="76" r="4" fill={accent} />
-      <Lisiere couleurs={[[accent, '#2b3990'], [clair, '#ffffff'], ['#ffffff', accent]]} />
-    </>
+      <circle cx="80" cy="76" r="4" fill={accent} />    </>
   ),
 };
 

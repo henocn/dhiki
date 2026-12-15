@@ -9,7 +9,7 @@ import { NAV_LEGALE, NAV_PRINCIPALE, NAV_SECONDAIRE } from './navigation.js';
 export default function Footer() {
   const { theme, basculer } = useTheme();
   return (
-    <footer className="mt-[clamp(3.5rem,8vw,6rem)] bg-indigo-deep pb-28 text-white/80 lg:pb-10">
+    <footer className="mt-[clamp(3.5rem,8vw,6rem)] bg-indigo-deep pb-10 text-white/80">
       <Tissage colonnes={60} rangees={1} taille={16} seed={21} className="block h-4 w-full" />
       <div className="conteneur grid gap-x-16 gap-y-12 pt-14 lg:grid-cols-[1.15fr_1.6fr] lg:pt-20">
         <div className="grid content-start justify-items-start gap-7">

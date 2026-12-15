@@ -118,6 +118,19 @@ export default function Assistant() {
   const navigate = useNavigate();
   const { ouvrirUrgence } = useUrgence();
   const [ouvert, setOuvert] = useState(false);
+  // Sur téléphone, le visage de Dhiki s'efface quand on fait défiler vers le bas pour ne pas couvrir le texte.
+  const [efface, setEfface] = useState(false);
+  useEffect(() => {
+    let dernier = window.scrollY;
+    const surDefilement = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - dernier) < 8) return;
+      setEfface(y > dernier && y > 120);
+      dernier = y;
+    };
+    window.addEventListener('scroll', surDefilement, { passive: true });
+    return () => window.removeEventListener('scroll', surDefilement);
+  }, []);
   const [disponible, setDisponible] = useState(null); // null = inconnu, true/false ensuite
   const [messages, setMessages] = useState([]);
   const [saisie, setSaisie] = useState('');
@@ -315,10 +328,10 @@ export default function Assistant() {
         aria-expanded={ouvert}
         aria-controls="assistant-dhiki"
         aria-label="Parler à Dhiki"
-        className={`group fixed right-3 z-[95] flex flex-col items-center transition-[opacity,transform] duration-200 focus-visible:outline-offset-4 bottom-[calc(74px+env(safe-area-inset-bottom))] lg:right-5 lg:bottom-5 ${ouvert ? 'pointer-events-none scale-90 opacity-0' : ''}`}
+        className={`group fixed right-3 z-[95] flex flex-col items-center transition-[opacity,transform] duration-200 focus-visible:outline-offset-4 bottom-[calc(16px+env(safe-area-inset-bottom))] lg:right-5 lg:bottom-5 ${ouvert ? 'pointer-events-none scale-90 opacity-0' : efface ? 'max-lg:pointer-events-none max-lg:translate-y-3 max-lg:opacity-0' : ''}`}
       >
         {/* Mobile : juste le visage de Dhiki, pour ne pas couvrir la page. Ordinateur : Dhiki debout sur son étiquette. */}
-        <DhikiTete taille={52} className="shadow-[0_8px_20px_-8px_rgb(20_26_74/0.55)] ring-2 ring-paper transition-transform duration-300 group-active:scale-95 lg:hidden" />
+        <DhikiTete taille={46} className="shadow-[0_8px_20px_-8px_rgb(20_26_74/0.55)] ring-2 ring-paper transition-transform duration-300 group-active:scale-95 lg:hidden" />
         <DhikiEnPied hauteur={104} className="pointer-events-none relative z-0 -mb-2 hidden drop-shadow-[0_6px_8px_rgb(10_12_39/0.25)] transition-transform duration-300 group-hover:-translate-y-1 lg:block" />
         <span className="relative z-10 hidden items-center rounded-full bg-indigo px-3 py-1 text-[0.78rem] font-semibold whitespace-nowrap text-on-indigo shadow-[0_10px_24px_-8px_rgb(20_26_74/0.6)] transition-colors group-hover:brightness-110 lg:flex">Je t’écoute</span>
       </button>
@@ -329,7 +342,7 @@ export default function Assistant() {
           ref={panneau}
           role="dialog"
           aria-labelledby={idTitre}
-          className={`fixed z-[150] flex animate-lever flex-col overflow-hidden border-line bg-surface shadow-[0_24px_60px_-22px_rgb(20_26_74/0.4)] sm:inset-auto sm:right-4 sm:bottom-[calc(76px+env(safe-area-inset-bottom))] sm:w-[430px] sm:rounded-[10px] sm:border lg:right-6 lg:bottom-6 ${
+          className={`fixed z-[150] flex animate-lever flex-col overflow-hidden border-line bg-surface shadow-[0_24px_60px_-22px_rgb(20_26_74/0.4)] sm:inset-auto sm:right-4 sm:bottom-[calc(16px+env(safe-area-inset-bottom))] sm:w-[430px] sm:rounded-[10px] sm:border lg:right-6 lg:bottom-6 ${
             compact ? 'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[10px] border-t' : 'inset-0 sm:h-[min(620px,calc(100dvh-120px))]'
           }`}
         >

@@ -5,7 +5,6 @@ import { useRaccourciQuitter } from '../../lib/quitter.js';
 import ModaleCompte from '../compte/ModaleCompte.jsx';
 import { useTheme } from '../../lib/theme.js';
 import UrgenceModal from '../urgence/UrgenceModal.jsx';
-import BarreOnglets from './BarreOnglets.jsx';
 import Footer from './Footer.jsx';
 import Header from './Header.jsx';
 import Recherche from './Recherche.jsx';
@@ -31,7 +30,7 @@ function RemonterEnHaut() {
   return null;
 }
 
-// Gabarit du site public : en-tête, contenu, pied de page, onglets mobiles, aide, recherche et assistant.
+// Gabarit du site public : en-tête (avec le menu mobile), contenu, pied de page, aide, recherche et assistant.
 export default function Layout() {
   const { pathname } = useLocation();
   const [recherche, setRecherche] = useState(false);
@@ -72,8 +71,6 @@ export default function Layout() {
         </div>
       </main>
       {!immersive && <Footer />}
-      {/* Pendant un exercice ou Faire le point, la barre d'onglets s'efface : un seul chemin, on reste concentré. */}
-      {!immersive && <BarreOnglets />}
       <UrgenceModal />
       <ModaleCompte />
       <Recherche ouvert={recherche} onFermer={fermerRecherche} />

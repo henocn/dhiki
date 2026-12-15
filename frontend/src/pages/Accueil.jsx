@@ -1,10 +1,7 @@
 import { ArrowRight } from 'lucide-react';
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { Apparait, Chargement, dureeDe, EnteteSection, LienSuite, LigneOutil, MosaiqueThemes, Temoignage } from '../components/ui.jsx';
-import MotifOutil from '../components/illustrations/MotifOutil.jsx';
 import { useApi } from '../lib/api.js';
-import { themeDe } from '../lib/themes.js';
 import MeteoDuJour from './accueil/MeteoDuJour.jsx';
 import MytheRealite from './accueil/MytheRealite.jsx';
 import Ouverture from './accueil/Ouverture.jsx';
@@ -38,17 +35,14 @@ function Themes() {
   );
 }
 
-// Les cinq outils les plus courts, en lignes. Sur ordinateur, l'outil survolé se montre en grand à gauche.
+// Les cinq outils les plus courts, en lignes.
 function OutilsExpress() {
   const { data: exercices, error } = useApi('/exercices');
-  const [survol, setSurvol] = useState(null);
   if (error) return null;
   const courts = (exercices ?? [])
     .filter((e) => e.rubrique)
     .sort((a, b) => parseInt(dureeDe(a), 10) - parseInt(dureeDe(b), 10))
     .slice(0, 5);
-  const montre = courts.find((e) => e.slug === survol) ?? courts[0];
-  const t = themeDe(montre?.rubrique?.slug);
   return (
     <section className="conteneur section-suite grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.7fr]" aria-labelledby="outils-titre">
       <div className="lg:sticky lg:top-28 lg:self-start">
@@ -60,19 +54,14 @@ function OutilsExpress() {
             Tous les outils
           </LienSuite>
         </div>
-        {montre && (
-          <div className="mt-8 hidden aspect-[5/3] max-w-[340px] items-center justify-center rounded-(--radius-panel) transition-colors duration-500 nuit:brightness-[0.9] lg:flex" style={{ background: t.teinte }} aria-hidden="true">
-            <MotifOutil key={montre.slug} type={montre.type} couleur={t.encre} accent={t.accent === t.encre ? '#f2b33d' : t.accent} className="h-32 w-52 animate-fondu" />
-          </div>
-        )}
       </div>
       {!exercices ? (
         <Chargement />
       ) : (
-        <Apparait as="ul" className="border-b border-line" onMouseLeave={() => setSurvol(null)}>
+        <Apparait as="ul" className="border-b border-line">
           {courts.map((e) => (
             <li key={e.slug}>
-              <LigneOutil exercice={e} onMouseEnter={() => setSurvol(e.slug)} onFocus={() => setSurvol(e.slug)} />
+              <LigneOutil exercice={e} />
             </li>
           ))}
         </Apparait>

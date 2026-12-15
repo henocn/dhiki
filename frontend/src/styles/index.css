@@ -671,8 +671,8 @@
 /* ── Lecture d'un article (pages/Article.jsx) : un seul style, celui d'un vrai article ── */
 .lecture-belle {
   max-width: 68ch;
-  font-size: clamp(1.125rem, 1.5vw, 1.4rem);
-  line-height: 1.7;
+  font-size: clamp(1.0625rem, 1.15vw, 1.1875rem);
+  line-height: 1.68;
   color: var(--ink);
 }
 .lecture-belle > * + * {

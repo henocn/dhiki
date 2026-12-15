@@ -156,9 +156,9 @@ function Comprendre({ rubrique }) {
             </EtatVide>
           ) : (
             <ul className="border-b border-line">
-              {rubrique.articles.map((a, i) => (
+              {rubrique.articles.map((a) => (
                 <li key={a.slug}>
-                  <LigneArticle article={a} rubrique={rubrique} numero={i + 1} />
+                  <LigneArticle article={a} rubrique={rubrique} />
                 </li>
               ))}
             </ul>

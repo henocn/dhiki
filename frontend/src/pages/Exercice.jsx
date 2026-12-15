@@ -1,5 +1,5 @@
-import { ArrowRight, Clock, TriangleAlert, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Clock, Maximize2, Minimize2, TriangleAlert, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import FinExercice from '../components/parcours/FinExercice.jsx';
 import { EtatErreur, Modale } from '../components/ui.jsx';
@@ -47,6 +47,37 @@ function Quitter({ sombre, fallback }) {
       <X size={20} aria-hidden="true" />
       Quitter l’outil
     </a>
+  );
+}
+
+// Bouton « Focus » : passe l'outil en plein écran (et en sort). Caché si le navigateur ne le permet pas.
+function Focus({ cible, sombre }) {
+  const [actif, setActif] = useState(false);
+  useEffect(() => {
+    const suivre = () => setActif(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', suivre);
+    return () => {
+      document.removeEventListener('fullscreenchange', suivre);
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    };
+  }, []);
+  if (typeof document === 'undefined' || !document.fullscreenEnabled) return null;
+  // Entre en plein écran ou en sort.
+  function basculer() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else cible.current?.requestFullscreen().catch(() => {});
+  }
+  const Icone = actif ? Minimize2 : Maximize2;
+  return (
+    <button
+      type="button"
+      onClick={basculer}
+      className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold transition-colors ${sombre ? 'bg-white/10 text-white hover:bg-white/18' : 'bg-surface-2 text-ink hover:bg-line'}`}
+      aria-pressed={actif}
+    >
+      <Icone size={17} aria-hidden="true" />
+      {actif ? 'Sortir' : 'Focus'}
+    </button>
   );
 }
 
@@ -115,6 +146,7 @@ function Lecteur({ exercice: base }) {
   const [phase, setPhase] = useState('en-cours');
   const [resume, setResume] = useState(null);
   const [session, setSession] = useState(0);
+  const cadre = useRef(null);
   const Composant = COMPOSANTS[exercice.type];
   const sombre = Boolean(INTROS[exercice.type]?.sombre) && phase !== 'fin';
   const fallback = exercice.rubrique ? `/rubriques/${exercice.rubrique.slug}` : '/outils';
@@ -149,12 +181,17 @@ function Lecteur({ exercice: base }) {
   }
 
   return (
-    <div className={`min-h-[calc(100dvh-var(--hauteur-entete))] pb-12 transition-colors duration-500 lg:pb-16 ${sombre ? 'bg-indigo-deep text-white' : 'bg-paper'}`}>
+    <div ref={cadre} className={`min-h-[calc(100dvh-var(--hauteur-entete))] overflow-y-auto pb-12 transition-colors duration-500 lg:pb-16 ${sombre ? 'bg-indigo-deep text-white' : 'bg-paper'}`}>
       {/* Outils à lire et à écrire : une colonne étroite, tout reste sous les yeux. Scènes et écran de fin : pleine largeur. */}
       <div className={`conteneur pt-3 sm:pt-6 ${sombre || phase === 'fin' ? 'max-w-[1280px]' : 'max-w-[820px]'}`}>
         <div className="mb-3 flex items-center justify-between gap-4 sm:mb-7">
           <Quitter sombre={sombre} fallback={fallback} />
-          {phase !== 'fin' && <Explications exercice={exercice} sombre={sombre} />}
+          {phase !== 'fin' && (
+            <div className="flex items-center gap-2">
+              <Focus cible={cadre} sombre={sombre} />
+              <Explications exercice={exercice} sombre={sombre} />
+            </div>
+          )}
         </div>
         {phase === 'en-cours' && (
           <div className="animate-fondu pb-6">

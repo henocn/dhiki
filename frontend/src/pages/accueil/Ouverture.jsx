@@ -1,13 +1,11 @@
 import { ArrowRight } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import Tissage, { aleatoire } from '../../components/illustrations/Tissage.jsx';
-import { lienOutil } from '../../lib/outils.js';
 
 /*
  * Ouverture de l'accueil : le ciel de Lomé au-dessus de la lagune, à l'heure où la personne arrive.
  * Matin, journée, soir ou nuit : la lumière et l'astre changent.
- * Toucher l'astre lance deux respirations : il se lève à l'inspiration et redescend vers l'eau à l'expiration.
  */
 
 const CIELS = {
@@ -41,13 +39,6 @@ const CIELS = {
   },
 };
 
-const RESPIRATION = [
-  { label: 'Inspire', dur: 4, monte: 1 },
-  { label: 'Garde', dur: 2, monte: 1 },
-  { label: 'Expire', dur: 6, monte: 0 },
-];
-const CYCLES = 5;
-
 // Moment de la journée selon l'heure locale (ou ?ciel=matin|jour|soir|nuit pour le tester).
 function useMoment() {
   const [params] = useSearchParams();
@@ -60,44 +51,6 @@ function useMoment() {
   const h = maintenant.getHours();
   const moment = CIELS[force] ? force : h >= 5 && h < 10 ? 'matin' : h >= 10 && h < 17 ? 'jour' : h >= 17 && h < 21 ? 'soir' : 'nuit';
   return { moment };
-}
-
-// Respiration guidée en deux cycles ; renvoie l'état courant et la fonction pour démarrer / arrêter.
-function useRespiration() {
-  const [guide, setGuide] = useState(null);
-  const minuteur = useRef(null);
-  useEffect(() => () => clearTimeout(minuteur.current), []);
-
-  function basculer() {
-    clearTimeout(minuteur.current);
-    if (guide) return setGuide(null);
-    let cycle = 0;
-    let phase = 0;
-    let restant = RESPIRATION[0].dur;
-    setGuide({ phase, restant, fini: false });
-    const tic = () => {
-      restant -= 1;
-      if (restant <= 0) {
-        phase += 1;
-        if (phase >= RESPIRATION.length) {
-          phase = 0;
-          cycle += 1;
-        }
-        if (cycle >= CYCLES) {
-          setGuide({ phase: 0, restant: 0, fini: true });
-          minuteur.current = setTimeout(() => setGuide(null), 3500);
-          return;
-        }
-        restant = RESPIRATION[phase].dur;
-      }
-      setGuide({ phase, restant, fini: false });
-      minuteur.current = setTimeout(tic, 1000);
-    };
-    minuteur.current = setTimeout(tic, 1000);
-    return undefined;
-  }
-  const phase = guide && !guide.fini ? RESPIRATION[guide.phase] : null;
-  return { guide, phase, basculer };
 }
 
 // Cocotier de la plage de Lomé, en silhouette (pied du tronc en bas au centre).
@@ -216,7 +169,6 @@ function Reflet({ lune, intensite }) {
 export default function Ouverture() {
   const { moment } = useMoment();
   const ciel = CIELS[moment];
-  const { guide, phase, basculer } = useRespiration();
   const lune = ciel.astre === 'lune';
 
   // Étoiles placées une fois pour toutes (positions stables d'un rendu à l'autre).
@@ -225,14 +177,11 @@ export default function Ouverture() {
     return Array.from({ length: 46 }, () => ({ x: r() * 100, y: r() * 92, t: 1 + r() * 2, d: r() * 4 }));
   }, []);
 
-  // Position de l'astre : au repos selon l'heure, plus haut pendant l'inspiration.
-  const monte = phase ? phase.monte : 0;
-  const hauteur = ciel.hauteur + monte * 1.1;
-  const enRespiration = Boolean(guide);
+  const hauteur = ciel.hauteur;
 
   return (
     <section
-      className="relative isolate flex flex-col overflow-hidden text-white lg:min-h-[min(100svh,920px)]"
+      className="relative isolate flex min-h-[clamp(560px,100svh,780px)] flex-col overflow-hidden text-white lg:min-h-[min(100svh,920px)]"
       style={{ background: ciel.ciel, '--astre-x': '69%', '--astre-taille': 'clamp(85px, 12.5vw, 175px)' }}
       aria-labelledby="ouverture-titre"
     >
@@ -249,13 +198,13 @@ export default function Ouverture() {
 
       {/* Voile : assombrit tout l'arrière-plan (ciel, lagune, pirogue), et davantage derrière le titre, pour que le texte se lise bien */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 bottom-[31px] z-[25] transition-opacity duration-700 ${enRespiration ? 'opacity-0' : ''}`}
+        className="pointer-events-none absolute inset-x-0 top-0 bottom-[31px] z-[25]"
         style={{ background: 'radial-gradient(ellipse 75% 70% at 22% 45%, rgba(8,10,38,0.74), rgba(8,10,38,0.42) 55%, transparent 90%), linear-gradient(rgba(8,10,38,0.36), rgba(8,10,38,0.36))' }}
         aria-hidden="true"
       />
 
-      {/* Texte d'accueil */}
-      <div className={`ciel-texte conteneur pointer-events-none relative z-30 flex flex-col justify-center *:pointer-events-auto pt-[calc(var(--hauteur-entete)+1.25rem)] pb-6 lg:absolute lg:inset-x-0 lg:top-(--hauteur-entete) lg:bottom-[calc(31px+0.58*clamp(220px,38vh,380px))] lg:pt-20 lg:pb-0`}>
+      {/* Texte d'accueil : centré dans toute la hauteur du haut de page sur téléphone, au-dessus de la lagune sur ordinateur */}
+      <div className={`ciel-texte conteneur pointer-events-none absolute inset-x-0 top-(--hauteur-entete) bottom-[31px] z-30 flex flex-col justify-center *:pointer-events-auto lg:bottom-[calc(31px+0.58*clamp(220px,38vh,380px))] lg:pt-20 lg:pb-0`}>
         <h1
           id="ouverture-titre"
           className="titre-affiche max-w-[16ch] animate-lever text-balance text-white"
@@ -267,74 +216,26 @@ export default function Ouverture() {
           Comprendre ce que tu ressens, souffler deux minutes, poser ta question à un·e psychologue.
         </p>
         <div className="mt-6 flex w-fit animate-lever flex-wrap items-center gap-x-6 gap-y-4" style={{ animationDelay: '300ms' }}>
-          <Link to="/faire-le-point" className="btn btn-gold">
-            Faire le point · 2 min
+          <Link to="/explorer" className="btn btn-gold">
+            Explorer
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
-          {moment === 'nuit' ? (
-            <Link to={lienOutil('respirer', 'sommeil')} className="lien-clair">
-              Un exercice pour t’endormir
-            </Link>
-          ) : null}
         </div>
       </div>
 
       {/* Scène : l'astre se couche sur la lagune, bordée de cocotiers */}
-      <div className="relative mt-auto h-[clamp(220px,38vh,380px)] text-[#0a0c27]">
-        {/* Astre (bouton) : son centre est posé sur l'horizon, à 42 % de la scène */}
+      <div className="relative mt-auto h-[clamp(190px,29vh,260px)] text-[#0a0c27] sm:h-[clamp(220px,38vh,380px)]">
+        {/* Astre : son centre est posé sur l'horizon, à 42 % de la scène */}
         <div
-          className="group pointer-events-none absolute top-[42%] left-(--astre-x) z-10 size-(--astre-taille)"
+          className="pointer-events-none absolute top-[42%] left-(--astre-x) z-10 size-(--astre-taille)"
           style={{
             transform: `translate(-50%, calc(-50% - ${hauteur} * var(--astre-taille)))`,
-            transition: `transform ${phase ? phase.dur : 1.6}s cubic-bezier(0.45,0,0.55,1)`,
           }}
         >
-          <span
-            className="block size-full transition-transform duration-500 group-hover:scale-[1.04]"
-            style={{ filter: `brightness(${0.88 + monte * 0.3}) saturate(${0.9 + monte * 0.25})`, transition: `filter ${phase ? phase.dur : 1.6}s ease-in-out, transform 0.5s` }}
-          >
-            <Astre type={ciel.astre} eclat={monte} duree={phase ? phase.dur : 1.6} />
+          <span className="block size-full" style={{ filter: 'brightness(0.88) saturate(0.9)' }}>
+            <Astre type={ciel.astre} />
           </span>
-          {/* Zone cliquable : le disque seul (62 % du cadre), pas le halo */}
-          <button
-            type="button"
-            onClick={basculer}
-            className="pointer-events-auto absolute inset-[17%] cursor-pointer rounded-full focus-visible:outline-offset-4"
-            aria-label={guide ? 'Arrêter la respiration' : `Respirer avec ${lune ? 'la lune' : 'le soleil'} pendant une minute`}
-          />
         </div>
-
-        {/* Consigne de respiration, au-dessus de l'astre */}
-        <div
-          className="pointer-events-none absolute left-(--astre-x) z-20 w-[16rem] -translate-x-1/2 text-center text-white"
-          style={{ bottom: `calc(58% + ${ciel.hauteur + 1.1 + 0.5} * var(--astre-taille))` }}
-          aria-live="polite"
-        >
-          {guide?.fini ? (
-            <p className="animate-fondu font-quote text-[1.7rem] italic">Merci d’avoir pris ce temps.</p>
-          ) : phase ? (
-            <p className="animate-fondu font-display text-[1.6rem]">
-              {phase.label} <span className="tabular-nums opacity-70">{guide.restant}</span>
-            </p>
-          ) : null}
-        </div>
-
-        {/* Annotation à la main, au-dessus de l'astre : elle lance aussi la respiration */}
-        {!guide && (
-          <button
-            type="button"
-            onClick={basculer}
-            tabIndex={-1}
-            className="absolute bottom-[calc(58%+var(--astre-taille)*0.5)] left-(--astre-x) z-[26] hidden -translate-x-1/2 animate-fondu cursor-pointer flex-col items-center text-white/90 transition-colors hover:text-white sm:flex"
-            style={{ animationDelay: '900ms' }}
-          >
-            <span className="font-quote text-[1.35rem] leading-tight whitespace-nowrap italic">touche-{lune ? 'la' : 'le'}, et respire avec {lune ? 'elle' : 'lui'}</span>
-            <svg viewBox="0 0 30 34" className="mt-1 h-8 w-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-              <path d="M12 2 C 20 10, 8 18, 15 30" />
-              <path d="M9 25 L 15 31 L 20 24" />
-            </svg>
-          </button>
-        )}
 
         {/* Terre, cocotiers */}
         <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="pointer-events-none absolute bottom-[58%] left-0 z-20 h-[38px] w-full fill-current" aria-hidden="true">
@@ -348,7 +249,7 @@ export default function Ouverture() {
         {/* Lagune */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[58%] overflow-hidden" style={{ background: ciel.eau }} aria-hidden="true">
           <div className="absolute inset-x-0 top-0 h-px bg-white/25" />
-          <Reflet lune={lune} intensite={lune ? 0.55 : 0.6 + monte * 0.4 - ciel.hauteur * 0.6} />
+          <Reflet lune={lune} intensite={lune ? 0.55 : 0.6 - ciel.hauteur * 0.6} />
           {/* La pirogue avance lentement sur la lagune ; au chargement elle est déjà au tiers du trajet */}
           <div className="absolute top-[22%] left-[24%] w-[clamp(70px,8vw,120px)] animate-traversee motion-reduce:animate-none" style={{ animationDelay: '-30s' }}>
             <div className="animate-flotte text-[#0a0c27] motion-reduce:animate-none">
